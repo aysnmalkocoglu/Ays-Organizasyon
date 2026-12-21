@@ -43,6 +43,9 @@ import { PolaroidFrameTemplate } from './components/templates/PolaroidFrameTempl
 import { StarryLanternTemplate } from './components/templates/StarryLanternTemplate';
 import { PassportBoardingTemplate } from './components/templates/PassportBoardingTemplate';
 import { CloudCradleTemplate } from './components/templates/CloudCradleTemplate';
+import { PetFriendsBirthdayTemplate } from './components/templates/PetFriendsBirthdayTemplate';
+import { CinemaGalaTemplate } from './components/templates/CinemaGalaTemplate';
+import { CinematicWeddingTemplate } from './components/templates/CinematicWeddingTemplate';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { melodyPlayer } from './utils/audio';
@@ -376,6 +379,18 @@ export default function App() {
         return <PassportBoardingTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
       case 'cloud-cradle':
         return <CloudCradleTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'pet-friends-birthday':
+        return <PetFriendsBirthdayTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'cinema-gala':
+        return <CinemaGalaTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'cinematic-wedding':
+        return (
+          <CinematicWeddingTemplate
+            key={`${activeTemplate.id}${keySuffix}`}
+            {...props}
+            variant={activeTemplate.cinemaVariant ?? 'bosphorus'}
+          />
+        );
       default:
         return <WroughtIronArchTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
     }

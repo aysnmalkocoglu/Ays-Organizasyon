@@ -6,6 +6,8 @@ export type EventCategory = 'Düğün' | 'Nikah' | 'Baby Shower' | 'Doğum Gün�
 
 export type TemplateId =
   | 'cream-butterfly'
+  | 'bosphorus-cinema-wedding'
+  | 'villa-candlelight-wedding'
   | 'side-choice-wedding'
   | 'silk-ribbon-letter'
   | 'polaroid-wedding'
@@ -21,7 +23,9 @@ export type TemplateId =
   | 'cloud-baby-shower'
   | 'gift-box-baby'
   | 'birthday-garden'
-  | 'polaroid-birthday';
+  | 'polaroid-birthday'
+  | 'puppy-chick-birthday'
+  | 'cinema-gala-birthday';
 
 export type TemplateRenderer =
   | 'cream-butterfly'
@@ -35,7 +39,10 @@ export type TemplateRenderer =
   | 'polaroid-frame'
   | 'starry-lantern'
   | 'passport-boarding'
-  | 'cloud-cradle';
+  | 'cloud-cradle'
+  | 'pet-friends-birthday'
+  | 'cinema-gala'
+  | 'cinematic-wedding';
 
 export type DeviceMode = 'mobile' | 'tablet' | 'web';
 
@@ -107,6 +114,7 @@ export interface TemplateDefinition {
   id: TemplateId;
   renderer: TemplateRenderer;
   splitVariant?: 'wedding-sides' | 'baby-shower';
+  cinemaVariant?: 'bosphorus' | 'candlelight';
   categories: EventCategory[];
   name: string;
   shortLabel: string;
@@ -129,6 +137,10 @@ export const ASSETS = {
   gardenParty: '/src/assets/images/botanical_vinyl_party_1797879439353.jpg',
   cloudBaby: '/src/assets/images/crescent_baby_clouds_1797879439600.jpg',
   olivePassport: '/src/assets/images/olive_branch_passport_1797879440469.jpg',
+  puppyBirthday: '/src/assets/images/puppy_kitten_chick_birthday_1797880945720.jpg',
+  cinemaGala: '/src/assets/images/cinema_gala_birthday_1797880944382.jpg',
+  bosphorusCinema: '/src/assets/images/bosphorus_sunset_cinema_wedding_1797881346596.jpg',
+  candlelightCinema: '/src/assets/images/villa_candlelight_cinema_wedding_1797881348724.jpg',
 } as const;
 
 export const MUSIC_TRACKS: MusicTrackOption[] = [
@@ -174,7 +186,7 @@ export const EVENT_CATEGORIES: { id: EventCategory; label: string; subtitle: str
   { id: 'Düğün', label: 'Düğün', subtitle: 'Zarf, kurdeleli mektup, polaroid, fenerli gece ve pasaport tasarımları' },
   { id: 'Nikah', label: 'Nikah', subtitle: 'Sade okaliptüs, mühürlü mektup, tül ve yıldızlı gece tasarımları' },
   { id: 'Baby Shower', label: 'Baby Shower', subtitle: 'Kız mı erkek mi seçimi, ay & bulut masalı ve hediye kutusu açılışı' },
-  { id: 'Doğum Günü', label: 'Doğum Günü', subtitle: 'Polaroid anılar, bahçe kapısı, kadife perde ve kutlama kutusu' },
+  { id: 'Doğum Günü', label: 'Doğum Günü', subtitle: 'Kuyruk sallayan dostlar, sinematik gala, polaroid anılar ve bahçe kutlamaları' },
 ];
 
 export const EVENT_TYPES = [
@@ -250,12 +262,64 @@ export const ADDON_OPTIONS: AddonOption[] = [
 ];
 
 export const SPEED_OPTIONS: SpeedOption[] = [
-  { id: 'slow', label: 'Yavaş', scale: 1.45 },
-  { id: 'normal', label: 'Normal', scale: 1 },
-  { id: 'fast', label: 'Hızlı', scale: 0.6 },
+  { id: 'slow', label: 'Yavaş', scale: 2.25 },
+  { id: 'normal', label: 'Normal', scale: 1.55 },
+  { id: 'fast', label: 'Hızlı', scale: 0.95 },
 ];
 
 export const TEMPLATES: TemplateDefinition[] = [
+  {
+    id: 'bosphorus-cinema-wedding',
+    renderer: 'cinematic-wedding',
+    cinemaVariant: 'bosphorus',
+    categories: ['Düğün', 'Nikah'],
+    name: 'Boğaz’da Gün Batımı',
+    shortLabel: 'Boğaz Sinema',
+    categoryLabel: 'Düğün · Sinematik Film Açılışı',
+    description: 'Altın saat Boğaz manzarasında ipek perdeler ve sinematik yakınlaşmayla açılan premium davet.',
+    thumbnail: ASSETS.bosphorusCinema,
+    thumbnailPosition: 'center 42%',
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'Gün batımının Boğaz sularında parladığı bu unutulmaz akşamda yanımızda olmanızı dileriz.',
+      date: '19 Haziran 2027',
+      time: 'Cumartesi 19.30',
+      venue: 'Ortaköy Yalı Terası - İstanbul',
+      themeColor: '#A5875A',
+      backgroundColor: '#1C1814',
+      fontFamily: 'cormorant',
+      animationAddon: 'sparkles',
+      musicTrack: 'harp-serenade',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'villa-candlelight-wedding',
+    renderer: 'cinematic-wedding',
+    cinemaVariant: 'candlelight',
+    categories: ['Düğün'],
+    name: 'Mum Işığında Gala',
+    shortLabel: 'Mum Işığında',
+    categoryLabel: 'Düğün · Gece Sinema Galası',
+    description: 'Yüzlerce mumla aydınlanan taş kemerler altında ağır sinematik geçişle açılan seçkin düğün daveti.',
+    thumbnail: ASSETS.candlelightCinema,
+    thumbnailPosition: 'center 52%',
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Selin & Emir',
+      subtitle: 'Mum ışığının ve müziğin büyüsünde bu özel gecenin başrolünü sizinle paylaşmak istiyoruz.',
+      date: '4 Eylül 2027',
+      time: 'Cumartesi 20.00',
+      venue: 'Tarihi Taş Avlu - İstanbul',
+      themeColor: '#C8A35A',
+      backgroundColor: '#0E0D10',
+      fontFamily: 'playfair',
+      animationAddon: 'sparkles',
+      musicTrack: 'piano-waltz',
+      showSideChoiceIntro: false,
+    },
+  },
   {
     id: 'cream-butterfly',
     renderer: 'cream-butterfly',
@@ -659,6 +723,56 @@ export const TEMPLATES: TemplateDefinition[] = [
       fontFamily: 'playfair',
       animationAddon: 'confetti',
       musicTrack: 'confetti-swing',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'puppy-chick-birthday',
+    renderer: 'pet-friends-birthday',
+    categories: ['Doğum Günü'],
+    name: 'Pati & Civciv Şöleni',
+    shortLabel: 'Pati & Civciv',
+    categoryLabel: 'Doğum Günü · Hareketli Hayvan Dostları',
+    description: 'Kuyruk sallayan yavru köpek, sevimli kedi ve zıplayan civciv eşliğinde masalsı sürpriz açılış.',
+    thumbnail: ASSETS.puppyBirthday,
+    thumbnailPosition: 'center 72%',
+    defaults: {
+      eventType: 'Doğum Günü',
+      names: 'Defne · 3 Yaşında',
+      subtitle: 'Balonlar, pasta ve küçük dostlarımızla birlikte kahkaha dolu bir gün bizi bekliyor.',
+      date: '14 Ağustos 2027',
+      time: 'Cumartesi 15.00',
+      venue: 'Fenerbahçe Bahçe Evi - İstanbul',
+      themeColor: '#A5875A',
+      backgroundColor: '#FAF6EE',
+      fontFamily: 'lora',
+      animationAddon: 'confetti',
+      musicTrack: 'confetti-swing',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'cinema-gala-birthday',
+    renderer: 'cinema-gala',
+    categories: ['Doğum Günü'],
+    name: 'Altın Perde Galası',
+    shortLabel: 'Sinematik Gala',
+    categoryLabel: 'Doğum Günü · Sinematik Geri Sayım',
+    description: 'Sinema geri sayımıyla (3-2-1) kadife perdeler aralanır, altın projektör ışığı altında gala kartı açılır.',
+    thumbnail: ASSETS.cinemaGala,
+    thumbnailPosition: 'center 48%',
+    defaults: {
+      eventType: 'Doğum Günü',
+      names: 'Ege · 30 Yaşında',
+      subtitle: 'Spot ışıkları yanıyor; yeni yaşımızın bu özel galasında yeriniz hazır.',
+      date: '22 Ekim 2027',
+      time: 'Cuma 20.30',
+      venue: 'Beyoğlu Teras Salon - İstanbul',
+      themeColor: '#C8A35A',
+      backgroundColor: '#1A1719',
+      fontFamily: 'playfair',
+      animationAddon: 'sparkles',
+      musicTrack: 'harp-serenade',
       showSideChoiceIntro: false,
     },
   },

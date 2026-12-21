@@ -183,13 +183,68 @@ async function startServer() {
       }
     });
 
+    // Even with devOptions.enabled = false, Vite still exposes this virtual
+    // module and browsers with a previously cached index.html can execute it,
+    // triggering SendBeforeConnectError while HMR is disabled.
+    app.get('/@vite-plugin-pwa/pwa-entry-point-loaded', (_req, res) => {
+      res
+        .set('Cache-Control', 'no-store')
+        .type('application/javascript')
+        .send('export default function registerDevSW() {}\n');
+    });
+
+    // Serve a self-unregistering cleanup SW for browsers that still have the
+    // old dev-dist/sw.js installed and serving a stale cached index.html.
+    const cleanupDevSw = `
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    } catch (_err) {}
+    try {
+      await self.registration.unregister();
+    } catch (_err) {}
+    try {
+      const clients = await self.clients.matchAll({ type: 'window' });
+      for (const client of clients) {
+        if ('navigate' in client) {
+          client.navigate(client.url);
+        }
+      }
+    } catch (_err) {}
+  })());
+});
+`.trim();
+
+    app.get(['/dev-sw.js', '/sw.js'], (_req, res) => {
+      res
+        .set('Cache-Control', 'no-store')
+        .type('application/javascript')
+        .send(cleanupDevSw);
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    const noCacheFiles = new Set(['sw.js', 'manifest.webmanifest', 'index.html']);
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          const base = path.basename(filePath);
+          if (noCacheFiles.has(base) || base.startsWith('workbox-')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
       const indexFile = path.join(distPath, 'index.html');
       if (fs.existsSync(indexFile)) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.sendFile(indexFile);
       } else {
         res.status(404).send('Build output not found.');
