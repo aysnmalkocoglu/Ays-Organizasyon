@@ -1,0 +1,578 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  Copy,
+  Monitor,
+  Smartphone,
+  Tablet,
+} from 'lucide-react';
+import {
+  buildWhatsAppMessage,
+  EVENT_CATEGORIES,
+  formatCardSummary,
+  getInitialDrafts,
+  getSpeedScale,
+  SPEED_OPTIONS,
+  TEMPLATES,
+  type DeviceMode,
+  type EventCategory,
+  type InvitationData,
+  type SplitSideChoice,
+  type TemplateId,
+  type TransitionSpeedId,
+} from './types/invitation';
+import { TemplateCatalogStrip } from './components/TemplateCatalogStrip';
+import { StudioForm } from './components/StudioForm';
+import { CreamButterflyTemplate } from './components/templates/CreamButterflyTemplate';
+import { SplitChoiceTemplate } from './components/templates/SplitChoiceTemplate';
+import { EucalyptusEnvelopeTemplate } from './components/templates/EucalyptusEnvelopeTemplate';
+import { WroughtIronArchTemplate } from './components/templates/WroughtIronArchTemplate';
+import { StageCurtainTemplate } from './components/templates/StageCurtainTemplate';
+import { GiftBoxTemplate } from './components/templates/GiftBoxTemplate';
+import { FrostedVeilTemplate } from './components/templates/FrostedVeilTemplate';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { melodyPlayer } from './utils/audio';
+
+const STORAGE_DRAFTS_KEY = 'davetname_drafts_v3';
+const STORAGE_SELECTED_KEY = 'davetname_selected_template_v3';
+
+function loadSavedDrafts(): Record<TemplateId, InvitationData> {
+  const fallback = getInitialDrafts();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_DRAFTS_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<Record<TemplateId, Partial<InvitationData>>>;
+    return TEMPLATES.reduce(
+      (acc, tpl) => {
+        acc[tpl.id] = {
+          ...tpl.defaults,
+          ...(parsed[tpl.id] ?? {}),
+        };
+        return acc;
+      },
+      {} as Record<TemplateId, InvitationData>
+    );
+  } catch {
+    return fallback;
+  }
+}
+
+function loadSelectedTemplate(): TemplateId | null {
+  try {
+    const val = window.localStorage.getItem(STORAGE_SELECTED_KEY);
+    if (val && TEMPLATES.some((t) => t.id === val)) {
+      return val as TemplateId;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export default function App() {
+  const [activeCategory, setActiveCategory] = useState<EventCategory>('Düğün');
+  const [activeTemplateId, setActiveTemplateId] = useState<TemplateId>('cream-butterfly');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<TemplateId | null>(loadSelectedTemplate);
+  const [drafts, setDrafts] = useState<Record<TemplateId, InvitationData>>(loadSavedDrafts);
+  const [deviceMode, setDeviceMode] = useState<DeviceMode>('mobile');
+  const [transitionSpeed, setTransitionSpeed] = useState<TransitionSpeedId>('normal');
+  const [sideChoice, setSideChoice] = useState<SplitSideChoice>(null);
+  const [colorPulseKey, setColorPulseKey] = useState(0);
+  const [playTrigger, setPlayTrigger] = useState(0);
+  const [soundOn, setSoundOn] = useState(false);
+
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [copiedState, setCopiedState] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const activeTemplate = useMemo(
+    () => TEMPLATES.find((t) => t.id === activeTemplateId) ?? TEMPLATES[0],
+    [activeTemplateId]
+  );
+
+  const activeData = drafts[activeTemplateId];
+  const speedScale = getSpeedScale(transitionSpeed);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 2800);
+  };
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_DRAFTS_KEY, JSON.stringify(drafts));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [drafts]);
+
+  useEffect(() => {
+    setAiError(null);
+  }, [activeTemplateId]);
+
+  useEffect(() => {
+    return () => {
+      melodyPlayer.dispose();
+    };
+  }, []);
+
+  const handleToggleSound = () => {
+    if (soundOn) {
+      melodyPlayer.stop();
+      setSoundOn(false);
+    } else {
+      melodyPlayer.start();
+      setSoundOn(true);
+    }
+  };
+
+  const handleFieldChange = (patch: Partial<InvitationData>) => {
+    if (patch.themeColor || patch.backgroundColor) {
+      setColorPulseKey((k) => k + 1);
+    }
+    setDrafts((prev) => ({
+      ...prev,
+      [activeTemplateId]: {
+        ...prev[activeTemplateId],
+        ...patch,
+      },
+    }));
+  };
+
+  const handleSelectCategory = (cat: EventCategory) => {
+    setActiveCategory(cat);
+    const matching = TEMPLATES.filter((t) => t.categories.includes(cat));
+    if (matching.length > 0 && !matching.some((t) => t.id === activeTemplateId)) {
+      setActiveTemplateId(matching[0].id);
+      setSideChoice(null);
+      setPlayTrigger(0);
+    }
+  };
+
+  const handleSelectSide = (choice: SplitSideChoice) => {
+    setSideChoice(choice);
+    if (activeTemplate.splitVariant === 'baby-shower') {
+      if (choice === 'left') handleFieldChange({ themeColor: '#4E82AE', backgroundColor: '#EEF5FA' });
+      if (choice === 'right') handleFieldChange({ themeColor: '#C66B82', backgroundColor: '#FCF2F4' });
+    } else if (activeTemplate.splitVariant === 'wedding-sides') {
+      if (choice === 'left') handleFieldChange({ themeColor: '#3D6587', backgroundColor: '#F2F6FA' });
+      if (choice === 'right') handleFieldChange({ themeColor: '#B75E75', backgroundColor: '#FCF4F6' });
+    }
+  };
+
+  const handleResetDefaults = () => {
+    setDrafts((prev) => ({
+      ...prev,
+      [activeTemplateId]: { ...activeTemplate.defaults },
+    }));
+    setSideChoice(null);
+    setAiError(null);
+    setPlayTrigger(0);
+  };
+
+  const handleTemplateSwitch = (id: TemplateId) => {
+    setActiveTemplateId(id);
+    setSideChoice(null);
+    setPlayTrigger(0);
+    document.getElementById('studyo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleGenerateCopy = async () => {
+    setIsGenerating(true);
+    setAiError(null);
+
+    try {
+      const response = await fetch('/api/generate-copy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          templateId: activeTemplate.id,
+          templateName: activeTemplate.name,
+          eventType: activeData.eventType,
+          names: activeData.names,
+          date: activeData.date,
+          time: activeData.time,
+          venue: activeData.venue,
+          currentSubtitle: activeData.subtitle,
+          genderChoice:
+            activeTemplate.splitVariant === 'baby-shower'
+              ? sideChoice === 'left'
+                ? 'boy'
+                : sideChoice === 'right'
+                  ? 'girl'
+                  : undefined
+              : undefined,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        subtitle?: string;
+        error?: string;
+      };
+
+      if (!response.ok || !payload.subtitle) {
+        setAiError(payload.error || 'Metin üretilemedi. Lütfen tekrar deneyin.');
+        return;
+      }
+
+      handleFieldChange({ subtitle: payload.subtitle });
+    } catch {
+      setAiError('Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  // Requirement 3: "Bu şablonu seç" launches the 3-scene opening -> transition -> card animation!
+  const handleChooseTemplate = () => {
+    setSelectedTemplateId(activeTemplateId);
+    try {
+      window.localStorage.setItem(STORAGE_SELECTED_KEY, activeTemplateId);
+    } catch {
+      // Ignore storage error
+    }
+    setSideChoice(null);
+    document.getElementById('studyo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setPlayTrigger((k) => k + 1);
+    showToast(`“${activeTemplate.name}” seçildi — 3 sahneli açılış başlatılıyor.`);
+  };
+
+  // Requirement 5: "WhatsApp Metnini Kopyala" copies current details and shows "Kopyalandı"
+  const handleCopyWhatsApp = async () => {
+    const text = buildWhatsAppMessage(activeTemplate, activeData, sideChoice);
+
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+
+    setCopiedState(true);
+    showToast('Kopyalandı! WhatsApp’a yapıştırıp paylaşabilirsiniz.');
+    window.setTimeout(() => setCopiedState(false), 2600);
+  };
+
+  const frameStyleClass =
+    deviceMode === 'mobile'
+      ? 'w-full max-w-[370px] h-[640px] rounded-[36px] border-[9px] border-[#1F1E1C] shadow-[0_32px_68px_-22px_rgba(29,28,26,0.46)]'
+      : deviceMode === 'tablet'
+        ? 'w-full max-w-[650px] h-[650px] rounded-[20px] border-[7px] border-[#262522] shadow-[0_26px_54px_-24px_rgba(29,28,26,0.36)]'
+        : 'w-full h-[650px] rounded-lg border border-[#D4D1C8] shadow-[0_18px_40px_-26px_rgba(29,28,26,0.22)]';
+
+  const shouldShowEmbeddedWeddingSideCurtain =
+    Boolean(activeData.showSideChoiceIntro) &&
+    activeTemplate.renderer !== 'split-choice' &&
+    sideChoice === null;
+
+  const sharedTemplateProps = {
+    data: activeData,
+    deviceMode,
+    speedScale,
+    playTrigger,
+    soundOn,
+    onToggleSound: handleToggleSound,
+  };
+
+  return (
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F4F3EF] pb-24 text-[#1D1C1A]">
+      {/* Strict 3-Zone Top Bar — zero right-edge clipping on mobile */}
+      <header className="sticky top-0 z-40 border-b border-[#DFDDD6] bg-[#F4F3EF]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-3 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
+          <a
+            href="#katalog"
+            className="min-w-0 truncate font-serif text-xl font-medium tracking-tight text-[#1D1C1A] whitespace-nowrap sm:text-2xl"
+          >
+            Davetname
+          </a>
+
+          <nav
+            aria-label="Davetiye grupları"
+            className="hidden items-center gap-5 text-sm font-medium text-[#5A564E] md:flex lg:gap-6"
+          >
+            {EVENT_CATEGORIES.map((cat) => {
+              const active = cat.id === activeCategory;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    handleSelectCategory(cat.id);
+                    document
+                      .getElementById('katalog')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className={`border-b-2 py-1 transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'border-[#1D1C1A] text-[#1D1C1A]'
+                      : 'border-transparent hover:border-[#B9B4A9] hover:text-[#1D1C1A]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById('kisisellestir')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="shrink-0 rounded-md bg-[#1D1C1A] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#35332E] whitespace-nowrap sm:px-4"
+          >
+            Düzenle
+          </button>
+        </div>
+      </header>
+
+      <main>
+        {/* Top Event Grouped Template Catalog */}
+        <TemplateCatalogStrip
+          activeCategory={activeCategory}
+          activeTemplateId={activeTemplateId}
+          selectedTemplateId={selectedTemplateId}
+          drafts={drafts}
+          onSelectCategory={handleSelectCategory}
+          onSelectTemplate={handleTemplateSwitch}
+        />
+
+        {/* Studio Preview & Live Form */}
+        <section
+          id="studyo"
+          aria-label="Canlı önizleme ve kişiselleştirme stüdyosu"
+          className="mx-auto max-w-[1360px] px-3 pt-4 pb-8 sm:px-6 lg:px-8"
+        >
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {/* Left: Toolbar (Device + Transition Speed) + Live Preview Stage */}
+            <div className="flex min-w-0 flex-col lg:col-span-7 xl:col-span-8">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[#DFDDD6] bg-white px-3 py-2.5 sm:px-4">
+                <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-[#66625A]">
+                  <span className="truncate font-medium text-[#1D1C1A]">
+                    {activeTemplate.name}
+                  </span>
+                  <PWAInstallButton />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Geçiş Hızı Selector right on the preview screen */}
+                  <div
+                    role="group"
+                    aria-label="Animasyon geçiş hızı"
+                    className="inline-flex items-center gap-0.5 rounded-md bg-[#F2F1EC] p-0.5"
+                  >
+                    {SPEED_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setTransitionSpeed(opt.id)}
+                        className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                          transitionSpeed === opt.id
+                            ? 'bg-white text-[#1D1C1A] shadow-xs'
+                            : 'text-[#615D55] hover:text-[#1D1C1A]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Telefon / Tablet / Web Switcher */}
+                  <div
+                    role="tablist"
+                    aria-label="Önizleme ekran boyutu"
+                    className="inline-flex items-center gap-0.5 rounded-md bg-[#F2F1EC] p-0.5"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={deviceMode === 'mobile'}
+                      onClick={() => setDeviceMode('mobile')}
+                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        deviceMode === 'mobile'
+                          ? 'bg-white text-[#1D1C1A] shadow-xs'
+                          : 'text-[#615D55] hover:text-[#1D1C1A]'
+                      }`}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" />
+                      <span>Telefon</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={deviceMode === 'tablet'}
+                      onClick={() => setDeviceMode('tablet')}
+                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        deviceMode === 'tablet'
+                          ? 'bg-white text-[#1D1C1A] shadow-xs'
+                          : 'text-[#615D55] hover:text-[#1D1C1A]'
+                      }`}
+                    >
+                      <Tablet className="h-3.5 w-3.5" />
+                      <span>Tablet</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={deviceMode === 'web'}
+                      onClick={() => setDeviceMode('web')}
+                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        deviceMode === 'web'
+                          ? 'bg-white text-[#1D1C1A] shadow-xs'
+                          : 'text-[#615D55] hover:text-[#1D1C1A]'
+                      }`}
+                    >
+                      <Monitor className="h-3.5 w-3.5" />
+                      <span>Web</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Neutral Preview Stage with Animated Color Aura */}
+              <div className="relative flex min-h-[680px] w-full items-center justify-center overflow-hidden rounded-lg border border-[#DFDDD6] bg-[#E8E6E0] p-3 sm:p-6">
+                <div
+                  key={colorPulseKey}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 animate-aura-pulse"
+                  style={{
+                    background: `radial-gradient(circle at center, ${activeData.themeColor}40 0%, transparent 65%)`,
+                  }}
+                />
+
+                <div
+                  className={`relative z-10 overflow-hidden bg-white transition-all duration-300 ease-out ${frameStyleClass}`}
+                >
+                  {deviceMode === 'mobile' && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-2 z-50 h-5 w-24 -translate-x-1/2 rounded-full bg-[#1C1B19] shadow-sm"
+                    />
+                  )}
+
+                  {shouldShowEmbeddedWeddingSideCurtain ? (
+                    <SplitChoiceTemplate
+                      {...sharedTemplateProps}
+                      variant="wedding-sides"
+                      sideChoice={sideChoice}
+                      onSelectSide={handleSelectSide}
+                    />
+                  ) : activeTemplate.renderer === 'cream-butterfly' ? (
+                    <CreamButterflyTemplate {...sharedTemplateProps} />
+                  ) : activeTemplate.renderer === 'split-choice' ? (
+                    <SplitChoiceTemplate
+                      {...sharedTemplateProps}
+                      variant={activeTemplate.splitVariant ?? 'baby-shower'}
+                      sideChoice={sideChoice}
+                      onSelectSide={handleSelectSide}
+                    />
+                  ) : activeTemplate.renderer === 'eucalyptus-envelope' ? (
+                    <EucalyptusEnvelopeTemplate {...sharedTemplateProps} />
+                  ) : activeTemplate.renderer === 'stage-curtain' ? (
+                    <StageCurtainTemplate {...sharedTemplateProps} />
+                  ) : activeTemplate.renderer === 'gift-box' ? (
+                    <GiftBoxTemplate {...sharedTemplateProps} />
+                  ) : activeTemplate.renderer === 'frosted-veil' ? (
+                    <FrostedVeilTemplate {...sharedTemplateProps} />
+                  ) : (
+                    <WroughtIronArchTemplate {...sharedTemplateProps} />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Customization Form */}
+            <div className="min-w-0 lg:sticky lg:top-20 lg:col-span-5 xl:col-span-4">
+              <StudioForm
+                template={activeTemplate}
+                data={activeData}
+                isGenerating={isGenerating}
+                aiError={aiError}
+                onChange={handleFieldChange}
+                onGenerateCopy={handleGenerateCopy}
+                onResetDefaults={handleResetDefaults}
+              />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <OfflineIndicator />
+
+      {/* Confirmation Toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed bottom-20 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-md bg-[#1D1C1A] px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-fade-in-soft"
+        >
+          {toastMessage}
+        </div>
+      )}
+
+      {/* Compact Fixed Bottom Bar — zero overflow on narrow screens */}
+      <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-[#D8D5CD] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+          <div className="hidden min-w-0 flex-col md:flex">
+            <span className="truncate text-sm font-medium text-[#1D1C1A]">
+              {activeTemplate.name}
+            </span>
+            <span className="truncate text-xs text-[#6B665D] tabular-nums">
+              {formatCardSummary(activeData)}
+            </span>
+          </div>
+
+          <div className="flex w-full items-center justify-end gap-2 md:w-auto">
+            <button
+              type="button"
+              onClick={handleCopyWhatsApp}
+              className="inline-flex min-h-[42px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-[#CFCBC1] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#1D1C1A] transition-colors hover:border-[#1D1C1A] hover:bg-white sm:flex-none sm:px-4 whitespace-nowrap"
+            >
+              {copiedState ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#3F6A4A]" />
+                  <span>Kopyalandı</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline">WhatsApp Metnini Kopyala</span>
+                  <span className="sm:hidden">WhatsApp Kopyala</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleChooseTemplate}
+              className="inline-flex min-h-[42px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#1D1C1A] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#34322D] sm:flex-none sm:px-5 whitespace-nowrap"
+            >
+              {selectedTemplateId === activeTemplateId && (
+                <Check className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span>Bu şablonu seç</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

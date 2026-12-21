@@ -1,0 +1,560 @@
+export type EventCategory = 'Düğün' | 'Nikah' | 'Baby Shower' | 'Doğum Günü';
+
+export type TemplateId =
+  | 'cream-butterfly'
+  | 'side-choice-wedding'
+  | 'eucalyptus-envelope'
+  | 'wrought-iron-arch'
+  | 'stage-curtain'
+  | 'frosted-veil'
+  | 'nikah-eucalyptus'
+  | 'nikah-seal'
+  | 'baby-shower'
+  | 'gift-box-baby'
+  | 'birthday-garden';
+
+export type TemplateRenderer =
+  | 'cream-butterfly'
+  | 'split-choice'
+  | 'eucalyptus-envelope'
+  | 'wrought-iron-arch'
+  | 'stage-curtain'
+  | 'gift-box'
+  | 'frosted-veil';
+
+export type DeviceMode = 'mobile' | 'tablet' | 'web';
+
+export type SplitSideChoice = 'left' | 'right' | null;
+
+export type InvitationFontId =
+  | 'cormorant'
+  | 'playfair'
+  | 'lora'
+  | 'jakarta'
+  | 'great-vibes';
+
+export type AnimationAddonId =
+  | 'none'
+  | 'sparkles'
+  | 'petals'
+  | 'butterflies'
+  | 'confetti';
+
+export type TransitionSpeedId = 'slow' | 'normal' | 'fast';
+
+export interface InvitationData {
+  eventType: string;
+  names: string;
+  subtitle: string;
+  date: string;
+  time: string;
+  venue: string;
+  themeColor: string;
+  backgroundColor: string;
+  fontFamily: InvitationFontId;
+  animationAddon: AnimationAddonId;
+  showSideChoiceIntro?: boolean;
+}
+
+export interface ThemeSwatch {
+  id: string;
+  label: string;
+  hex: string;
+}
+
+export interface FontOption {
+  id: InvitationFontId;
+  label: string;
+  cssFamily: string;
+  sample: string;
+}
+
+export interface AddonOption {
+  id: AnimationAddonId;
+  label: string;
+}
+
+export interface SpeedOption {
+  id: TransitionSpeedId;
+  label: string;
+  scale: number;
+}
+
+export interface TemplateDefinition {
+  id: TemplateId;
+  renderer: TemplateRenderer;
+  splitVariant?: 'wedding-sides' | 'baby-shower';
+  categories: EventCategory[];
+  name: string;
+  shortLabel: string;
+  categoryLabel: string;
+  description: string;
+  thumbnail: string;
+  thumbnailPosition?: string;
+  defaults: InvitationData;
+}
+
+export const ASSETS = {
+  creamButterfly: '/src/assets/images/cream_butterfly_motif_1797873291979.jpg',
+  babyBoyStreet: '/src/assets/images/baby_shower_boy_street_1797873295483.jpg',
+  babyGirlStreet: '/src/assets/images/baby_shower_girl_street_1797873293736.jpg',
+  eucalyptusCouple: '/src/assets/images/eucalyptus_couple_illustration_1797873295193.jpg',
+  floralArchCouple: '/src/assets/images/floral_arch_couple_1797873294849.jpg',
+  eucalyptusFrame: '/src/assets/images/eucalyptus_branch_frame_1797873296369.jpg',
+} as const;
+
+export const EVENT_CATEGORIES: { id: EventCategory; label: string; subtitle: string }[] = [
+  { id: 'Düğün', label: 'Düğün', subtitle: 'Zarf, kelebek, perde, ferforje kapı ve taraf seçimi' },
+  { id: 'Nikah', label: 'Nikah', subtitle: 'Sade okaliptüs, mühürlü ve tül geçişli tasarımlar' },
+  { id: 'Baby Shower', label: 'Baby Shower', subtitle: 'Kız mı erkek mi seçimi ve hediye kutusu açılışı' },
+  { id: 'Doğum Günü', label: 'Doğum Günü', subtitle: 'Bahçe kapısı, kadife perde ve kutu açılışları' },
+];
+
+export const EVENT_TYPES = [
+  'Düğün',
+  'Nikah',
+  'Nişan',
+  'Söz',
+  'Kına',
+  'Baby Shower',
+  'Doğum Günü',
+  'Özel Kutlama',
+] as const;
+
+export const THEME_SWATCHES: ThemeSwatch[] = [
+  { id: 'champagne', label: 'Şampanya', hex: '#A5875A' },
+  { id: 'eucalyptus', label: 'Okaliptüs', hex: '#546E5A' },
+  { id: 'olive', label: 'Zeytin Bahçesi', hex: '#4B5D3E' },
+  { id: 'sky', label: 'Gök Mavisi', hex: '#4E82AE' },
+  { id: 'blush', label: 'Pudra Pembe', hex: '#C66B82' },
+  { id: 'burgundy', label: 'Bordo', hex: '#7A3B46' },
+  { id: 'slate', label: 'Gece Mavisi', hex: '#2F4156' },
+];
+
+export const BACKGROUND_SWATCHES: ThemeSwatch[] = [
+  { id: 'cream', label: 'Krem Kâğıt', hex: '#FAF6EE' },
+  { id: 'ivory', label: 'Fildişi', hex: '#FFFDF9' },
+  { id: 'mist', label: 'Sis Grisi', hex: '#F2F3F5' },
+  { id: 'sage', label: 'Adaçayı', hex: '#EFF3EE' },
+  { id: 'powder', label: 'Pudra', hex: '#FCF2F4' },
+  { id: 'ice', label: 'Buz Mavisi', hex: '#EEF5FA' },
+  { id: 'night', label: 'Gece', hex: '#1F252C' },
+];
+
+export const FONT_OPTIONS: FontOption[] = [
+  {
+    id: 'cormorant',
+    label: 'Zarif Serif',
+    cssFamily: '"Cormorant Garamond", Georgia, serif',
+    sample: 'Elif & Mert',
+  },
+  {
+    id: 'playfair',
+    label: 'Klasik Editoryal',
+    cssFamily: '"Playfair Display", Georgia, serif',
+    sample: 'Elif & Mert',
+  },
+  {
+    id: 'lora',
+    label: 'Yumuşak Serif',
+    cssFamily: '"Lora", Georgia, serif',
+    sample: 'Elif & Mert',
+  },
+  {
+    id: 'jakarta',
+    label: 'Modern Sade',
+    cssFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+    sample: 'Elif & Mert',
+  },
+  {
+    id: 'great-vibes',
+    label: 'El Yazısı',
+    cssFamily: '"Great Vibes", "Cormorant Garamond", cursive',
+    sample: 'Elif & Mert',
+  },
+];
+
+export const ADDON_OPTIONS: AddonOption[] = [
+  { id: 'none', label: 'Yok' },
+  { id: 'sparkles', label: 'Işıltı' },
+  { id: 'petals', label: 'Yapraklar' },
+  { id: 'butterflies', label: 'Kelebekler' },
+  { id: 'confetti', label: 'Konfeti' },
+];
+
+export const SPEED_OPTIONS: SpeedOption[] = [
+  { id: 'slow', label: 'Yavaş', scale: 1.45 },
+  { id: 'normal', label: 'Normal', scale: 1 },
+  { id: 'fast', label: 'Hızlı', scale: 0.6 },
+];
+
+export const TEMPLATES: TemplateDefinition[] = [
+  {
+    id: 'cream-butterfly',
+    renderer: 'cream-butterfly',
+    categories: ['Düğün', 'Nikah'],
+    name: 'Krem Mühür & Kelebek',
+    shortLabel: 'Krem Mühür',
+    categoryLabel: 'Düğün · 4 Kanatlı Zarf',
+    description: 'Mühür parlayarak açılır, dört krem kanat dışa katlanır, kelebek yükselip kartı gösterir.',
+    thumbnail: ASSETS.creamButterfly,
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'En mutlu günümüzü siz değerli sevdiklerimizle paylaşmak istiyoruz.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 19.00',
+      venue: 'Yalı Bahçesi - İstanbul',
+      themeColor: '#A5875A',
+      backgroundColor: '#FAF6EE',
+      fontFamily: 'cormorant',
+      animationAddon: 'sparkles',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'side-choice-wedding',
+    renderer: 'split-choice',
+    splitVariant: 'wedding-sides',
+    categories: ['Düğün'],
+    name: 'Kız Tarafı / Erkek Tarafı',
+    shortLabel: 'Taraf Seçimli',
+    categoryLabel: 'Düğün · Hareketli Perde',
+    description: 'Üzerine gelince genişleyen Kız Tarafı ve Erkek Tarafı perdeleri seçime göre açılır.',
+    thumbnail: ASSETS.floralArchCouple,
+    thumbnailPosition: 'center 42%',
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'Tarafınızı seçerek bu mutlu günümüze ortak olun.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 19.00',
+      venue: 'Yalı Bahçesi - İstanbul',
+      themeColor: '#C66B82',
+      backgroundColor: '#FCF4F6',
+      fontFamily: 'cormorant',
+      animationAddon: 'petals',
+      showSideChoiceIntro: true,
+    },
+  },
+  {
+    id: 'eucalyptus-envelope',
+    renderer: 'eucalyptus-envelope',
+    categories: ['Düğün', 'Nikah'],
+    name: 'Okaliptüs Zarf & Çift',
+    shortLabel: 'Okaliptüs',
+    categoryLabel: 'Düğün · Botanik Zarf',
+    description: 'Zarf kapağı kalkar, kart yükselerek çift illüstrasyonlu davetiyeyi açar.',
+    thumbnail: ASSETS.eucalyptusCouple,
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'Yeni hayatımıza ilk adımı atarken yanımızda olmanızı çok isteriz.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 19.00',
+      venue: 'Moda Sahnesi - Kadıköy, İstanbul',
+      themeColor: '#546E5A',
+      backgroundColor: '#FAF9F6',
+      fontFamily: 'cormorant',
+      animationAddon: 'petals',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'wrought-iron-arch',
+    renderer: 'wrought-iron-arch',
+    categories: ['Düğün'],
+    name: 'Ferforje Kapı & Kemer',
+    shortLabel: 'Ferforje',
+    categoryLabel: 'Düğün · Çift Kapı',
+    description: 'Çiçekli ferforje kapı iki yana açılır, uçuşan yapraklarla çiçek kemeri kartına geçer.',
+    thumbnail: ASSETS.floralArchCouple,
+    thumbnailPosition: 'center 25%',
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'Hayatımızın en güzel gününde sizi de aramızda görmekten mutluluk duyarız.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 19.00',
+      venue: 'Sait Halim Paşa Yalısı - İstanbul',
+      themeColor: '#4B5D3E',
+      backgroundColor: '#FAF7F2',
+      fontFamily: 'playfair',
+      animationAddon: 'petals',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'stage-curtain',
+    renderer: 'stage-curtain',
+    categories: ['Düğün', 'Doğum Günü'],
+    name: 'Kadife Perde & Işıltı',
+    shortLabel: 'Kadife Perde',
+    categoryLabel: 'Düğün · Sahne Açılışı',
+    description: 'İki yana açılan renkli kadife perde ve spot ışığı altında davet kartını sergiler.',
+    thumbnail: ASSETS.creamButterfly,
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'Işıkların ve müziğin eşliğinde bu özel akşamı birlikte kutlayalım.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 19.00',
+      venue: 'Çırağan Bahçesi - İstanbul',
+      themeColor: '#7A3B46',
+      backgroundColor: '#FAF6EE',
+      fontFamily: 'playfair',
+      animationAddon: 'sparkles',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'frosted-veil',
+    renderer: 'frosted-veil',
+    categories: ['Nikah', 'Düğün'],
+    name: 'Cam Tül & Sisli Açılış',
+    shortLabel: 'Cam Tül',
+    categoryLabel: 'Nikah · Modern Geçiş',
+    description: 'Yarı saydam tül katmanı buğu gibi çözülerek sade davet kartını ortaya çıkarır.',
+    thumbnail: ASSETS.eucalyptusFrame,
+    defaults: {
+      eventType: 'Nikah',
+      names: 'Elif & Mert',
+      subtitle: 'Birlikte çıktığımız bu yolda “evet” derken yanımızda olmanızı dileriz.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 19.00',
+      venue: 'Beşiktaş Evlendirme Dairesi - İstanbul',
+      themeColor: '#2F4156',
+      backgroundColor: '#F2F3F5',
+      fontFamily: 'lora',
+      animationAddon: 'butterflies',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'nikah-eucalyptus',
+    renderer: 'eucalyptus-envelope',
+    categories: ['Nikah'],
+    name: 'Sade Nikah Zarfı',
+    shortLabel: 'Sade Nikah',
+    categoryLabel: 'Nikah · Okaliptüs Zarf',
+    description: 'Nikah merasimine özel yalın tipografi ve okaliptüs dallı açılış animasyonu.',
+    thumbnail: ASSETS.eucalyptusFrame,
+    defaults: {
+      eventType: 'Nikah',
+      names: 'Deniz & Kerem',
+      subtitle: 'Birlikte çıktığımız bu yolda “evet” derken yanımızda olmanızı dileriz.',
+      date: '18 Mayıs 2027',
+      time: 'Salı 15.30',
+      venue: 'Beşiktaş Evlendirme Dairesi - İstanbul',
+      themeColor: '#546E5A',
+      backgroundColor: '#EFF3EE',
+      fontFamily: 'lora',
+      animationAddon: 'none',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'nikah-seal',
+    renderer: 'cream-butterfly',
+    categories: ['Nikah'],
+    name: 'Mühürlü Nikah Kartı',
+    shortLabel: 'Mühürlü Nikah',
+    categoryLabel: 'Nikah · Krem Mühür',
+    description: 'Krem dokulu mühürlü zarftan çıkan kelebekli zarif nikah davetiyesi.',
+    thumbnail: ASSETS.creamButterfly,
+    defaults: {
+      eventType: 'Nikah',
+      names: 'Selin & Emre',
+      subtitle: 'Bu anlamlı imzayı atarken sevincimizi sizinle paylaşmak istiyoruz.',
+      date: '25 Temmuz 2027',
+      time: 'Pazar 16.00',
+      venue: 'Fenerbahçe Köşkü - Kadıköy, İstanbul',
+      themeColor: '#A5875A',
+      backgroundColor: '#FFFDF9',
+      fontFamily: 'cormorant',
+      animationAddon: 'sparkles',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'baby-shower',
+    renderer: 'split-choice',
+    splitVariant: 'baby-shower',
+    categories: ['Baby Shower'],
+    name: 'Seçimli Baby Shower',
+    shortLabel: 'Baby Shower',
+    categoryLabel: 'Baby Shower · Kız mı, Erkek mi?',
+    description: 'Açılışta “Erkek” veya “Kız” seçilir, perde açılıp sokak illüstrasyonu gelir.',
+    thumbnail: ASSETS.babyBoyStreet,
+    defaults: {
+      eventType: 'Baby Shower',
+      names: 'Zeynep & Can',
+      subtitle: 'Leylek kapımıza bir müjde getiriyor! Minik misafirimizi beklerken birlikte olalım.',
+      date: '20 Şubat 2027',
+      time: 'Cumartesi 14.00',
+      venue: 'Cihangir Bahçe Kafe - Beyoğlu, İstanbul',
+      themeColor: '#4E82AE',
+      backgroundColor: '#EEF5FA',
+      fontFamily: 'cormorant',
+      animationAddon: 'confetti',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'gift-box-baby',
+    renderer: 'gift-box',
+    categories: ['Baby Shower', 'Doğum Günü'],
+    name: 'Kurdeleli Hediye Kutusu',
+    shortLabel: 'Hediye Kutusu',
+    categoryLabel: 'Kutlama · Kutu Açılışı',
+    description: 'Kurdeleli kutu kapağı açılır, konfeti eşliğinde sürpriz davet kartı yükselir.',
+    thumbnail: ASSETS.babyGirlStreet,
+    defaults: {
+      eventType: 'Baby Shower',
+      names: 'Zeynep & Can',
+      subtitle: 'Sürprizlerle dolu tatlı bir gün için hediye kutumuz sizin için açılıyor.',
+      date: '20 Şubat 2027',
+      time: 'Cumartesi 14.00',
+      venue: 'Cihangir Bahçe Kafe - Beyoğlu, İstanbul',
+      themeColor: '#C66B82',
+      backgroundColor: '#FCF2F4',
+      fontFamily: 'playfair',
+      animationAddon: 'confetti',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'birthday-garden',
+    renderer: 'wrought-iron-arch',
+    categories: ['Doğum Günü'],
+    name: 'Bahçe Kapısı Doğum Günü',
+    shortLabel: 'Bahçe Kutlaması',
+    categoryLabel: 'Doğum Günü · Ferforje Kapı',
+    description: 'Çiçekli bahçe kapısı açılır, neşeli doğum günü davet kartı belirir.',
+    thumbnail: ASSETS.babyGirlStreet,
+    defaults: {
+      eventType: 'Doğum Günü',
+      names: 'Defne · 1 Yaşında',
+      subtitle: 'İlk yaşımızı neşeli bir bahçe buluşmasıyla kutluyoruz. Sizi de bekliyoruz.',
+      date: '14 Ağustos 2027',
+      time: 'Cumartesi 16.00',
+      venue: 'Emirgan Korusu Kafe - İstanbul',
+      themeColor: '#C66B82',
+      backgroundColor: '#FCF2F4',
+      fontFamily: 'great-vibes',
+      animationAddon: 'confetti',
+      showSideChoiceIntro: false,
+    },
+  },
+];
+
+export function getFontCss(fontId: InvitationFontId): string {
+  return FONT_OPTIONS.find((f) => f.id === fontId)?.cssFamily ?? FONT_OPTIONS[0].cssFamily;
+}
+
+export function getSpeedScale(speedId: TransitionSpeedId): number {
+  return SPEED_OPTIONS.find((s) => s.id === speedId)?.scale ?? 1;
+}
+
+export function isDarkColor(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.45;
+}
+
+export function formatCardSummary(data: InvitationData): string {
+  return [data.names.trim(), data.date.trim(), data.time.trim()]
+    .filter(Boolean)
+    .join(' - ');
+}
+
+export function getInitialDrafts(): Record<TemplateId, InvitationData> {
+  return TEMPLATES.reduce(
+    (acc, tpl) => {
+      acc[tpl.id] = { ...tpl.defaults };
+      return acc;
+    },
+    {} as Record<TemplateId, InvitationData>
+  );
+}
+
+export function extractMonogram(names: string): string {
+  const parts = names
+    .split(/[&,+ve·]+/i)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ''}.${parts[1][0] ?? ''}`.toUpperCase();
+  }
+  const single = parts[0] ?? 'D';
+  return single.slice(0, 2).toUpperCase();
+}
+
+export function splitNamesPair(names: string): [string, string | null] {
+  const parts = names
+    .split(/[&+]+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return [parts[0], parts.slice(1).join(' & ')];
+  }
+  return [names.trim() || 'Davetli', null];
+}
+
+export function getInvitationHeading(eventType: string): string {
+  switch (eventType) {
+    case 'Düğün':
+      return 'Düğünümüze davetlisiniz';
+    case 'Nikah':
+      return 'Nikahımıza davetlisiniz';
+    case 'Nişan':
+      return 'Nişanımıza davetlisiniz';
+    case 'Söz':
+      return 'Söz merasimimize davetlisiniz';
+    case 'Kına':
+      return 'Kına gecemize davetlisiniz';
+    case 'Baby Shower':
+      return 'Bebek kutlamamıza davetlisiniz';
+    case 'Doğum Günü':
+      return 'Doğum günü kutlamamıza davetlisiniz';
+    default:
+      return 'Bu özel günümüze davetlisiniz';
+  }
+}
+
+export function buildWhatsAppMessage(
+  template: TemplateDefinition,
+  data: InvitationData,
+  sideChoice?: SplitSideChoice
+): string {
+  const heading = getInvitationHeading(data.eventType);
+  const lines = [
+    `*${data.names.trim() || 'Davetiye'}*`,
+    heading,
+    '',
+    data.subtitle.trim(),
+    '',
+    `Tarih: ${data.date.trim() || '-'}`,
+    `Saat: ${data.time.trim() || '-'}`,
+    `Mekân: ${data.venue.trim() || '-'}`,
+  ];
+
+  if (sideChoice) {
+    if (template.splitVariant === 'baby-shower') {
+      lines.push(`Seçim: ${sideChoice === 'left' ? 'Erkek (Mavi Takım)' : 'Kız (Pembe Takım)'}`);
+    } else if (
+      data.eventType === 'Düğün' ||
+      data.eventType === 'Nikah' ||
+      template.splitVariant === 'wedding-sides'
+    ) {
+      lines.push(`Taraf: ${sideChoice === 'left' ? 'Erkek Tarafı' : 'Kız Tarafı'}`);
+    }
+  }
+
+  lines.push('', 'Sizi aramızda görmekten mutluluk duyarız.');
+  return lines.join('\n');
+}
