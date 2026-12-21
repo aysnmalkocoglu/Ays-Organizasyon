@@ -42,8 +42,8 @@
     transform: translate(0, -10px) scale(1.02) rotate(2deg);
   }
   100% {
-    opacity: 0.92;
-    transform: translate(62px, -118px) scale(0.56) rotate(18deg);
+    opacity: 0.86;
+    transform: translate(86px, -162px) scale(0.46) rotate(18deg);
   }
 }
 
@@ -138,11 +138,13 @@
 @keyframes veil-dissolve {
   0% {
     opacity: 1;
+    -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
     transform: scale(1);
   }
   100% {
     opacity: 0;
+    -webkit-backdrop-filter: blur(0px);
     backdrop-filter: blur(0px);
     transform: scale(1.06);
   }
@@ -311,6 +313,11 @@
 
 .preserve-3d {
   transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .paper-texture {

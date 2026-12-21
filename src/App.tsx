@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -100,10 +100,16 @@ export default function App() {
   const activeData = drafts[activeTemplateId];
   const speedScale = getSpeedScale(transitionSpeed);
 
+  const toastTimerRef = useRef<number | null>(null);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    window.setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
     }, 2800);
   };
 
@@ -122,6 +128,9 @@ export default function App() {
   useEffect(() => {
     return () => {
       melodyPlayer.dispose();
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
     };
   }, []);
 
@@ -166,6 +175,9 @@ export default function App() {
     } else if (activeTemplate.splitVariant === 'wedding-sides') {
       if (choice === 'left') handleFieldChange({ themeColor: '#3D6587', backgroundColor: '#F2F6FA' });
       if (choice === 'right') handleFieldChange({ themeColor: '#B75E75', backgroundColor: '#FCF4F6' });
+    } else if (choice !== null && activeData.showSideChoiceIntro) {
+      // Smoothly transition into the chosen template's opening animation after side selection
+      setPlayTrigger((k) => k + 1);
     }
   };
 
@@ -471,30 +483,32 @@ export default function App() {
 
                   {shouldShowEmbeddedWeddingSideCurtain ? (
                     <SplitChoiceTemplate
+                      key={`${activeTemplate.id}-side-intro`}
                       {...sharedTemplateProps}
                       variant="wedding-sides"
                       sideChoice={sideChoice}
                       onSelectSide={handleSelectSide}
                     />
                   ) : activeTemplate.renderer === 'cream-butterfly' ? (
-                    <CreamButterflyTemplate {...sharedTemplateProps} />
+                    <CreamButterflyTemplate key={activeTemplate.id} {...sharedTemplateProps} />
                   ) : activeTemplate.renderer === 'split-choice' ? (
                     <SplitChoiceTemplate
+                      key={activeTemplate.id}
                       {...sharedTemplateProps}
                       variant={activeTemplate.splitVariant ?? 'baby-shower'}
                       sideChoice={sideChoice}
                       onSelectSide={handleSelectSide}
                     />
                   ) : activeTemplate.renderer === 'eucalyptus-envelope' ? (
-                    <EucalyptusEnvelopeTemplate {...sharedTemplateProps} />
+                    <EucalyptusEnvelopeTemplate key={activeTemplate.id} {...sharedTemplateProps} />
                   ) : activeTemplate.renderer === 'stage-curtain' ? (
-                    <StageCurtainTemplate {...sharedTemplateProps} />
+                    <StageCurtainTemplate key={activeTemplate.id} {...sharedTemplateProps} />
                   ) : activeTemplate.renderer === 'gift-box' ? (
-                    <GiftBoxTemplate {...sharedTemplateProps} />
+                    <GiftBoxTemplate key={activeTemplate.id} {...sharedTemplateProps} />
                   ) : activeTemplate.renderer === 'frosted-veil' ? (
-                    <FrostedVeilTemplate {...sharedTemplateProps} />
+                    <FrostedVeilTemplate key={activeTemplate.id} {...sharedTemplateProps} />
                   ) : (
-                    <WroughtIronArchTemplate {...sharedTemplateProps} />
+                    <WroughtIronArchTemplate key={activeTemplate.id} {...sharedTemplateProps} />
                   )}
                 </div>
               </div>

@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ASSETS,
   extractMonogram,
+  getContrastText,
   getFontCss,
   getInvitationHeading,
+  getReadableAccent,
   isDarkColor,
+  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
@@ -63,13 +66,13 @@ export function EucalyptusEnvelopeTemplate({
   const accent = data.themeColor || '#546E5A';
   const bg = data.backgroundColor || '#FAF9F6';
   const dark = isDarkColor(bg);
+  const readableAccent = getReadableAccent(accent, bg);
+  const buttonText = getContrastText(accent);
   const fontCss = getFontCss(data.fontFamily);
   const monogram = extractMonogram(data.names);
   const heading = getInvitationHeading(data.eventType);
 
-  const dateParts = data.date.trim().split(/\s+/);
-  const dayNumber = dateParts.find((p) => /^\d{1,2}$/.test(p)) ?? '';
-  const monthLabel = dateParts.filter((p) => p !== dayNumber).join(' ');
+  const { day: dayNumber, rest: monthLabel } = parseDisplayDate(data.date);
 
   const stageLabel =
     stage === 'sealed'
@@ -97,18 +100,18 @@ export function EucalyptusEnvelopeTemplate({
         showReplay={stage !== 'sealed'}
       />
 
-      <TemplateOverlayEffects addon={data.animationAddon} accent={accent} />
+      <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
 
       <div className="preview-scroll relative flex-1 overflow-y-auto overflow-x-hidden">
         {stage !== 'revealed' ? (
-          <div className="relative flex min-h-full flex-col items-center justify-center px-5 py-16">
-            <div className="relative perspective-1200 w-full max-w-[330px]" style={{ aspectRatio: '4 / 3' }}>
-              <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rotate-12 opacity-90">
+          <div className={`relative flex min-h-full flex-col items-center justify-center px-5 ${isCompact ? 'pt-18 pb-8' : 'py-14'}`}>
+            <div className={`relative perspective-1200 w-full ${isCompact ? 'max-w-[270px]' : 'max-w-[320px]'}`} style={{ aspectRatio: '4 / 3' }}>
+              <div className="pointer-events-none absolute -right-7 -top-8 h-40 w-40 rotate-12 opacity-90">
                 <img
                   src={ASSETS.eucalyptusFrame}
                   alt="Okaliptüs dalı"
                   referrerPolicy="no-referrer"
-                  className={`h-full w-full scale-[1.5] object-cover ${dark ? 'opacity-65' : 'mix-blend-multiply'}`}
+                  className={`h-full w-full scale-[1.4] object-cover ${dark ? 'rounded-full opacity-55' : 'mix-blend-multiply'}`}
                 />
               </div>
 
@@ -156,12 +159,13 @@ export function EucalyptusEnvelopeTemplate({
               </div>
 
               <div
-                className={`pointer-events-none absolute left-1/2 top-[53%] z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 text-xs font-semibold text-white shadow-md transition-opacity duration-300 ${
+                className={`pointer-events-none absolute left-1/2 top-[53%] z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 text-xs font-semibold shadow-md transition-opacity duration-300 ${
                   stage === 'sealed' ? 'opacity-100' : 'opacity-0'
                 }`}
                 style={{
                   fontFamily: fontCss,
-                  background: 'radial-gradient(circle at 35% 30%, #E7C2B1 0%, #C69C89 72%, #A67B68 100%)',
+                  color: buttonText,
+                  background: `radial-gradient(circle at 35% 30%, color-mix(in srgb, ${accent} 65%, white) 0%, ${accent} 72%, color-mix(in srgb, ${accent} 78%, black) 100%)`,
                 }}
               >
                 {monogram}
@@ -169,12 +173,12 @@ export function EucalyptusEnvelopeTemplate({
             </div>
 
             {stage === 'sealed' && (
-              <div className="relative z-30 -mt-6 w-full max-w-[300px] rounded-2xl border border-[#E5E2DA] bg-[#FCFBF8]/95 px-6 py-7 text-center text-[#252A25] shadow-[0_20px_45px_-24px_rgba(32,36,32,0.28)] backdrop-blur-sm animate-fade-in-soft">
+              <div className="relative z-30 -mt-5 w-full max-w-[290px] rounded-2xl border border-[#E5E2DA] bg-[#FCFBF8]/95 px-6 py-5 text-center text-[#252A25] shadow-[0_20px_45px_-24px_rgba(32,36,32,0.28)] backdrop-blur-sm animate-fade-in-soft">
                 <p className="text-[10px] font-semibold tracking-[0.18em] text-[#7D786F] uppercase">
                   {heading}
                 </p>
                 <h2
-                  className="mt-2 text-4xl font-normal"
+                  className="mt-2 text-3xl font-normal sm:text-4xl"
                   style={{ fontFamily: fontCss }}
                 >
                   {data.names}
@@ -183,16 +187,19 @@ export function EucalyptusEnvelopeTemplate({
                 <button
                   type="button"
                   onClick={handleOpen}
-                  className="mt-5 w-full rounded-full px-6 py-3 text-xs font-semibold tracking-[0.16em] text-white shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95"
-                  style={{ backgroundColor: accent }}
+                  className="mt-4 w-full rounded-full px-6 py-3 text-xs font-semibold tracking-[0.16em] shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95"
+                  style={{ backgroundColor: accent, color: buttonText }}
                 >
                   DAVETİYEYİ AÇ
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setStage('revealed')}
-                  className="mt-3 text-[11px] font-medium text-[#7C776E] underline-offset-4 hover:underline"
+                  onClick={() => {
+                    clearTimers();
+                    setStage('revealed');
+                  }}
+                  className="mt-2.5 text-[11px] font-medium text-[#7C776E] underline-offset-4 hover:underline"
                 >
                   Doğrudan aç
                 </button>
@@ -201,10 +208,10 @@ export function EucalyptusEnvelopeTemplate({
           </div>
         ) : (
           <div className="animate-card-reveal mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center">
-            <div className={`w-full ${isCompact ? 'px-6 pt-18' : 'px-10 pt-16'}`}>
+            <div className={`w-full ${isCompact ? 'px-6 pt-20' : 'px-10 pt-16'}`}>
               <p
                 className="text-[11px] font-medium tracking-[0.16em] uppercase"
-                style={{ color: accent }}
+                style={{ color: readableAccent }}
               >
                 {heading}
               </p>
@@ -234,7 +241,7 @@ export function EucalyptusEnvelopeTemplate({
                 <div className="flex flex-col items-center">
                   <span
                     className="text-4xl leading-none font-medium tabular-nums"
-                    style={{ fontFamily: fontCss, color: accent }}
+                    style={{ fontFamily: fontCss, color: readableAccent }}
                   >
                     {dayNumber || '•'}
                   </span>
@@ -250,12 +257,14 @@ export function EucalyptusEnvelopeTemplate({
               </p>
             </div>
 
-            <div className="mt-4 w-full max-w-[380px] px-4 pb-3">
+            <div className="mt-4 w-full max-w-[360px] px-4 pb-4">
               <img
                 src={ASSETS.eucalyptusCouple}
                 alt="Okaliptüs dalları arasında çift illüstrasyonu"
                 referrerPolicy="no-referrer"
-                className={`h-auto w-full object-contain ${dark ? 'invert opacity-85' : 'mix-blend-multiply'}`}
+                className={`h-auto w-full object-contain ${
+                  dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'mix-blend-multiply'
+                }`}
               />
             </div>
           </div>

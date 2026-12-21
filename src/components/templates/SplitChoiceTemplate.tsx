@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ASSETS,
+  getContrastText,
   getFontCss,
   getInvitationHeading,
+  getReadableAccent,
   isDarkColor,
+  parseDisplayDate,
   splitNamesPair,
   type DeviceMode,
   type InvitationData,
@@ -109,6 +112,7 @@ export function SplitChoiceTemplate({
 }: SplitChoiceTemplateProps) {
   const [hoveredSide, setHoveredSide] = useState<'left' | 'right' | null>(null);
   const [isOpening, setIsOpening] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
   const isBaby = variant === 'baby-shower';
   const isCompact = deviceMode === 'mobile';
@@ -116,9 +120,18 @@ export function SplitChoiceTemplate({
   const heading = getInvitationHeading(data.eventType);
   const fontCss = getFontCss(data.fontFamily);
 
+  const clearTimer = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
   const handleChoose = (choice: 'left' | 'right') => {
+    clearTimer();
     setIsOpening(true);
-    window.setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
       onSelectSide(choice);
       setIsOpening(false);
     }, Math.round(520 * speedScale));
@@ -128,9 +141,11 @@ export function SplitChoiceTemplate({
     if (playTrigger > 0) {
       handleChoose(sideChoice ?? 'right');
     }
+    return () => clearTimer();
   }, [playTrigger]);
 
   const handleReset = () => {
+    clearTimer();
     setIsOpening(false);
     setHoveredSide(null);
     onSelectSide(null);
@@ -146,20 +161,24 @@ export function SplitChoiceTemplate({
 
   const dark = isDarkColor(revealedCardBg);
 
-  const revealedAccent = isBaby
-    ? sideChoice === 'left'
-      ? '#3F76A2'
-      : '#BE647D'
-    : data.themeColor || (sideChoice === 'left' ? '#3D6587' : '#B75E75');
+  const rawAccent =
+    data.themeColor ||
+    (isBaby
+      ? sideChoice === 'left'
+        ? '#4E82AE'
+        : '#C66B82'
+      : sideChoice === 'left'
+        ? '#3D6587'
+        : '#B75E75');
+
+  const revealedAccent = getReadableAccent(rawAccent, revealedCardBg);
 
   const leftWidth =
     hoveredSide === 'left' ? '58%' : hoveredSide === 'right' ? '42%' : '50%';
   const rightWidth =
     hoveredSide === 'right' ? '58%' : hoveredSide === 'left' ? '42%' : '50%';
 
-  const dateParts = data.date.trim().split(/\s+/);
-  const dayNumber = dateParts.find((p) => /^\d{1,2}$/.test(p)) ?? '';
-  const monthYear = dateParts.filter((p) => p !== dayNumber).join(' ');
+  const { day: dayNumber, rest: monthYear } = parseDisplayDate(data.date);
 
   const barLabel =
     sideChoice === null
@@ -201,7 +220,7 @@ export function SplitChoiceTemplate({
           }`}
           style={{ transitionDuration: `${Math.round(700 * speedScale)}ms` }}
         >
-          <div className={isCompact ? 'px-6 pt-18 pb-3' : 'px-10 pt-16 pb-4'}>
+          <div className={isCompact ? 'px-6 pt-20 pb-3' : 'px-10 pt-16 pb-4'}>
             <p
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
               style={{ color: revealedAccent }}
@@ -282,16 +301,29 @@ export function SplitChoiceTemplate({
             </p>
 
             {sideChoice && (
-              <div className="mt-4 inline-flex items-center gap-1 rounded-md border border-current/12 bg-white/75 p-1 text-[#2C2C2C]">
+              <div
+                className={`mt-4 inline-flex items-center gap-1 rounded-md border p-1 ${
+                  dark
+                    ? 'border-white/20 bg-white/10 text-white'
+                    : 'border-black/10 bg-white/80 text-[#2C2C2C]'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => onSelectSide('left')}
                   className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
-                    sideChoice === 'left' ? 'text-white' : 'hover:bg-black/5'
+                    sideChoice === 'left'
+                      ? ''
+                      : dark
+                        ? 'hover:bg-white/10'
+                        : 'hover:bg-black/5'
                   }`}
                   style={
                     sideChoice === 'left'
-                      ? { backgroundColor: isBaby ? '#3F76A2' : '#3D6587' }
+                      ? {
+                          backgroundColor: isBaby ? '#3F76A2' : '#3D6587',
+                          color: getContrastText(isBaby ? '#3F76A2' : '#3D6587'),
+                        }
                       : undefined
                   }
                 >
@@ -301,11 +333,18 @@ export function SplitChoiceTemplate({
                   type="button"
                   onClick={() => onSelectSide('right')}
                   className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
-                    sideChoice === 'right' ? 'text-white' : 'hover:bg-black/5'
+                    sideChoice === 'right'
+                      ? ''
+                      : dark
+                        ? 'hover:bg-white/10'
+                        : 'hover:bg-black/5'
                   }`}
                   style={
                     sideChoice === 'right'
-                      ? { backgroundColor: isBaby ? '#BE647D' : '#B75E75' }
+                      ? {
+                          backgroundColor: isBaby ? '#BE647D' : '#B75E75',
+                          color: getContrastText(isBaby ? '#BE647D' : '#B75E75'),
+                        }
                       : undefined
                   }
                 >
@@ -315,7 +354,7 @@ export function SplitChoiceTemplate({
             )}
           </div>
 
-          <div className="relative mt-auto w-full overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
+          <div className="relative mt-auto w-full overflow-hidden px-3 pb-3" style={{ aspectRatio: '4 / 3' }}>
             <img
               src={
                 isBaby
@@ -331,7 +370,9 @@ export function SplitChoiceTemplate({
               }
               referrerPolicy="no-referrer"
               className={`h-full w-full ${
-                isBaby ? 'object-cover' : 'object-contain px-4 ' + (dark ? 'opacity-85' : 'mix-blend-multiply')
+                isBaby
+                  ? 'rounded-lg object-cover'
+                  : `object-contain ${dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'px-2 mix-blend-multiply'}`
               }`}
             />
           </div>
@@ -418,7 +459,9 @@ export function SplitChoiceTemplate({
           </button>
 
           <div
-            className={`pointer-events-none absolute inset-x-0 top-16 z-30 flex flex-col items-center px-6 text-center text-white transition-opacity duration-300 ${
+            className={`pointer-events-none absolute inset-x-0 z-30 flex flex-col items-center px-6 text-center text-white transition-opacity duration-300 ${
+              isCompact ? 'top-20' : 'top-16'
+            } ${
               isOpening ? 'opacity-0' : 'opacity-100'
             }`}
           >

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ASSETS,
+  getContrastText,
   getFontCss,
   getInvitationHeading,
+  getReadableAccent,
   isDarkColor,
   type DeviceMode,
   type InvitationData,
@@ -61,13 +63,21 @@ export function GiftBoxTemplate({
     );
   };
 
+  const handleReplay = () => {
+    clearTimers();
+    setStage('closed');
+  };
+
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#FCF2F4';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#C66B82';
+  const readableAccent = getReadableAccent(accent, bg);
+  const buttonText = getContrastText(accent);
   const heading = getInvitationHeading(data.eventType);
   const fontCss = getFontCss(data.fontFamily);
   const isBirthday = data.eventType === 'Doğum Günü';
+  const isBlueTheme = ['#4E82AE', '#2F4156'].includes(accent.toUpperCase());
 
   return (
     <div
@@ -88,7 +98,7 @@ export function GiftBoxTemplate({
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
-        onReplay={() => setStage('closed')}
+        onReplay={handleReplay}
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'closed'}
@@ -96,7 +106,7 @@ export function GiftBoxTemplate({
 
       <TemplateOverlayEffects
         addon={stage === 'popping' ? 'confetti' : data.animationAddon}
-        accent={accent}
+        accent={readableAccent}
       />
 
       <div className="preview-scroll relative flex-1 overflow-y-auto">
@@ -116,7 +126,7 @@ export function GiftBoxTemplate({
                 }`}
               >
                 {/* Bow */}
-                <svg viewBox="0 0 90 42" className="-mb-2 h-11 w-24">
+                <svg viewBox="0 0 90 42" className="relative z-10 -mb-1.5 h-11 w-24">
                   <path
                     d="M44 30 C22 4 4 14 10 30 C16 40 32 38 44 32 Z"
                     fill={accent}
@@ -155,7 +165,7 @@ export function GiftBoxTemplate({
               </div>
             </button>
 
-            <p className="mt-8 text-xs font-semibold tracking-[0.18em] uppercase" style={{ color: accent }}>
+            <p className="mt-8 text-xs font-semibold tracking-[0.18em] uppercase" style={{ color: readableAccent }}>
               {heading}
             </p>
             <h2
@@ -169,8 +179,8 @@ export function GiftBoxTemplate({
               <button
                 type="button"
                 onClick={handleOpen}
-                className="mt-6 rounded-full px-7 py-3 text-xs font-semibold tracking-[0.16em] text-white shadow-sm transition-transform hover:-translate-y-0.5"
-                style={{ backgroundColor: accent }}
+                className="mt-6 rounded-full px-7 py-3 text-xs font-semibold tracking-[0.16em] shadow-sm transition-transform hover:-translate-y-0.5"
+                style={{ backgroundColor: accent, color: buttonText }}
               >
                 KUTUYU AÇ
               </button>
@@ -178,10 +188,10 @@ export function GiftBoxTemplate({
           </div>
         ) : (
           <div className="animate-card-reveal mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center">
-            <div className={`w-full ${isCompact ? 'px-6 pt-16 pb-4' : 'px-10 pt-16 pb-5'}`}>
+            <div className={`w-full ${isCompact ? 'px-6 pt-20 pb-4' : 'px-10 pt-16 pb-5'}`}>
               <p
                 className="text-[11px] font-semibold tracking-[0.18em] uppercase"
-                style={{ color: accent }}
+                style={{ color: readableAccent }}
               >
                 {heading}
               </p>
@@ -213,12 +223,12 @@ export function GiftBoxTemplate({
               </div>
             </div>
 
-            <div className="relative mt-auto w-full overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
+            <div className="relative mt-auto w-full overflow-hidden px-3 pb-3" style={{ aspectRatio: '4 / 3' }}>
               <img
-                src={isBirthday ? ASSETS.babyGirlStreet : ASSETS.babyBoyStreet}
+                src={isBirthday || !isBlueTheme ? ASSETS.babyGirlStreet : ASSETS.babyBoyStreet}
                 alt="Kutlama sokak illüstrasyonu"
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
+                className="h-full w-full rounded-lg object-cover"
               />
             </div>
           </div>

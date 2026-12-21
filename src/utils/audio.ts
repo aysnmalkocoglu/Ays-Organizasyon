@@ -35,12 +35,18 @@ class AmbientMelodyPlayer {
     if (!this.ctx) {
       this.ctx = new AudioCtx();
     }
+    this.active = true;
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      this.ctx
+        .resume()
+        .then(() => {
+          if (this.active) this.playNote();
+        })
+        .catch(() => {});
+    } else {
+      this.playNote();
     }
 
-    this.active = true;
-    this.playNote();
     this.timer = window.setInterval(() => {
       if (!this.active) return;
       this.playNote();

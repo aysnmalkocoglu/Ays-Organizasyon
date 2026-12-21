@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ASSETS,
+  getContrastText,
   getFontCss,
   getInvitationHeading,
+  getReadableAccent,
   isDarkColor,
   type DeviceMode,
   type InvitationData,
@@ -61,10 +63,17 @@ export function FrostedVeilTemplate({
     );
   };
 
+  const handleReplay = () => {
+    clearTimers();
+    setStage('veiled');
+  };
+
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#F2F3F5';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#2F4156';
+  const readableAccent = getReadableAccent(accent, bg);
+  const buttonText = getContrastText(accent);
   const heading = getInvitationHeading(data.eventType);
   const fontCss = getFontCss(data.fontFamily);
 
@@ -87,24 +96,24 @@ export function FrostedVeilTemplate({
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
-        onReplay={() => setStage('veiled')}
+        onReplay={handleReplay}
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'veiled'}
       />
 
-      <TemplateOverlayEffects addon={data.animationAddon} accent={accent} />
+      <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
 
       <div className="preview-scroll relative flex-1 overflow-y-auto">
         <div
           className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center ${
-            isCompact ? 'px-6 pt-18 pb-6' : 'px-10 pt-18 pb-8'
+            isCompact ? 'px-6 pt-20 pb-6' : 'px-10 pt-18 pb-8'
           }`}
         >
           <div className="flex flex-col items-center">
             <p
               className="text-[11px] font-semibold tracking-[0.2em] uppercase"
-              style={{ color: accent }}
+              style={{ color: readableAccent }}
             >
               {heading}
             </p>
@@ -120,7 +129,7 @@ export function FrostedVeilTemplate({
 
             <div
               className="my-5 h-px w-14 opacity-45"
-              style={{ backgroundColor: accent }}
+              style={{ backgroundColor: readableAccent }}
             />
 
             <p
@@ -146,7 +155,9 @@ export function FrostedVeilTemplate({
               src={ASSETS.eucalyptusCouple}
               alt="Minimalist çift illüstrasyonu"
               referrerPolicy="no-referrer"
-              className={`h-auto w-full object-contain ${dark ? 'opacity-85 invert' : 'mix-blend-multiply'}`}
+              className={`h-auto w-full object-contain ${
+                dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'mix-blend-multiply'
+              }`}
             />
           </div>
         </div>
@@ -161,8 +172,8 @@ export function FrostedVeilTemplate({
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') handleOpen();
           }}
-          className={`absolute inset-0 z-30 flex cursor-pointer flex-col items-center justify-center px-6 text-center backdrop-blur-xl ${
-            stage === 'clearing' ? 'animate-veil-dissolve' : ''
+          className={`absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center backdrop-blur-xl ${
+            stage === 'clearing' ? 'pointer-events-none animate-veil-dissolve' : 'cursor-pointer'
           }`}
           style={{
             backgroundColor: dark ? 'rgba(26,32,39,0.72)' : 'rgba(248,249,250,0.68)',
@@ -171,7 +182,7 @@ export function FrostedVeilTemplate({
           <div className="max-w-[260px]">
             <p
               className="text-[10px] font-semibold tracking-[0.22em] uppercase"
-              style={{ color: accent }}
+              style={{ color: readableAccent }}
             >
               {heading}
             </p>
@@ -188,8 +199,8 @@ export function FrostedVeilTemplate({
                   e.stopPropagation();
                   handleOpen();
                 }}
-                className="mt-6 rounded-full px-6 py-2.5 text-xs font-semibold tracking-[0.16em] text-white shadow-sm transition-transform hover:-translate-y-0.5"
-                style={{ backgroundColor: accent }}
+                className="mt-6 rounded-full px-6 py-2.5 text-xs font-semibold tracking-[0.16em] shadow-sm transition-transform hover:-translate-y-0.5"
+                style={{ backgroundColor: accent, color: buttonText }}
               >
                 TÜLÜ ARALA
               </button>

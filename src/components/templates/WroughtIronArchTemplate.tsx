@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ASSETS,
+  getContrastText,
   getFontCss,
   getInvitationHeading,
+  getReadableAccent,
   isDarkColor,
+  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
@@ -62,13 +65,13 @@ export function WroughtIronArchTemplate({
   const accent = data.themeColor || '#4B5D3E';
   const bg = data.backgroundColor || '#FAF7F2';
   const dark = isDarkColor(bg);
+  const readableAccent = getReadableAccent(accent, bg);
+  const buttonText = getContrastText(accent);
   const fontCss = getFontCss(data.fontFamily);
   const heading = getInvitationHeading(data.eventType);
   const gatesOpen = stage !== 'closed';
 
-  const dateParts = data.date.trim().split(/\s+/);
-  const dayNumber = dateParts.find((p) => /^\d{1,2}$/.test(p)) ?? '';
-  const monthLabel = dateParts.filter((p) => p !== dayNumber).join(' ');
+  const { day: dayNumber, rest: monthLabel } = parseDisplayDate(data.date);
 
   const stageLabel =
     stage === 'closed'
@@ -98,12 +101,12 @@ export function WroughtIronArchTemplate({
         showReplay={stage !== 'closed'}
       />
 
-      <TemplateOverlayEffects addon={data.animationAddon} accent={accent} />
+      <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
 
-      <div className="preview-scroll relative flex-1 overflow-y-auto overflow-x-hidden perspective-1200">
+      <div className="preview-scroll relative flex-1 overflow-y-auto overflow-x-hidden">
         <div
           className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center transition-all ${
-            isCompact ? 'px-5 pt-18 pb-4' : 'px-8 pt-16 pb-6'
+            isCompact ? 'px-5 pt-20 pb-5' : 'px-8 pt-16 pb-6'
           }`}
           style={{
             opacity: stage === 'revealed' ? 1 : 0.45,
@@ -115,7 +118,7 @@ export function WroughtIronArchTemplate({
           <div className="relative z-10 flex w-full max-w-sm flex-col items-center">
             <p
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
-              style={{ color: accent }}
+              style={{ color: readableAccent }}
             >
               {heading}
             </p>
@@ -144,8 +147,8 @@ export function WroughtIronArchTemplate({
 
               <div className="flex items-center justify-center">
                 <span
-                  className="flex h-11 w-11 items-center justify-center rounded-full text-lg font-medium text-white tabular-nums shadow-sm"
-                  style={{ fontFamily: fontCss, backgroundColor: accent }}
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-lg font-medium tabular-nums shadow-sm"
+                  style={{ fontFamily: fontCss, backgroundColor: accent, color: buttonText }}
                 >
                   {dayNumber || '•'}
                 </span>
@@ -171,7 +174,7 @@ export function WroughtIronArchTemplate({
               className={`mx-auto h-auto max-h-[340px] w-full ${
                 isBirthday
                   ? 'rounded-lg object-cover shadow-sm'
-                  : 'object-contain ' + (dark ? 'opacity-85' : 'mix-blend-multiply')
+                  : `object-contain ${dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'mix-blend-multiply'}`
               }`}
             />
           </div>
@@ -179,7 +182,7 @@ export function WroughtIronArchTemplate({
 
         {/* Double Hinged Wrought-Iron Floral Gates Overlay */}
         {stage !== 'revealed' && (
-          <div className="absolute inset-0 z-20 flex overflow-hidden">
+          <div className="absolute inset-0 z-20 flex overflow-hidden perspective-1200">
             <div
               onClick={handleOpen}
               className="h-full w-1/2 origin-left cursor-pointer border-r border-[#3E433B] bg-[#2D352E]/94 transition-transform"
@@ -258,14 +261,17 @@ export function WroughtIronArchTemplate({
                 <button
                   type="button"
                   onClick={handleOpen}
-                  className="mt-5 w-full rounded-full px-6 py-3 text-xs font-semibold tracking-[0.16em] text-white shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95"
-                  style={{ backgroundColor: accent }}
+                  className="mt-5 w-full rounded-full px-6 py-3 text-xs font-semibold tracking-[0.16em] shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95"
+                  style={{ backgroundColor: accent, color: buttonText }}
                 >
                   DAVETİYEYİ AÇ
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStage('revealed')}
+                  onClick={() => {
+                    clearTimers();
+                    setStage('revealed');
+                  }}
                   className="mt-3 text-[11px] font-medium text-[#706F66] underline-offset-4 hover:underline"
                 >
                   Doğrudan aç

@@ -5,6 +5,7 @@ import {
   extractMonogram,
   getFontCss,
   getInvitationHeading,
+  getReadableAccent,
   isDarkColor,
   splitNamesPair,
   type DeviceMode,
@@ -76,6 +77,8 @@ export function CreamButterflyTemplate({
   const accent = data.themeColor || '#A5875A';
   const bg = data.backgroundColor || '#FAF6EE';
   const dark = isDarkColor(bg);
+  const readableAccent = getReadableAccent(accent, bg);
+  const sealAccent = getReadableAccent(accent, '#EFE4D2');
   const fontCss = getFontCss(data.fontFamily);
   const isFlapsOpen = stage === 'unfolding' || stage === 'revealed';
 
@@ -104,7 +107,7 @@ export function CreamButterflyTemplate({
         isDark={dark}
       />
 
-      <TemplateOverlayEffects addon={data.animationAddon} accent={accent} />
+      <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
 
       <div
         ref={scrollContainerRef}
@@ -114,18 +117,18 @@ export function CreamButterflyTemplate({
           {/* Revealed Inner Letter Card */}
           <div
             className={`relative mx-auto flex min-h-[630px] flex-col items-center justify-between text-center transition-colors duration-500 ${
-              isCompact ? 'px-7 py-16' : 'px-12 py-16'
+              isCompact ? 'px-7 pt-20 pb-12' : 'px-12 py-16'
             }`}
             style={{ backgroundColor: bg }}
           >
             {/* Inner embossed frame */}
             <div
               className="pointer-events-none absolute inset-6 rounded-[2px] border opacity-35"
-              style={{ borderColor: accent }}
+              style={{ borderColor: readableAccent }}
             />
             <div
               className="pointer-events-none absolute inset-8 rounded-[2px] border opacity-20"
-              style={{ borderColor: accent }}
+              style={{ borderColor: readableAccent }}
             />
 
             <div
@@ -138,14 +141,14 @@ export function CreamButterflyTemplate({
             >
               <p
                 className="text-xl italic tracking-wide sm:text-2xl"
-                style={{ fontFamily: fontCss, color: accent }}
+                style={{ fontFamily: fontCss, color: readableAccent }}
               >
                 {heading}
               </p>
 
               <div
                 className="my-4 h-px w-10 opacity-50"
-                style={{ backgroundColor: accent }}
+                style={{ backgroundColor: readableAccent }}
               />
 
               <h2
@@ -160,7 +163,7 @@ export function CreamButterflyTemplate({
                 <>
                   <span
                     className="my-1 text-2xl italic"
-                    style={{ fontFamily: fontCss, color: accent }}
+                    style={{ fontFamily: fontCss, color: readableAccent }}
                   >
                     &amp;
                   </span>
@@ -177,7 +180,7 @@ export function CreamButterflyTemplate({
 
               <div
                 className="my-5 h-px w-10 opacity-50"
-                style={{ backgroundColor: accent }}
+                style={{ backgroundColor: readableAccent }}
               />
 
               <p className="text-xs font-semibold tracking-[0.2em] uppercase tabular-nums">
@@ -201,7 +204,7 @@ export function CreamButterflyTemplate({
               }`}
             >
               <span>Aşağı kaydırın</span>
-              <ChevronDown className="h-4 w-4 animate-gentle-float" style={{ color: accent }} />
+              <ChevronDown className="h-4 w-4 animate-gentle-float" style={{ color: readableAccent }} />
             </button>
           </div>
 
@@ -217,7 +220,7 @@ export function CreamButterflyTemplate({
             >
               <p
                 className="text-[11px] font-semibold tracking-[0.2em] uppercase"
-                style={{ color: accent }}
+                style={{ color: readableAccent }}
               >
                 Katılım Notu
               </p>
@@ -243,14 +246,16 @@ export function CreamButterflyTemplate({
 
           {/* Gliding Watercolor Butterfly */}
           {(stage === 'unfolding' || stage === 'revealed') && (
-            <div className="pointer-events-none absolute left-1/2 top-[290px] z-30 -translate-x-1/2 -translate-y-1/2">
+            <div className="pointer-events-none absolute left-1/2 top-[290px] z-20 -translate-x-1/2 -translate-y-1/2">
               <div className="animate-butterfly-glide">
-                <div className="h-32 w-32 animate-butterfly-flutter">
+                <div className="h-28 w-28 animate-butterfly-flutter">
                   <img
                     src={ASSETS.creamButterfly}
                     alt="Uçan kelebek illüstrasyonu"
                     referrerPolicy="no-referrer"
-                    className={`h-full w-full object-contain ${dark ? 'invert opacity-85' : 'mix-blend-multiply'}`}
+                    className={`h-full w-full rounded-full object-contain ${
+                      dark ? 'bg-[#FAF6EE]/90 p-2 shadow-sm' : 'mix-blend-multiply'
+                    }`}
                   />
                 </div>
               </div>
@@ -267,12 +272,15 @@ export function CreamButterflyTemplate({
                 if (e.key === 'Enter' || e.key === ' ') triggerOpen();
               }}
               aria-label="Mühürlü krem zarfı aç"
-              className="absolute inset-0 z-20 cursor-pointer overflow-hidden perspective-1200"
+              className={`absolute inset-0 z-30 overflow-hidden perspective-1200 ${
+                isFlapsOpen ? 'pointer-events-none' : 'cursor-pointer'
+              }`}
             >
               <div
-                className="absolute inset-x-0 top-0 h-[55%] origin-top transition-transform"
+                className="backface-hidden absolute inset-x-0 top-0 h-[55%] origin-top transition-all"
                 style={{
                   transform: isFlapsOpen ? 'rotateX(165deg)' : 'rotateX(0deg)',
+                  opacity: isFlapsOpen ? 0 : 1,
                   transitionDuration: `${Math.round(1050 * speedScale)}ms`,
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
@@ -282,9 +290,10 @@ export function CreamButterflyTemplate({
                 </svg>
               </div>
               <div
-                className="absolute inset-x-0 bottom-0 h-[55%] origin-bottom transition-transform"
+                className="backface-hidden absolute inset-x-0 bottom-0 h-[55%] origin-bottom transition-all"
                 style={{
                   transform: isFlapsOpen ? 'rotateX(-165deg)' : 'rotateX(0deg)',
+                  opacity: isFlapsOpen ? 0 : 1,
                   transitionDuration: `${Math.round(1050 * speedScale)}ms`,
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
@@ -294,9 +303,10 @@ export function CreamButterflyTemplate({
                 </svg>
               </div>
               <div
-                className="absolute inset-y-0 left-0 w-[56%] origin-left transition-transform"
+                className="backface-hidden absolute inset-y-0 left-0 w-[56%] origin-left transition-all"
                 style={{
                   transform: isFlapsOpen ? 'rotateY(-165deg)' : 'rotateY(0deg)',
+                  opacity: isFlapsOpen ? 0 : 1,
                   transitionDuration: `${Math.round(1050 * speedScale)}ms`,
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
@@ -306,9 +316,10 @@ export function CreamButterflyTemplate({
                 </svg>
               </div>
               <div
-                className="absolute inset-y-0 right-0 w-[56%] origin-right transition-transform"
+                className="backface-hidden absolute inset-y-0 right-0 w-[56%] origin-right transition-all"
                 style={{
                   transform: isFlapsOpen ? 'rotateY(165deg)' : 'rotateY(0deg)',
+                  opacity: isFlapsOpen ? 0 : 1,
                   transitionDuration: `${Math.round(1050 * speedScale)}ms`,
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
@@ -326,7 +337,7 @@ export function CreamButterflyTemplate({
                 style={{
                   fontFamily: fontCss,
                   background: `radial-gradient(circle at 35% 30%, #FFFDF9 0%, #EFE4D2 58%, color-mix(in srgb, ${accent} 32%, #DAC9B2) 100%)`,
-                  color: accent,
+                  color: sealAccent,
                 }}
               >
                 <div className="flex h-[74px] w-[74px] items-center justify-center rounded-full border border-dashed border-[#C7B399]/70">

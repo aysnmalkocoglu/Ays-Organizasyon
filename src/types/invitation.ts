@@ -462,8 +462,74 @@ export function isDarkColor(hex: string): boolean {
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
+  if ([r, g, b].some((n) => Number.isNaN(n))) return false;
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance < 0.45;
+  return luminance < 0.48;
+}
+
+export function getContrastText(hex: string): string {
+  return isDarkColor(hex) ? '#FFFFFF' : '#1D1C1A';
+}
+
+export function getReadableAccent(accent: string, bg: string): string {
+  const bgDark = isDarkColor(bg);
+  const accentDark = isDarkColor(accent);
+  if (bgDark && accentDark) {
+    const clean = accent.replace('#', '');
+    if (clean.length === 6) {
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      if (![r, g, b].some((n) => Number.isNaN(n))) {
+        const lift = (c: number) => Math.round(c + (242 - c) * 0.52);
+        return `rgb(${lift(r)}, ${lift(g)}, ${lift(b)})`;
+      }
+    }
+    return '#E6D6B8';
+  }
+  if (!bgDark && !accentDark) {
+    const clean = accent.replace('#', '');
+    if (clean.length === 6) {
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      if (![r, g, b].some((n) => Number.isNaN(n))) {
+        const shade = (c: number) => Math.round(c * 0.62);
+        return `rgb(${shade(r)}, ${shade(g)}, ${shade(b)})`;
+      }
+    }
+    return '#5A4A36';
+  }
+  return accent;
+}
+
+export function parseDisplayDate(dateStr: string): { day: string; rest: string } {
+  const trimmed = dateStr.trim();
+  if (!trimmed) return { day: '', rest: '' };
+
+  // Handle numeric Turkish dates like "12.06.2027" or "12/06/2027"
+  const numericMatch = trimmed.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
+  if (numericMatch) {
+    const months = [
+      'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+    ];
+    const mIdx = parseInt(numericMatch[2], 10) - 1;
+    const monthName = months[mIdx] ?? numericMatch[2];
+    const year = numericMatch[3].length === 2 ? `20${numericMatch[3]}` : numericMatch[3];
+    return {
+      day: String(parseInt(numericMatch[1], 10)),
+      rest: `${monthName} ${year}`,
+    };
+  }
+
+  const tokens = trimmed.split(/\s+/);
+  const dayIdx = tokens.findIndex((p) => /^\d{1,2}$/.test(p));
+  if (dayIdx === -1) return { day: '', rest: trimmed };
+  return {
+    day: tokens[dayIdx],
+    rest: tokens.filter((_, i) => i !== dayIdx).join(' '),
+  };
 }
 
 export function formatCardSummary(data: InvitationData): string {
@@ -483,20 +549,24 @@ export function getInitialDrafts(): Record<TemplateId, InvitationData> {
 }
 
 export function extractMonogram(names: string): string {
-  const parts = names
-    .split(/[&,+ve·]+/i)
+  const clean = names.trim();
+  if (!clean) return 'D';
+  const parts = clean
+    .split(/\s*(?:&|\+|,|·|\bve\b)\s*/i)
     .map((p) => p.trim())
-    .filter(Boolean);
+    .filter((p) => p.length > 0 && !/^\d/.test(p));
   if (parts.length >= 2) {
-    return `${parts[0][0] ?? ''}.${parts[1][0] ?? ''}`.toUpperCase();
+    const first = parts[0].charAt(0).toLocaleUpperCase('tr-TR');
+    const second = parts[1].charAt(0).toLocaleUpperCase('tr-TR');
+    return `${first}.${second}`;
   }
-  const single = parts[0] ?? 'D';
-  return single.slice(0, 2).toUpperCase();
+  const single = parts[0] ?? clean;
+  return single.slice(0, 2).toLocaleUpperCase('tr-TR');
 }
 
 export function splitNamesPair(names: string): [string, string | null] {
   const parts = names
-    .split(/[&+]+/)
+    .split(/\s*(?:&|\+|\bve\b)\s*/i)
     .map((p) => p.trim())
     .filter(Boolean);
   if (parts.length >= 2) {

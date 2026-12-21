@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ASSETS,
+  getContrastText,
   getFontCss,
   getInvitationHeading,
+  getReadableAccent,
   isDarkColor,
   splitNamesPair,
   type DeviceMode,
@@ -62,10 +64,17 @@ export function StageCurtainTemplate({
     );
   };
 
+  const handleReplay = () => {
+    clearTimers();
+    setStage('closed');
+  };
+
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#FAF6EE';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#7A3B46';
+  const readableAccent = getReadableAccent(accent, bg);
+  const buttonText = getContrastText(accent);
   const heading = getInvitationHeading(data.eventType);
   const fontCss = getFontCss(data.fontFamily);
   const [firstName, secondName] = splitNamesPair(data.names);
@@ -90,19 +99,19 @@ export function StageCurtainTemplate({
         label={stageLabel}
         soundOn={soundOn}
         onToggleSound={onToggleSound}
-        onReplay={() => setStage('closed')}
+        onReplay={handleReplay}
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'closed'}
       />
 
-      <TemplateOverlayEffects addon={data.animationAddon} accent={accent} />
+      <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
 
       {/* Revealed Spotlight Invitation Card */}
       <div className="preview-scroll relative flex-1 overflow-y-auto">
         <div
           className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-center text-center transition-all ${
-            isCompact ? 'px-7 py-20' : 'px-12 py-20'
+            isCompact ? 'px-7 pt-20 pb-12' : 'px-12 py-20'
           }`}
           style={{
             opacity: stage === 'card' ? 1 : 0.35,
@@ -115,14 +124,14 @@ export function StageCurtainTemplate({
         >
           <p
             className="text-xs font-semibold tracking-[0.2em] uppercase"
-            style={{ color: accent }}
+            style={{ color: readableAccent }}
           >
             {heading}
           </p>
 
           <div
             className="my-5 h-px w-12 opacity-60"
-            style={{ backgroundColor: accent }}
+            style={{ backgroundColor: readableAccent }}
           />
 
           <h2
@@ -137,7 +146,7 @@ export function StageCurtainTemplate({
             <>
               <span
                 className="my-1 text-2xl italic"
-                style={{ fontFamily: fontCss, color: accent }}
+                style={{ fontFamily: fontCss, color: readableAccent }}
               >
                 &amp;
               </span>
@@ -168,12 +177,14 @@ export function StageCurtainTemplate({
             <p className="mt-1.5 text-xs opacity-85">{data.venue}</p>
           </div>
 
-          <div className="mt-6 h-20 w-20 animate-butterfly-flutter opacity-85">
+          <div className="mt-6 h-20 w-20 animate-butterfly-flutter opacity-90">
             <img
               src={ASSETS.creamButterfly}
               alt="Dekoratif motif"
               referrerPolicy="no-referrer"
-              className={`h-full w-full object-contain ${dark ? 'invert opacity-80' : 'mix-blend-multiply'}`}
+              className={`h-full w-full rounded-full object-contain ${
+                dark ? 'bg-[#FAF6EE]/90 p-1.5 shadow-sm' : 'mix-blend-multiply'
+              }`}
             />
           </div>
         </div>
@@ -186,7 +197,7 @@ export function StageCurtainTemplate({
             onClick={handleOpen}
             className="h-full w-1/2 cursor-pointer transition-transform"
             style={{
-              transform: stage === 'opening' ? 'translateX(-102%)' : 'translateX(0)',
+              transform: stage === 'opening' ? 'translateX(-105%)' : 'translateX(0)',
               transitionDuration: `${Math.round(1150 * speedScale)}ms`,
               transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
               background: `repeating-linear-gradient(90deg, ${accent} 0px, color-mix(in srgb, ${accent} 72%, black) 22px, ${accent} 44px)`,
@@ -196,7 +207,7 @@ export function StageCurtainTemplate({
             onClick={handleOpen}
             className="h-full w-1/2 cursor-pointer transition-transform"
             style={{
-              transform: stage === 'opening' ? 'translateX(102%)' : 'translateX(0)',
+              transform: stage === 'opening' ? 'translateX(105%)' : 'translateX(0)',
               transitionDuration: `${Math.round(1150 * speedScale)}ms`,
               transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
               background: `repeating-linear-gradient(90deg, ${accent} 0px, color-mix(in srgb, ${accent} 72%, black) 22px, ${accent} 44px)`,
@@ -227,8 +238,8 @@ export function StageCurtainTemplate({
               <button
                 type="button"
                 onClick={handleOpen}
-                className="mt-5 w-full rounded-full px-5 py-3 text-xs font-semibold tracking-[0.16em] text-white transition-transform hover:-translate-y-0.5"
-                style={{ backgroundColor: accent }}
+                className="mt-5 w-full rounded-full px-5 py-3 text-xs font-semibold tracking-[0.16em] transition-transform hover:-translate-y-0.5"
+                style={{ backgroundColor: accent, color: buttonText }}
               >
                 PERDEYİ AÇ
               </button>
