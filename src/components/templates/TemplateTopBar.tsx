@@ -1,4 +1,5 @@
 import { Music, RotateCcw, VolumeX } from 'lucide-react';
+import { useIsGuestView } from '../../context/GuestViewContext';
 
 interface TemplateTopBarProps {
   label: string;
@@ -19,21 +20,27 @@ export function TemplateTopBar({
   isDark = false,
   showReplay = true,
 }: TemplateTopBarProps) {
+  const isGuestView = useIsGuestView();
+
   return (
     <div
       className={`pointer-events-none absolute inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 ${
         isCompact ? 'pt-9 pb-2' : 'pt-3 pb-2'
       }`}
     >
-      <span
-        className={`truncate rounded-full px-2.5 py-1 text-[10px] font-medium backdrop-blur-md ${
-          isDark
-            ? 'bg-white/15 text-white/90'
-            : 'bg-black/35 text-white'
-        }`}
-      >
-        {label}
-      </span>
+      {isGuestView ? (
+        <div className="w-16 shrink-0" aria-hidden="true" />
+      ) : (
+        <span
+          className={`truncate rounded-full px-2.5 py-1 text-[10px] font-medium backdrop-blur-md ${
+            isDark
+              ? 'bg-white/15 text-white/90'
+              : 'bg-black/35 text-white'
+          }`}
+        >
+          {label}
+        </span>
+      )}
 
       <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
         <button

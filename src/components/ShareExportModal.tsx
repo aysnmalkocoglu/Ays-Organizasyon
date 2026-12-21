@@ -21,6 +21,7 @@ import {
   buildCalendarIcs,
   buildShareTextWithUrl,
   buildWhatsAppShareUrl,
+  createShortShareUrl,
   encodeInvitationUrl,
   slugifyFilename,
   triggerFileDownload,
@@ -51,11 +52,32 @@ export function ShareExportModal({
   const [renderError, setRenderError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [canShareFile, setCanShareFile] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
+  const [loadingShortUrl, setLoadingShortUrl] = useState(false);
 
-  const shareUrl = useMemo(
-    () => (open ? encodeInvitationUrl(template.id, data, sideChoice) : ''),
-    [open, template.id, data, sideChoice]
-  );
+  useEffect(() => {
+    if (!open) {
+      setShareUrl('');
+      setLoadingShortUrl(false);
+      return;
+    }
+    let cancelled = false;
+    setLoadingShortUrl(true);
+    const fallback = encodeInvitationUrl(template.id, data, sideChoice);
+    createShortShareUrl(template.id, data, sideChoice)
+      .then((shortUrl) => {
+        if (!cancelled) setShareUrl(shortUrl || fallback);
+      })
+      .catch(() => {
+        if (!cancelled) setShareUrl(fallback);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingShortUrl(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, template.id, data, sideChoice]);
 
   const shareText = useMemo(
     () => (shareUrl ? buildShareTextWithUrl(template, data, sideChoice, shareUrl) : ''),
@@ -365,8 +387,14 @@ export function ShareExportModal({
             </button>
 
             <div className="mt-1 rounded-lg border border-[#E5E2DA] bg-white px-3 py-2.5">
-              <p className="text-[11px] leading-relaxed text-[#6B665D]">
-                Paylaştığınız bağlantıyı açan davetliler doğrudan animasyonlu tam ekran davetiyeyi ve müziği görür; düzenleme ekranı görünmez.
+              <p className="text-[10px] font-semibold tracking-wide text-[#6B665D] uppercase">
+                Kısa Paylaşım Bağlantısı
+              </p>
+              <p className="mt-1 truncate font-mono text-[11px] text-[#1D1C1A]">
+                {loadingShortUrl ? 'Kısa bağlantı hazırlanıyor...' : shareUrl}
+              </p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B665D]">
+                Bağlantıyı açan davetliler doğrudan tam ekran animasyonlu davetiyeyi görür; tüm seçenekler sol üstteki açılır menüde yer alır.
               </p>
             </div>
           </div>

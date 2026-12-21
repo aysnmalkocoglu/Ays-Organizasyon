@@ -49,7 +49,12 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ShareExportModal } from './components/ShareExportModal';
 import { GuestInvitationView } from './components/GuestInvitationView';
-import { decodeInvitationFromUrl, type DecodedSharedInvitation } from './utils/share';
+import {
+  decodeInvitationFromUrl,
+  fetchSharedInvitationByCode,
+  parseShortCodeFromUrl,
+  type DecodedSharedInvitation,
+} from './utils/share';
 import { melodyPlayer } from './utils/audio';
 
 const STORAGE_DRAFTS_KEY = 'davetname_drafts_v3';
@@ -91,6 +96,9 @@ function loadSelectedTemplate(): TemplateId | null {
 export default function App() {
   const [sharedGuest, setSharedGuest] = useState<DecodedSharedInvitation | null>(() =>
     decodeInvitationFromUrl()
+  );
+  const [loadingSharedLink, setLoadingSharedLink] = useState<boolean>(() =>
+    Boolean(parseShortCodeFromUrl())
   );
   const [activeCategory, setActiveCategory] = useState<EventCategory>('Düğün');
   const [activeTemplateId, setActiveTemplateId] = useState<TemplateId>('bosphorus-cinema-wedding');
@@ -138,6 +146,33 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [drafts]);
+
+  useEffect(() => {
+    const shortCode = parseShortCodeFromUrl();
+    if (!shortCode) return;
+    let active = true;
+    fetchSharedInvitationByCode(shortCode)
+      .then((decoded) => {
+        if (!active) return;
+        if (decoded) {
+          setSharedGuest(decoded);
+          setGuestPreviewUrl(window.location.href);
+        } else {
+          showToast('Bu kısa bağlantı bulunamadı veya süresi dolmuş.');
+          try {
+            window.history.replaceState({}, '', '/');
+          } catch {
+            // Ignore history error
+          }
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingSharedLink(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setAiError(null);
@@ -322,10 +357,12 @@ export default function App() {
     setGuestPreviewUrl(null);
     try {
       const cleanUrl = new URL(window.location.href);
-      if (cleanUrl.searchParams.has('davet') || cleanUrl.hash.startsWith('#davet=')) {
-        cleanUrl.searchParams.delete('davet');
-        if (cleanUrl.hash.startsWith('#davet=')) cleanUrl.hash = '';
-        window.history.replaceState({}, '', cleanUrl.toString());
+      if (
+        cleanUrl.pathname.startsWith('/d/') ||
+        cleanUrl.searchParams.has('davet') ||
+        cleanUrl.hash.startsWith('#davet=')
+      ) {
+        window.history.replaceState({}, '', '/');
       }
     } catch {
       // Ignore history API error
@@ -436,6 +473,14 @@ export default function App() {
 
   const renderActiveTemplate = (fullScreen: boolean) =>
     renderTemplateFor(activeTemplate, activeData, sideChoice, fullScreen, playTrigger);
+
+  if (loadingSharedLink) {
+    return (
+      <div className="flex h-dvh w-screen items-center justify-center bg-[#1C1814] text-[#FAF5EB]">
+        <p className="font-serif text-lg tracking-wide opacity-90">Davetiye açılıyor...</p>
+      </div>
+    );
+  }
 
   if (sharedGuest) {
     return (

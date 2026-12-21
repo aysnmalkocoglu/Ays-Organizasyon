@@ -15,6 +15,7 @@ import {
 
 const SHARE_PARAM = 'davet';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const SHORT_PATH_RE = /^\/d\/([a-z0-9]{6,10})\/?$/i;
 
 const VALID_TEMPLATE_IDS = new Set<string>(TEMPLATES.map((t) => t.id));
 const VALID_FONT_IDS = new Set<string>(FONT_OPTIONS.map((f) => f.id));
@@ -70,12 +71,12 @@ function clampString(value: unknown, fallback: string, maxLen: number): string {
   return value.trim().slice(0, maxLen) || fallback;
 }
 
-export function encodeInvitationUrl(
+function buildPayload(
   templateId: TemplateId,
   data: InvitationData,
   sideChoice: SplitSideChoice
-): string {
-  const payload: SharedPayloadV1 = {
+): SharedPayloadV1 {
+  return {
     v: 1,
     t: templateId,
     et: data.eventType.slice(0, 40),
@@ -91,14 +92,119 @@ export function encodeInvitationUrl(
     m: data.musicTrack,
     sc: sideChoice ?? undefined,
   };
+}
 
+function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const parsed = raw as Partial<SharedPayloadV1>;
+  if (typeof parsed.t !== 'string' || !VALID_TEMPLATE_IDS.has(parsed.t)) {
+    return null;
+  }
+
+  const template = TEMPLATES.find((t) => t.id === parsed.t);
+  if (!template) return null;
+
+  const safeColor = (val: unknown, fallback: string) =>
+    typeof val === 'string' && HEX_COLOR_RE.test(val) ? val : fallback;
+
+  const safeFont =
+    typeof parsed.f === 'string' && VALID_FONT_IDS.has(parsed.f)
+      ? (parsed.f as InvitationFontId)
+      : template.defaults.fontFamily;
+
+  const safeAddon =
+    typeof parsed.a === 'string' && VALID_ADDON_IDS.has(parsed.a)
+      ? (parsed.a as AnimationAddonId)
+      : template.defaults.animationAddon;
+
+  const safeMusic =
+    typeof parsed.m === 'string' && VALID_MUSIC_IDS.has(parsed.m)
+      ? (parsed.m as MusicTrackId)
+      : template.defaults.musicTrack;
+
+  const safeSide: SplitSideChoice =
+    parsed.sc === 'left' || parsed.sc === 'right' ? parsed.sc : null;
+
+  return {
+    template,
+    data: {
+      eventType: clampString(parsed.et, template.defaults.eventType, 40),
+      names: clampString(parsed.n, template.defaults.names, 80),
+      subtitle: clampString(parsed.s, template.defaults.subtitle, 260),
+      date: clampString(parsed.d, template.defaults.date, 50),
+      time: clampString(parsed.tm, template.defaults.time, 40),
+      venue: clampString(parsed.vn, template.defaults.venue, 140),
+      themeColor: safeColor(parsed.tc, template.defaults.themeColor),
+      backgroundColor: safeColor(parsed.bg, template.defaults.backgroundColor),
+      fontFamily: safeFont,
+      animationAddon: safeAddon,
+      musicTrack: safeMusic,
+      showSideChoiceIntro: false,
+    },
+    sideChoice: safeSide,
+  };
+}
+
+export function parseShortCodeFromUrl(
+  locationHref: string = window.location.href
+): string | null {
+  try {
+    const url = new URL(locationHref);
+    const match = url.pathname.match(SHORT_PATH_RE);
+    return match ? match[1].toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function encodeInvitationUrl(
+  templateId: TemplateId,
+  data: InvitationData,
+  sideChoice: SplitSideChoice
+): string {
+  const payload = buildPayload(templateId, data, sideChoice);
   const json = JSON.stringify(payload);
   const encoded = bytesToBase64Url(new TextEncoder().encode(json));
-  const url = new URL(window.location.href);
-  url.search = '';
-  url.hash = '';
+  const url = new URL('/', window.location.origin);
   url.searchParams.set(SHARE_PARAM, encoded);
   return url.toString();
+}
+
+export async function createShortShareUrl(
+  templateId: TemplateId,
+  data: InvitationData,
+  sideChoice: SplitSideChoice
+): Promise<string> {
+  const payload = buildPayload(templateId, data, sideChoice);
+  try {
+    const res = await fetch('/api/links', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { code?: string; path?: string };
+      if (typeof json.path === 'string' && SHORT_PATH_RE.test(json.path)) {
+        return `${window.location.origin}${json.path}`;
+      }
+    }
+  } catch {
+    // Graceful offline fallback below
+  }
+  return encodeInvitationUrl(templateId, data, sideChoice);
+}
+
+export async function fetchSharedInvitationByCode(
+  code: string
+): Promise<DecodedSharedInvitation | null> {
+  try {
+    const res = await fetch(`/api/links/${encodeURIComponent(code.toLowerCase())}`);
+    if (!res.ok) return null;
+    const json = (await res.json()) as { payload?: unknown };
+    return parseValidatedPayload(json?.payload);
+  } catch {
+    return null;
+  }
 }
 
 export function decodeInvitationFromUrl(
@@ -111,56 +217,8 @@ export function decodeInvitationFromUrl(
       raw = url.hash.slice(SHARE_PARAM.length + 2);
     }
     if (!raw || raw.length > 6000) return null;
-
     const json = new TextDecoder().decode(base64UrlToBytes(raw));
-    const parsed = JSON.parse(json) as Partial<SharedPayloadV1>;
-    if (!parsed || typeof parsed !== 'object' || typeof parsed.t !== 'string') {
-      return null;
-    }
-    if (!VALID_TEMPLATE_IDS.has(parsed.t)) return null;
-
-    const template = TEMPLATES.find((t) => t.id === parsed.t);
-    if (!template) return null;
-
-    const safeColor = (val: unknown, fallback: string) =>
-      typeof val === 'string' && HEX_COLOR_RE.test(val) ? val : fallback;
-
-    const safeFont =
-      typeof parsed.f === 'string' && VALID_FONT_IDS.has(parsed.f)
-        ? (parsed.f as InvitationFontId)
-        : template.defaults.fontFamily;
-
-    const safeAddon =
-      typeof parsed.a === 'string' && VALID_ADDON_IDS.has(parsed.a)
-        ? (parsed.a as AnimationAddonId)
-        : template.defaults.animationAddon;
-
-    const safeMusic =
-      typeof parsed.m === 'string' && VALID_MUSIC_IDS.has(parsed.m)
-        ? (parsed.m as MusicTrackId)
-        : template.defaults.musicTrack;
-
-    const safeSide: SplitSideChoice =
-      parsed.sc === 'left' || parsed.sc === 'right' ? parsed.sc : null;
-
-    return {
-      template,
-      data: {
-        eventType: clampString(parsed.et, template.defaults.eventType, 40),
-        names: clampString(parsed.n, template.defaults.names, 80),
-        subtitle: clampString(parsed.s, template.defaults.subtitle, 260),
-        date: clampString(parsed.d, template.defaults.date, 50),
-        time: clampString(parsed.tm, template.defaults.time, 40),
-        venue: clampString(parsed.vn, template.defaults.venue, 140),
-        themeColor: safeColor(parsed.tc, template.defaults.themeColor),
-        backgroundColor: safeColor(parsed.bg, template.defaults.backgroundColor),
-        fontFamily: safeFont,
-        animationAddon: safeAddon,
-        musicTrack: safeMusic,
-        showSideChoiceIntro: false,
-      },
-      sideChoice: safeSide,
-    };
+    return parseValidatedPayload(JSON.parse(json));
   } catch {
     return null;
   }

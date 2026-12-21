@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +11,120 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
+
+const SHORT_LINK_CODE_RE = /^[a-z0-9]{6,10}$/;
+const SHORT_ID_RE = /^[a-z0-9-]{2,48}$/;
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const MAX_SHORT_LINKS = 5000;
+const LINKS_DATA_DIR = path.resolve(__dirname, 'data');
+const LINKS_FILE_PATH = path.resolve(LINKS_DATA_DIR, 'short-links.json');
+
+interface StoredShortInvitation {
+  v: 1;
+  t: string;
+  et: string;
+  n: string;
+  s: string;
+  d: string;
+  tm: string;
+  vn: string;
+  tc: string;
+  bg: string;
+  f: string;
+  a: string;
+  m?: string;
+  sc?: 'left' | 'right';
+}
+
+function loadShortLinks(): Map<string, StoredShortInvitation> {
+  const map = new Map<string, StoredShortInvitation>();
+  try {
+    if (!LINKS_FILE_PATH.startsWith(LINKS_DATA_DIR + path.sep)) return map;
+    if (!fs.existsSync(LINKS_FILE_PATH)) return map;
+    const raw = JSON.parse(fs.readFileSync(LINKS_FILE_PATH, 'utf-8')) as Record<
+      string,
+      StoredShortInvitation
+    >;
+    if (!raw || typeof raw !== 'object') return map;
+    for (const [code, value] of Object.entries(raw)) {
+      if (SHORT_LINK_CODE_RE.test(code) && value && typeof value === 'object') {
+        map.set(code, value);
+      }
+    }
+  } catch {
+    // Fallback to empty in-memory map if persistence file is unavailable
+  }
+  return map;
+}
+
+function persistShortLinks(map: Map<string, StoredShortInvitation>): void {
+  try {
+    if (!LINKS_FILE_PATH.startsWith(LINKS_DATA_DIR + path.sep)) return;
+    fs.mkdirSync(LINKS_DATA_DIR, { recursive: true });
+    const obj: Record<string, StoredShortInvitation> = {};
+    for (const [key, val] of map.entries()) {
+      obj[key] = val;
+    }
+    const tmpPath = path.resolve(LINKS_DATA_DIR, `short-links.${process.pid}.tmp`);
+    if (!tmpPath.startsWith(LINKS_DATA_DIR + path.sep)) return;
+    fs.writeFileSync(tmpPath, JSON.stringify(obj), 'utf-8');
+    fs.renameSync(tmpPath, LINKS_FILE_PATH);
+  } catch {
+    // Ignore write failure on read-only hosts; keep working in memory
+  }
+}
+
+function sanitizeShortPayload(raw: unknown): StoredShortInvitation | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const input = raw as Record<string, unknown>;
+  const safeStr = (val: unknown, maxLen: number): string =>
+    typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
+
+  const t = safeStr(input.t, 48);
+  const f = safeStr(input.f, 24);
+  const a = safeStr(input.a, 24);
+  if (!SHORT_ID_RE.test(t) || !SHORT_ID_RE.test(f) || !SHORT_ID_RE.test(a)) {
+    return null;
+  }
+
+  const tc = typeof input.tc === 'string' && HEX_COLOR_RE.test(input.tc) ? input.tc : '#A5875A';
+  const bg = typeof input.bg === 'string' && HEX_COLOR_RE.test(input.bg) ? input.bg : '#FAF6EE';
+  const mRaw = safeStr(input.m, 32);
+  const m = mRaw && SHORT_ID_RE.test(mRaw) ? mRaw : undefined;
+  const sc = input.sc === 'left' || input.sc === 'right' ? input.sc : undefined;
+
+  return {
+    v: 1,
+    t,
+    et: safeStr(input.et, 40) || 'Düğün',
+    n: safeStr(input.n, 80) || 'Davetiye',
+    s: safeStr(input.s, 260),
+    d: safeStr(input.d, 50),
+    tm: safeStr(input.tm, 40),
+    vn: safeStr(input.vn, 140),
+    tc,
+    bg,
+    f,
+    a,
+    ...(m ? { m } : {}),
+    ...(sc ? { sc } : {}),
+  };
+}
+
+function deriveShortCode(payload: StoredShortInvitation): string {
+  const hash = crypto
+    .createHash('sha256')
+    .update(JSON.stringify(payload))
+    .digest();
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let code = '';
+  for (let i = 0; i < 7; i += 1) {
+    code += alphabet[hash[i] % alphabet.length];
+  }
+  return code;
+}
+
+const shortLinksStore = loadShortLinks();
 
 let cachedAi: GoogleGenAI | null = null;
 
@@ -39,6 +154,42 @@ const TEMPLATE_TONE_GUIDE: Record<string, string> = {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '64kb' }));
+
+  // Create or retrieve a deterministic 7-character short link for a shared invitation
+  app.post('/api/links', (req, res) => {
+    const payload = sanitizeShortPayload(req.body);
+    if (!payload) {
+      res.status(400).json({ error: 'Geçersiz davetiye bilgisi.' });
+      return;
+    }
+
+    const code = deriveShortCode(payload);
+    if (!shortLinksStore.has(code)) {
+      if (shortLinksStore.size >= MAX_SHORT_LINKS) {
+        const oldestKey = shortLinksStore.keys().next().value;
+        if (oldestKey) shortLinksStore.delete(oldestKey);
+      }
+      shortLinksStore.set(code, payload);
+      persistShortLinks(shortLinksStore);
+    }
+
+    res.json({ code, path: `/d/${code}` });
+  });
+
+  app.get('/api/links/:code', (req, res) => {
+    const code = String(req.params.code ?? '').toLowerCase();
+    if (!SHORT_LINK_CODE_RE.test(code)) {
+      res.status(400).json({ error: 'Geçersiz davetiye kodu.' });
+      return;
+    }
+    const payload = shortLinksStore.get(code);
+    if (!payload) {
+      res.status(404).json({ error: 'Bu davetiye bağlantısı bulunamadı.' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-cache');
+    res.json({ payload });
+  });
 
   app.post('/api/generate-copy', async (req, res) => {
     try {
