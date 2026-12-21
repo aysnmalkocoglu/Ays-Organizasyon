@@ -1,8 +1,16 @@
+import type { MusicMood, MusicTrackId } from '../utils/audio';
+
+export type { MusicMood, MusicTrackId };
+
 export type EventCategory = 'Düğün' | 'Nikah' | 'Baby Shower' | 'Doğum Günü';
 
 export type TemplateId =
   | 'cream-butterfly'
   | 'side-choice-wedding'
+  | 'silk-ribbon-letter'
+  | 'polaroid-wedding'
+  | 'starry-lantern-wedding'
+  | 'destination-passport'
   | 'eucalyptus-envelope'
   | 'wrought-iron-arch'
   | 'stage-curtain'
@@ -10,8 +18,10 @@ export type TemplateId =
   | 'nikah-eucalyptus'
   | 'nikah-seal'
   | 'baby-shower'
+  | 'cloud-baby-shower'
   | 'gift-box-baby'
-  | 'birthday-garden';
+  | 'birthday-garden'
+  | 'polaroid-birthday';
 
 export type TemplateRenderer =
   | 'cream-butterfly'
@@ -20,7 +30,12 @@ export type TemplateRenderer =
   | 'wrought-iron-arch'
   | 'stage-curtain'
   | 'gift-box'
-  | 'frosted-veil';
+  | 'frosted-veil'
+  | 'wax-letter-fold'
+  | 'polaroid-frame'
+  | 'starry-lantern'
+  | 'passport-boarding'
+  | 'cloud-cradle';
 
 export type DeviceMode = 'mobile' | 'tablet' | 'web';
 
@@ -53,7 +68,15 @@ export interface InvitationData {
   backgroundColor: string;
   fontFamily: InvitationFontId;
   animationAddon: AnimationAddonId;
+  musicTrack?: MusicTrackId;
   showSideChoiceIntro?: boolean;
+}
+
+export interface MusicTrackOption {
+  id: MusicTrackId;
+  mood: MusicMood;
+  label: string;
+  subtitle: string;
 }
 
 export interface ThemeSwatch {
@@ -101,13 +124,57 @@ export const ASSETS = {
   eucalyptusCouple: '/src/assets/images/eucalyptus_couple_illustration_1797873295193.jpg',
   floralArchCouple: '/src/assets/images/floral_arch_couple_1797873294849.jpg',
   eucalyptusFrame: '/src/assets/images/eucalyptus_branch_frame_1797873296369.jpg',
+  polaroidCouple: '/src/assets/images/polaroid_couple_vintage_1797879438614.jpg',
+  starryLanterns: '/src/assets/images/starry_night_lanterns_1797879438688.jpg',
+  gardenParty: '/src/assets/images/botanical_vinyl_party_1797879439353.jpg',
+  cloudBaby: '/src/assets/images/crescent_baby_clouds_1797879439600.jpg',
+  olivePassport: '/src/assets/images/olive_branch_passport_1797879440469.jpg',
 } as const;
 
+export const MUSIC_TRACKS: MusicTrackOption[] = [
+  {
+    id: 'music-box',
+    mood: 'romantic',
+    label: 'Müzik Kutusu',
+    subtitle: 'Zarif ve nostaljik',
+  },
+  {
+    id: 'piano-waltz',
+    mood: 'romantic',
+    label: 'Piyano Valsi',
+    subtitle: 'Sıcak 3/4 ritim',
+  },
+  {
+    id: 'harp-serenade',
+    mood: 'romantic',
+    label: 'Gece Arpı',
+    subtitle: 'Yumuşak arpejler',
+  },
+  {
+    id: 'garden-ukulele',
+    mood: 'fun',
+    label: 'Bahçe Neşesi',
+    subtitle: 'Canlı akustik ritim',
+  },
+  {
+    id: 'party-marimba',
+    mood: 'fun',
+    label: 'Kutlama Marimbası',
+    subtitle: 'Tatlı ve hareketli',
+  },
+  {
+    id: 'confetti-swing',
+    mood: 'fun',
+    label: 'Neşeli Kutlama',
+    subtitle: 'Köpüklü parti tınısı',
+  },
+];
+
 export const EVENT_CATEGORIES: { id: EventCategory; label: string; subtitle: string }[] = [
-  { id: 'Düğün', label: 'Düğün', subtitle: 'Zarf, kelebek, perde, ferforje kapı ve taraf seçimi' },
-  { id: 'Nikah', label: 'Nikah', subtitle: 'Sade okaliptüs, mühürlü ve tül geçişli tasarımlar' },
-  { id: 'Baby Shower', label: 'Baby Shower', subtitle: 'Kız mı erkek mi seçimi ve hediye kutusu açılışı' },
-  { id: 'Doğum Günü', label: 'Doğum Günü', subtitle: 'Bahçe kapısı, kadife perde ve kutu açılışları' },
+  { id: 'Düğün', label: 'Düğün', subtitle: 'Zarf, kurdeleli mektup, polaroid, fenerli gece ve pasaport tasarımları' },
+  { id: 'Nikah', label: 'Nikah', subtitle: 'Sade okaliptüs, mühürlü mektup, tül ve yıldızlı gece tasarımları' },
+  { id: 'Baby Shower', label: 'Baby Shower', subtitle: 'Kız mı erkek mi seçimi, ay & bulut masalı ve hediye kutusu açılışı' },
+  { id: 'Doğum Günü', label: 'Doğum Günü', subtitle: 'Polaroid anılar, bahçe kapısı, kadife perde ve kutlama kutusu' },
 ];
 
 export const EVENT_TYPES = [
@@ -209,6 +276,104 @@ export const TEMPLATES: TemplateDefinition[] = [
       backgroundColor: '#FAF6EE',
       fontFamily: 'cormorant',
       animationAddon: 'sparkles',
+      musicTrack: 'music-box',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'silk-ribbon-letter',
+    renderer: 'wax-letter-fold',
+    categories: ['Düğün', 'Nikah'],
+    name: 'İpek Kurdeleli Mektup',
+    shortLabel: 'Kurdeleli Mektup',
+    categoryLabel: 'Düğün · Katlanan Mektup',
+    description: 'İpek kurdele çözülür, üç kanatlı mektup açılıp zarif zeytin dallı kartı gösterir.',
+    thumbnail: ASSETS.olivePassport,
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'En güzel başlangıcımızı sizinle aynı sofrada kutlamaktan mutluluk duyarız.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 19.00',
+      venue: 'Adile Sultan Yalısı - İstanbul',
+      themeColor: '#A5875A',
+      backgroundColor: '#FAF6EE',
+      fontFamily: 'cormorant',
+      animationAddon: 'sparkles',
+      musicTrack: 'piano-waltz',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'polaroid-wedding',
+    renderer: 'polaroid-frame',
+    categories: ['Düğün'],
+    name: 'Anı Polaroid Düğün',
+    shortLabel: 'Polaroid Anı',
+    categoryLabel: 'Düğün · Anı Kartı',
+    description: 'Üstteki kapak kayar, Boğaz manzaralı anı fotoğrafı yavaşça netleşerek kartı açar.',
+    thumbnail: ASSETS.polaroidCouple,
+    thumbnailPosition: 'center 30%',
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'Birlikte biriktirdiğimiz anılara en özel günümüzü eklemek için sizi bekliyoruz.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 19.00',
+      venue: 'Çengelköy Teras Bahçe - İstanbul',
+      themeColor: '#4B5D3E',
+      backgroundColor: '#FAF6EE',
+      fontFamily: 'lora',
+      animationAddon: 'petals',
+      musicTrack: 'piano-waltz',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'starry-lantern-wedding',
+    renderer: 'starry-lantern',
+    categories: ['Düğün', 'Nikah'],
+    name: 'Fenerli Gece Düğünü',
+    shortLabel: 'Fenerli Gece',
+    categoryLabel: 'Gece · Dilek Feneri',
+    description: 'Altın dilek feneri yıldızlı gökyüzüne yükselir, ışıltılı gece davet kartı belirir.',
+    thumbnail: ASSETS.starryLanterns,
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'Yıldızların ve sıcak fener ışıklarının altında bu büyülü geceye davetlisiniz.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 20.30',
+      venue: 'Kuruçeşme İskele Bahçe - İstanbul',
+      themeColor: '#A5875A',
+      backgroundColor: '#1F252C',
+      fontFamily: 'playfair',
+      animationAddon: 'sparkles',
+      musicTrack: 'harp-serenade',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'destination-passport',
+    renderer: 'passport-boarding',
+    categories: ['Düğün'],
+    name: 'Destinasyon Pasaportu',
+    shortLabel: 'Pasaport',
+    categoryLabel: 'Düğün · Biniş Kartı',
+    description: 'Mühürlü pasaport kapağı yana açılır, damgalı biniş kartı daveti ortaya çıkar.',
+    thumbnail: ASSETS.olivePassport,
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'Yeni bir yolculuğa çıkarken ilk durağımızda yanımızda olmanız bizi çok mutlu eder.',
+      date: '12 Haziran 2027',
+      time: 'Cumartesi 18.30',
+      venue: 'Alaçatı Zeytinlik Bahçesi - İzmir',
+      themeColor: '#4B5D3E',
+      backgroundColor: '#FFFDF9',
+      fontFamily: 'playfair',
+      animationAddon: 'none',
+      musicTrack: 'garden-ukulele',
       showSideChoiceIntro: false,
     },
   },
@@ -397,6 +562,31 @@ export const TEMPLATES: TemplateDefinition[] = [
       backgroundColor: '#EEF5FA',
       fontFamily: 'cormorant',
       animationAddon: 'confetti',
+      musicTrack: 'party-marimba',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'cloud-baby-shower',
+    renderer: 'cloud-cradle',
+    categories: ['Baby Shower', 'Doğum Günü'],
+    name: 'Ay & Bulut Masalı',
+    shortLabel: 'Ay & Bulut',
+    categoryLabel: 'Baby Shower · Bulut Açılışı',
+    description: 'Yumuşak bulutlar iki yana aralanır, hilal ve yıldızlı masal kartı ortaya çıkar.',
+    thumbnail: ASSETS.cloudBaby,
+    defaults: {
+      eventType: 'Baby Shower',
+      names: 'Zeynep & Can',
+      subtitle: 'Minik mucizemize hoş geldin derken tatlı bulutlar altında buluşalım.',
+      date: '20 Şubat 2027',
+      time: 'Cumartesi 14.00',
+      venue: 'Moda Bahçe Kafe - Kadıköy, İstanbul',
+      themeColor: '#4E82AE',
+      backgroundColor: '#EEF5FA',
+      fontFamily: 'lora',
+      animationAddon: 'sparkles',
+      musicTrack: 'music-box',
       showSideChoiceIntro: false,
     },
   },
@@ -420,6 +610,7 @@ export const TEMPLATES: TemplateDefinition[] = [
       backgroundColor: '#FCF2F4',
       fontFamily: 'playfair',
       animationAddon: 'confetti',
+      musicTrack: 'party-marimba',
       showSideChoiceIntro: false,
     },
   },
@@ -443,6 +634,31 @@ export const TEMPLATES: TemplateDefinition[] = [
       backgroundColor: '#FCF2F4',
       fontFamily: 'great-vibes',
       animationAddon: 'confetti',
+      musicTrack: 'garden-ukulele',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'polaroid-birthday',
+    renderer: 'polaroid-frame',
+    categories: ['Doğum Günü'],
+    name: 'Polaroid Doğum Günü',
+    shortLabel: 'Polaroid Parti',
+    categoryLabel: 'Doğum Günü · Bahçe Sofrası',
+    description: 'Polaroid kapak yana kayar, ışıklı bahçe sofrası fotoğrafı netleşerek kartı açar.',
+    thumbnail: ASSETS.gardenParty,
+    defaults: {
+      eventType: 'Doğum Günü',
+      names: 'Deniz · 25 Yaşında',
+      subtitle: 'Müzik, ışıklar ve bol kahkaha eşliğinde yeni yaşımı birlikte kutlayalım.',
+      date: '14 Ağustos 2027',
+      time: 'Cumartesi 19.30',
+      venue: 'Bebek Bahçe Teras - İstanbul',
+      themeColor: '#A5875A',
+      backgroundColor: '#FAF6EE',
+      fontFamily: 'playfair',
+      animationAddon: 'confetti',
+      musicTrack: 'confetti-swing',
       showSideChoiceIntro: false,
     },
   },

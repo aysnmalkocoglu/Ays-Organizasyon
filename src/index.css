@@ -239,6 +239,43 @@
   }
 }
 
+@keyframes lantern-float-up {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  65% {
+    opacity: 0.95;
+    transform: translateY(-170px) scale(0.76);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-280px) scale(0.45);
+  }
+}
+
+@keyframes polaroid-develop {
+  0% {
+    opacity: 0.35;
+    filter: blur(8px) sepia(0.55) contrast(0.88);
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px) sepia(0) contrast(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes music-eq {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 .animate-butterfly-flutter {
   animation: butterfly-flutter calc(2.4s * var(--anim-scale, 1)) ease-in-out infinite;
 }
@@ -307,6 +344,19 @@
   animation: icon-bounce-soft 1.4s ease-in-out infinite;
 }
 
+.animate-lantern-float {
+  animation: lantern-float-up calc(1.3s * var(--anim-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-polaroid-develop {
+  animation: polaroid-develop calc(1.35s * var(--anim-scale, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-music-eq {
+  transform-origin: bottom;
+  animation: music-eq 0.9s ease-in-out infinite;
+}
+
 .perspective-1200 {
   perspective: 1200px;
 }
@@ -356,7 +406,10 @@
   .animate-color-ripple,
   .animate-shimmer,
   .animate-aura-pulse,
-  .animate-icon-hover {
+  .animate-icon-hover,
+  .animate-lantern-float,
+  .animate-polaroid-develop,
+  .animate-music-eq {
     animation: none !important;
   }
 }

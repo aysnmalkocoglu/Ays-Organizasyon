@@ -41,9 +41,26 @@ export function TemplateTopBar({
           onClick={onToggleSound}
           aria-label={soundOn ? 'Müzik kapat' : 'Müzik aç'}
           title={soundOn ? 'Müzik kapat' : 'Müzik aç'}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/60"
+          className="inline-flex h-8 items-center gap-1 rounded-full border border-white/25 bg-black/40 px-2.5 text-white backdrop-blur-md transition-colors hover:bg-black/60"
         >
-          {soundOn ? <Music className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+          {soundOn ? (
+            <>
+              <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
+                <span className="h-2.5 w-[2px] rounded-full bg-white animate-music-eq" />
+                <span
+                  className="h-3 w-[2px] rounded-full bg-white animate-music-eq"
+                  style={{ animationDelay: '0.2s' }}
+                />
+                <span
+                  className="h-2 w-[2px] rounded-full bg-white animate-music-eq"
+                  style={{ animationDelay: '0.4s' }}
+                />
+              </span>
+              <Music className="h-3 w-3" />
+            </>
+          ) : (
+            <VolumeX className="h-3.5 w-3.5" />
+          )}
         </button>
 
         {showReplay && (

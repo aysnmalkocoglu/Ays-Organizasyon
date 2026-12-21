@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Loader2, RotateCcw, Sparkles } from 'lucide-react';
+import { Loader2, Music, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import {
   ADDON_OPTIONS,
   BACKGROUND_SWATCHES,
   EVENT_TYPES,
   FONT_OPTIONS,
+  MUSIC_TRACKS,
   THEME_SWATCHES,
   type InvitationData,
+  type MusicTrackId,
   type TemplateDefinition,
 } from '../types/invitation';
 
@@ -15,7 +17,10 @@ interface StudioFormProps {
   data: InvitationData;
   isGenerating: boolean;
   aiError: string | null;
+  soundOn: boolean;
   onChange: (patch: Partial<InvitationData>) => void;
+  onSelectMusicTrack: (trackId: MusicTrackId) => void;
+  onToggleSound: () => void;
   onGenerateCopy: () => void;
   onResetDefaults: () => void;
 }
@@ -25,12 +30,18 @@ export function StudioForm({
   data,
   isGenerating,
   aiError,
+  soundOn,
   onChange,
+  onSelectMusicTrack,
+  onToggleSound,
   onGenerateCopy,
   onResetDefaults,
 }: StudioFormProps) {
   const [rippleKey, setRippleKey] = useState(0);
   const [lastClickedHex, setLastClickedHex] = useState<string | null>(null);
+  const activeTrackId = data.musicTrack ?? 'music-box';
+  const romanticTracks = MUSIC_TRACKS.filter((t) => t.mood === 'romantic');
+  const funTracks = MUSIC_TRACKS.filter((t) => t.mood === 'fun');
 
   const canToggleWeddingSideIntro =
     template.renderer !== 'split-choice' &&
@@ -409,6 +420,104 @@ export function StudioForm({
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Müzik Seçimi: Romantik & Eğlenceli */}
+        <div className="border-t border-[#ECEAE3] pt-4">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A463F]">
+              <Music className="h-3.5 w-3.5 text-[#6E695F]" />
+              <span>Davetiye Müziği</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={onToggleSound}
+              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                soundOn
+                  ? 'border-[#1D1C1A] bg-[#1D1C1A] text-white'
+                  : 'border-[#D2CEC5] bg-[#FAF9F6] text-[#1D1C1A] hover:border-[#1D1C1A]'
+              }`}
+            >
+              {soundOn ? (
+                <>
+                  <Pause className="h-3 w-3" />
+                  <span>Durdur</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3 w-3" />
+                  <span>Dinle</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            <div>
+              <p className="mb-1.5 text-[11px] font-medium text-[#757067]">Romantik</p>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                {romanticTracks.map((track) => {
+                  const active = activeTrackId === track.id;
+                  return (
+                    <button
+                      key={track.id}
+                      type="button"
+                      onClick={() => onSelectMusicTrack(track.id)}
+                      className={`flex flex-col items-start rounded-md border px-2.5 py-2 text-left transition-colors ${
+                        active
+                          ? 'border-[#1D1C1A] bg-[#1D1C1A] text-white'
+                          : 'border-[#DDD9D0] bg-[#FAF9F6] text-[#1D1C1A] hover:border-[#A8A297]'
+                      }`}
+                    >
+                      <span className="truncate w-full text-[11px] font-medium leading-tight">
+                        {track.label}
+                      </span>
+                      <span
+                        className={`mt-0.5 truncate w-full text-[10px] ${
+                          active ? 'text-white/75' : 'text-[#757067]'
+                        }`}
+                      >
+                        {track.subtitle}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-1.5 text-[11px] font-medium text-[#757067]">Eğlenceli</p>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                {funTracks.map((track) => {
+                  const active = activeTrackId === track.id;
+                  return (
+                    <button
+                      key={track.id}
+                      type="button"
+                      onClick={() => onSelectMusicTrack(track.id)}
+                      className={`flex flex-col items-start rounded-md border px-2.5 py-2 text-left transition-colors ${
+                        active
+                          ? 'border-[#1D1C1A] bg-[#1D1C1A] text-white'
+                          : 'border-[#DDD9D0] bg-[#FAF9F6] text-[#1D1C1A] hover:border-[#A8A297]'
+                      }`}
+                    >
+                      <span className="truncate w-full text-[11px] font-medium leading-tight">
+                        {track.label}
+                      </span>
+                      <span
+                        className={`mt-0.5 truncate w-full text-[10px] ${
+                          active ? 'text-white/75' : 'text-[#757067]'
+                        }`}
+                      >
+                        {track.subtitle}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </div>

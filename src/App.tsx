@@ -7,9 +7,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
+  Maximize2,
   Monitor,
   Smartphone,
   Tablet,
+  X,
 } from 'lucide-react';
 import {
   buildWhatsAppMessage,
@@ -22,6 +24,7 @@ import {
   type DeviceMode,
   type EventCategory,
   type InvitationData,
+  type MusicTrackId,
   type SplitSideChoice,
   type TemplateId,
   type TransitionSpeedId,
@@ -35,6 +38,11 @@ import { WroughtIronArchTemplate } from './components/templates/WroughtIronArchT
 import { StageCurtainTemplate } from './components/templates/StageCurtainTemplate';
 import { GiftBoxTemplate } from './components/templates/GiftBoxTemplate';
 import { FrostedVeilTemplate } from './components/templates/FrostedVeilTemplate';
+import { WaxLetterFoldTemplate } from './components/templates/WaxLetterFoldTemplate';
+import { PolaroidFrameTemplate } from './components/templates/PolaroidFrameTemplate';
+import { StarryLanternTemplate } from './components/templates/StarryLanternTemplate';
+import { PassportBoardingTemplate } from './components/templates/PassportBoardingTemplate';
+import { CloudCradleTemplate } from './components/templates/CloudCradleTemplate';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { melodyPlayer } from './utils/audio';
@@ -86,6 +94,7 @@ export default function App() {
   const [colorPulseKey, setColorPulseKey] = useState(0);
   const [playTrigger, setPlayTrigger] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
+  const [isFullScreenPreview, setIsFullScreenPreview] = useState(false);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -123,7 +132,23 @@ export default function App() {
 
   useEffect(() => {
     setAiError(null);
-  }, [activeTemplateId]);
+    const track = activeData.musicTrack ?? 'music-box';
+    melodyPlayer.setTrack(track);
+  }, [activeTemplateId, activeData.musicTrack]);
+
+  useEffect(() => {
+    if (!isFullScreenPreview) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullScreenPreview(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullScreenPreview]);
 
   useEffect(() => {
     return () => {
@@ -139,9 +164,15 @@ export default function App() {
       melodyPlayer.stop();
       setSoundOn(false);
     } else {
-      melodyPlayer.start();
+      melodyPlayer.start(activeData.musicTrack ?? 'music-box');
       setSoundOn(true);
     }
+  };
+
+  const handleSelectMusicTrack = (trackId: MusicTrackId) => {
+    handleFieldChange({ musicTrack: trackId });
+    melodyPlayer.start(trackId);
+    setSoundOn(true);
   };
 
   const handleFieldChange = (patch: Partial<InvitationData>) => {
@@ -244,7 +275,7 @@ export default function App() {
     }
   };
 
-  // Requirement 3: "Bu şablonu seç" launches the 3-scene opening -> transition -> card animation!
+  // Launch full-screen phone preview with the 3-scene opening -> transition -> card animation
   const handleChooseTemplate = () => {
     setSelectedTemplateId(activeTemplateId);
     try {
@@ -253,9 +284,9 @@ export default function App() {
       // Ignore storage error
     }
     setSideChoice(null);
-    document.getElementById('studyo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setIsFullScreenPreview(true);
     setPlayTrigger((k) => k + 1);
-    showToast(`“${activeTemplate.name}” seçildi — 3 sahneli açılış başlatılıyor.`);
+    showToast(`“${activeTemplate.name}” tam ekran açılıyor.`);
   };
 
   // Requirement 5: "WhatsApp Metnini Kopyala" copies current details and shows "Kopyalandı"
@@ -292,13 +323,62 @@ export default function App() {
     activeTemplate.renderer !== 'split-choice' &&
     sideChoice === null;
 
-  const sharedTemplateProps = {
-    data: activeData,
-    deviceMode,
-    speedScale,
-    playTrigger,
-    soundOn,
-    onToggleSound: handleToggleSound,
+  const renderActiveTemplate = (fullScreen: boolean) => {
+    const props = {
+      data: activeData,
+      deviceMode: (fullScreen ? 'tablet' : deviceMode) as DeviceMode,
+      speedScale,
+      playTrigger,
+      soundOn,
+      onToggleSound: handleToggleSound,
+    };
+    const keySuffix = fullScreen ? '-fs' : '-inline';
+
+    if (shouldShowEmbeddedWeddingSideCurtain) {
+      return (
+        <SplitChoiceTemplate
+          key={`${activeTemplate.id}-side-intro${keySuffix}`}
+          {...props}
+          variant="wedding-sides"
+          sideChoice={sideChoice}
+          onSelectSide={handleSelectSide}
+        />
+      );
+    }
+    switch (activeTemplate.renderer) {
+      case 'cream-butterfly':
+        return <CreamButterflyTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'split-choice':
+        return (
+          <SplitChoiceTemplate
+            key={`${activeTemplate.id}${keySuffix}`}
+            {...props}
+            variant={activeTemplate.splitVariant ?? 'baby-shower'}
+            sideChoice={sideChoice}
+            onSelectSide={handleSelectSide}
+          />
+        );
+      case 'eucalyptus-envelope':
+        return <EucalyptusEnvelopeTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'stage-curtain':
+        return <StageCurtainTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'gift-box':
+        return <GiftBoxTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'frosted-veil':
+        return <FrostedVeilTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'wax-letter-fold':
+        return <WaxLetterFoldTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'polaroid-frame':
+        return <PolaroidFrameTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'starry-lantern':
+        return <StarryLanternTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'passport-boarding':
+        return <PassportBoardingTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      case 'cloud-cradle':
+        return <CloudCradleTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+      default:
+        return <WroughtIronArchTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+    }
   };
 
   return (
@@ -457,6 +537,20 @@ export default function App() {
                       <span>Web</span>
                     </button>
                   </div>
+
+                  {/* Full-Screen Preview Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsFullScreenPreview(true);
+                      setPlayTrigger((k) => k + 1);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D1C8] bg-[#1D1C1A] px-2.5 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#35332E] whitespace-nowrap shrink-0"
+                    title="Tam ekran telefon önizlemesi"
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    <span>Tam Ekran</span>
+                  </button>
                 </div>
               </div>
 
@@ -481,34 +575,12 @@ export default function App() {
                     />
                   )}
 
-                  {shouldShowEmbeddedWeddingSideCurtain ? (
-                    <SplitChoiceTemplate
-                      key={`${activeTemplate.id}-side-intro`}
-                      {...sharedTemplateProps}
-                      variant="wedding-sides"
-                      sideChoice={sideChoice}
-                      onSelectSide={handleSelectSide}
-                    />
-                  ) : activeTemplate.renderer === 'cream-butterfly' ? (
-                    <CreamButterflyTemplate key={activeTemplate.id} {...sharedTemplateProps} />
-                  ) : activeTemplate.renderer === 'split-choice' ? (
-                    <SplitChoiceTemplate
-                      key={activeTemplate.id}
-                      {...sharedTemplateProps}
-                      variant={activeTemplate.splitVariant ?? 'baby-shower'}
-                      sideChoice={sideChoice}
-                      onSelectSide={handleSelectSide}
-                    />
-                  ) : activeTemplate.renderer === 'eucalyptus-envelope' ? (
-                    <EucalyptusEnvelopeTemplate key={activeTemplate.id} {...sharedTemplateProps} />
-                  ) : activeTemplate.renderer === 'stage-curtain' ? (
-                    <StageCurtainTemplate key={activeTemplate.id} {...sharedTemplateProps} />
-                  ) : activeTemplate.renderer === 'gift-box' ? (
-                    <GiftBoxTemplate key={activeTemplate.id} {...sharedTemplateProps} />
-                  ) : activeTemplate.renderer === 'frosted-veil' ? (
-                    <FrostedVeilTemplate key={activeTemplate.id} {...sharedTemplateProps} />
+                  {isFullScreenPreview ? (
+                    <div className="flex h-full w-full items-center justify-center bg-[#FAF9F6] px-6 text-center text-xs text-[#6B665D]">
+                      Tam ekran önizleme açık
+                    </div>
                   ) : (
-                    <WroughtIronArchTemplate key={activeTemplate.id} {...sharedTemplateProps} />
+                    renderActiveTemplate(false)
                   )}
                 </div>
               </div>
@@ -521,7 +593,10 @@ export default function App() {
                 data={activeData}
                 isGenerating={isGenerating}
                 aiError={aiError}
+                soundOn={soundOn}
                 onChange={handleFieldChange}
+                onSelectMusicTrack={handleSelectMusicTrack}
+                onToggleSound={handleToggleSound}
                 onGenerateCopy={handleGenerateCopy}
                 onResetDefaults={handleResetDefaults}
               />
@@ -536,7 +611,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-20 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-md bg-[#1D1C1A] px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-fade-in-soft"
+          className="fixed bottom-20 left-1/2 z-[60] max-w-[92vw] -translate-x-1/2 rounded-md bg-[#1D1C1A] px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-fade-in-soft"
         >
           {toastMessage}
         </div>
@@ -587,6 +662,49 @@ export default function App() {
           </div>
         </div>
       </footer>
+      {/* Full-Screen Phone Preview Modal (100dvh, zero studio scroll) */}
+      {isFullScreenPreview && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeTemplate.name} tam ekran önizleme`}
+          className="fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden"
+          style={{ backgroundColor: activeData.backgroundColor || '#FAF6EE' }}
+        >
+          <div className="relative h-full w-full pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+            {renderActiveTemplate(true)}
+
+            <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={handleCopyWhatsApp}
+                className="pointer-events-auto inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/75 whitespace-nowrap"
+              >
+                {copiedState ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[#86EFAC]" />
+                    <span>Kopyalandı</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>WhatsApp</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsFullScreenPreview(false)}
+                className="pointer-events-auto inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 bg-[#1D1C1A]/85 px-5 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md transition-colors hover:bg-[#1D1C1A] whitespace-nowrap"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>Düzenlemeye Dön</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
