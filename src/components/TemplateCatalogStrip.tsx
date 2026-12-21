@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import {
   EVENT_CATEGORIES,
   formatCardSummary,
@@ -28,36 +28,45 @@ export function TemplateCatalogStrip({
   const filteredTemplates = TEMPLATES.filter((t) =>
     t.categories.includes(activeCategory)
   );
-  const categoryMeta = EVENT_CATEGORIES.find((c) => c.id === activeCategory);
 
   return (
     <section
       id="katalog"
       aria-label="Etkinlik kategorisine göre dijital davetiye kataloğu"
-      className="mx-auto max-w-[1360px] px-3 pt-5 pb-4 sm:px-6 lg:px-8"
+      className="mx-auto max-w-[1360px] px-4 pt-7 pb-16 sm:px-6 sm:pt-10 lg:px-10"
     >
-      <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="min-w-0">
-          <h1
-            className="font-serif text-3xl font-normal tracking-tight text-[#1D1C1A] sm:text-4xl"
-            style={{ textWrap: 'balance' }}
-          >
-            Animasyonlu Dijital Davetiyeler
-          </h1>
-          <p className="mt-1 text-sm text-[#615D55]">
-            {categoryMeta?.subtitle ?? 'Etkinlik türünüzü seçin, hareketli açılış şablonlarını inceleyin.'}
-          </p>
-        </div>
+      {/* Editorial Hero Header — clean single-line display headline */}
+      <div className="mb-8 flex flex-col items-center text-center sm:mb-10">
+        <p className="mb-2.5 text-[11px] font-medium tracking-[0.18em] text-[#8E7342]">
+          {activeCategory} Koleksiyonu
+          <span className="mx-2 text-[#C8BEB0]" aria-hidden="true">
+            ·
+          </span>
+          <span className="tabular-nums text-[#7A7267]">
+            {filteredTemplates.length} Tasarım
+          </span>
+        </p>
 
-        {/* Category Filter Tabs with exact real card counts */}
+        <h1 className="w-full overflow-hidden whitespace-nowrap font-serif text-[clamp(1.38rem,5.4vw,2.95rem)] font-medium leading-[1.12] tracking-[-0.015em] text-[#171513]">
+          Animasyonlu Dijital Davetiyeler
+        </h1>
+
+        <div
+          aria-hidden="true"
+          className="mt-4 h-px w-14 bg-gradient-to-r from-transparent via-[#B99A64] to-transparent"
+        />
+
+        {/* Desktop-only subtle category strip for instant switching; mobile uses the left 3-line menu drawer */}
         <div
           role="tablist"
           aria-label="Etkinlik kategorileri"
-          className="inline-flex w-full flex-wrap items-center gap-1 rounded-lg border border-[#DFDDD6] bg-white p-1 md:w-auto"
+          className="mt-6 hidden items-center gap-7 border-b border-[#E4DFD7] px-2 md:inline-flex"
         >
           {EVENT_CATEGORIES.map((cat) => {
             const active = cat.id === activeCategory;
-            const count = TEMPLATES.filter((t) => t.categories.includes(cat.id)).length;
+            const count = TEMPLATES.filter((t) =>
+              t.categories.includes(cat.id)
+            ).length;
             return (
               <button
                 key={cat.id}
@@ -65,29 +74,32 @@ export function TemplateCatalogStrip({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectCategory(cat.id)}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 sm:flex-none sm:px-3.5 ${
+                className={`relative pb-3 text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#1D1C1A] text-white shadow-sm'
-                    : 'text-[#5E5A52] hover:bg-[#F4F3EF] hover:text-[#1D1C1A]'
+                    ? 'text-[#171513]'
+                    : 'text-[#756D62] hover:text-[#171513]'
                 }`}
               >
                 <span>{cat.label}</span>
-                <span
-                  className={`text-[11px] tabular-nums ${
-                    active ? 'text-white/75' : 'text-[#8F897E]'
-                  }`}
-                >
-                  ({count})
+                <span className="ml-1.5 text-[11px] font-normal text-[#9B9285] tabular-nums">
+                  {count}
                 </span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-px h-[2px] bg-[#9E7E47]"
+                  />
+                )}
               </button>
             );
           })}
         </div>
       </div>
 
+      {/* Boutique Gallery Grid */}
       <div
         key={activeCategory}
-        className={`grid gap-4 animate-fade-in-soft ${
+        className={`grid gap-5 sm:gap-6 animate-fade-in-soft ${
           filteredTemplates.length <= 2
             ? 'grid-cols-1 sm:grid-cols-2'
             : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
@@ -103,49 +115,63 @@ export function TemplateCatalogStrip({
               key={tpl.id}
               type="button"
               onClick={() => onSelectTemplate(tpl.id)}
-              className={`group flex flex-col overflow-hidden rounded-lg border text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D1C1A] ${
-                isActive
-                  ? 'border-[#1D1C1A] bg-white shadow-[0_12px_30px_-18px_rgba(29,28,26,0.3)]'
-                  : 'border-[#DFDDD6] bg-[#FAF9F6] hover:-translate-y-0.5 hover:border-[#B8B3A8] hover:bg-white'
+              className={`group flex flex-col overflow-hidden rounded-2xl border bg-white text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171513] ${
+                isChosen
+                  ? 'border-[#9E7E47]/70 shadow-[0_18px_40px_-24px_rgba(23,21,19,0.28)]'
+                  : 'border-[#E6E1D9] shadow-[0_10px_28px_-22px_rgba(23,21,19,0.22)] hover:-translate-y-1 hover:border-[#C9BEA9] hover:shadow-[0_22px_44px_-24px_rgba(23,21,19,0.3)]'
               }`}
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F2EFE9]">
+              {/* Tall Editorial Photography Frame */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#ECE7DF]">
                 <img
                   src={tpl.thumbnail}
                   alt={tpl.name}
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                   style={{
                     objectPosition: tpl.thumbnailPosition ?? 'center',
                   }}
                 />
+                {/* Subtle bottom scrim for luxury depth */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 via-black/10 to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-90"
+                />
                 {isChosen && (
-                  <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded bg-[#1D1C1A]/90 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#171513]/85 px-2.5 py-1 text-[11px] font-medium tracking-[0.02em] text-[#F2DFB8] backdrop-blur-md">
                     <Check className="h-3 w-3" />
                     Seçili
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-1 flex-col justify-between p-4">
+              {/* Clean Card Typography — zero pill clutter */}
+              <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <p className="text-[11px] font-medium text-[#757067]">
+                  <p className="text-[11px] font-medium tracking-[0.03em] text-[#8A7348]">
                     {tpl.categoryLabel}
                   </p>
-                  <h2 className="mt-1 font-serif text-xl font-medium text-[#1D1C1A]">
+                  <h2 className="mt-1.5 font-serif text-[23px] font-medium leading-snug text-[#171513] transition-colors group-hover:text-[#7E6234]">
                     {tpl.name}
                   </h2>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#625E56]">
+                  <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-[#655E54]">
                     {tpl.description}
                   </p>
                 </div>
 
-                <div className="mt-3 flex flex-col gap-1 border-t border-[#ECEAE3] pt-2.5 text-xs">
-                  <span className="truncate font-medium text-[#4B4740] tabular-nums">
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#F0ECE5] pt-3.5 text-xs">
+                  <span className="min-w-0 truncate text-[11.5px] font-medium text-[#524B42] tabular-nums">
                     {summary}
                   </span>
-                  <span className={isActive ? 'font-medium text-[#1D1C1A]' : 'text-[#7B766D]'}>
-                    {isActive ? 'Önizlemede açık' : 'Şablonu incele'}
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1 text-[11.5px] font-medium transition-colors whitespace-nowrap ${
+                      isActive
+                        ? 'text-[#8E7342]'
+                        : 'text-[#171513] group-hover:text-[#8E7342]'
+                    }`}
+                  >
+                    <span>Düzenle</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
               </div>

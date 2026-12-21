@@ -5,8 +5,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Check,
   Maximize2,
+  Menu,
   Monitor,
   Share2,
   Smartphone,
@@ -14,7 +16,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  EVENT_CATEGORIES,
   formatCardSummary,
   getInitialDrafts,
   getSpeedScale,
@@ -28,6 +29,7 @@ import {
   type TemplateId,
   type TransitionSpeedId,
 } from './types/invitation';
+import { CategoryDrawer } from './components/CategoryDrawer';
 import { TemplateCatalogStrip } from './components/TemplateCatalogStrip';
 import { StudioForm } from './components/StudioForm';
 import { CreamButterflyTemplate } from './components/templates/CreamButterflyTemplate';
@@ -45,7 +47,6 @@ import { CloudCradleTemplate } from './components/templates/CloudCradleTemplate'
 import { PetFriendsBirthdayTemplate } from './components/templates/PetFriendsBirthdayTemplate';
 import { CinemaGalaTemplate } from './components/templates/CinemaGalaTemplate';
 import { CinematicWeddingTemplate } from './components/templates/CinematicWeddingTemplate';
-import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ShareExportModal } from './components/ShareExportModal';
 import { GuestInvitationView } from './components/GuestInvitationView';
@@ -110,6 +111,8 @@ export default function App() {
   const [colorPulseKey, setColorPulseKey] = useState(0);
   const [playTrigger, setPlayTrigger] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
+  const [activeView, setActiveView] = useState<'catalog' | 'editor'>('catalog');
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isFullScreenPreview, setIsFullScreenPreview] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [guestPreviewUrl, setGuestPreviewUrl] = useState<string | null>(null);
@@ -244,6 +247,8 @@ export default function App() {
       setSideChoice(null);
       setPlayTrigger(0);
     }
+    setActiveView('catalog');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectSide = (choice: SplitSideChoice) => {
@@ -274,7 +279,13 @@ export default function App() {
     setActiveTemplateId(id);
     setSideChoice(null);
     setPlayTrigger(0);
-    document.getElementById('studyo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActiveView('editor');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleBackToCatalog = () => {
+    setActiveView('catalog');
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleGenerateCopy = async () => {
@@ -371,10 +382,10 @@ export default function App() {
 
   const frameStyleClass =
     deviceMode === 'mobile'
-      ? 'w-full max-w-[370px] h-[640px] rounded-[36px] border-[9px] border-[#1F1E1C] shadow-[0_32px_68px_-22px_rgba(29,28,26,0.46)]'
+      ? 'w-full max-w-[370px] h-[640px] rounded-[40px] border-[9px] border-[#1A1816] shadow-[0_38px_80px_-24px_rgba(23,21,19,0.48),0_0_0_1px_rgba(197,165,106,0.22)]'
       : deviceMode === 'tablet'
-        ? 'w-full max-w-[650px] h-[650px] rounded-[20px] border-[7px] border-[#262522] shadow-[0_26px_54px_-24px_rgba(29,28,26,0.36)]'
-        : 'w-full h-[650px] rounded-lg border border-[#D4D1C8] shadow-[0_18px_40px_-26px_rgba(29,28,26,0.22)]';
+        ? 'w-full max-w-[650px] h-[650px] rounded-[24px] border-[7px] border-[#1F1D1B] shadow-[0_30px_64px_-24px_rgba(23,21,19,0.38)]'
+        : 'w-full h-[650px] rounded-xl border border-[#DDD7CD] shadow-[0_20px_46px_-26px_rgba(23,21,19,0.24)]';
 
   const shouldShowEmbeddedWeddingSideCurtain =
     Boolean(activeData.showSideChoiceIntro) &&
@@ -515,125 +526,148 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#F4F3EF] pb-24 text-[#1D1C1A]">
-      {/* Strict 3-Zone Top Bar — zero right-edge clipping on mobile */}
-      <header className="sticky top-0 z-40 border-b border-[#DFDDD6] bg-[#F4F3EF]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-3 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
-          <a
-            href="#katalog"
-            className="min-w-0 truncate font-serif text-xl font-medium tracking-tight text-[#1D1C1A] whitespace-nowrap sm:text-2xl"
-          >
-            Davetname
-          </a>
+    <div
+      className={`min-h-screen w-full overflow-x-hidden bg-[#F7F5F2] text-[#171513] ${
+        activeView === 'editor' ? 'pb-24' : 'pb-10'
+      }`}
+    >
+      {/* Centered Brand Header with Left 3-Line Menu Trigger */}
+      <header className="sticky top-0 z-40 border-b border-[#E4DFD7]/90 bg-[#F7F5F2]/92 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="mx-auto grid h-16 max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 lg:px-10">
+          {/* Left Zone: 3-line category drawer button */}
+          <div className="flex items-center justify-start">
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(true)}
+              aria-label="Kategorileri aç"
+              aria-expanded={isDrawerOpen}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[#171513] transition-colors hover:bg-[#EAE5DC] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171513]"
+            >
+              <Menu className="h-[22px] w-[22px] stroke-[1.75]" />
+            </button>
+          </div>
 
-          <nav
-            aria-label="Davetiye grupları"
-            className="hidden items-center gap-5 text-sm font-medium text-[#5A564E] md:flex lg:gap-6"
-          >
-            {EVENT_CATEGORIES.map((cat) => {
-              const active = cat.id === activeCategory;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    handleSelectCategory(cat.id);
-                    document
-                      .getElementById('katalog')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  className={`border-b-2 py-1 transition-colors whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'border-[#1D1C1A] text-[#1D1C1A]'
-                      : 'border-transparent hover:border-[#B9B4A9] hover:text-[#1D1C1A]'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </nav>
-
+          {/* Center Zone: Dead-center Davetname wordmark */}
           <button
             type="button"
-            onClick={() =>
-              document
-                .getElementById('kisisellestir')
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
-            className="shrink-0 rounded-md bg-[#1D1C1A] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#35332E] whitespace-nowrap sm:px-4"
+            onClick={handleBackToCatalog}
+            className="justify-self-center font-serif text-[26px] font-medium leading-none tracking-[0.04em] text-[#171513] transition-opacity hover:opacity-75 whitespace-nowrap sm:text-[28px]"
           >
-            Düzenle
+            Davetname
           </button>
+
+          {/* Right Zone: Contextual return action inside editor view, clean empty balance in catalog */}
+          <div className="flex items-center justify-end">
+            {activeView === 'editor' && (
+              <button
+                type="button"
+                onClick={handleBackToCatalog}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#DDD7CD] bg-white px-3.5 py-1.5 text-xs font-medium text-[#171513] transition-colors hover:border-[#171513] whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Şablonlar</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
+      <CategoryDrawer
+        open={isDrawerOpen}
+        activeCategory={activeCategory}
+        onClose={() => setIsDrawerOpen(false)}
+        onSelectCategory={handleSelectCategory}
+      />
+
       <main>
-        {/* Top Event Grouped Template Catalog */}
-        <TemplateCatalogStrip
-          activeCategory={activeCategory}
-          activeTemplateId={activeTemplateId}
-          selectedTemplateId={selectedTemplateId}
-          drafts={drafts}
-          onSelectCategory={handleSelectCategory}
-          onSelectTemplate={handleTemplateSwitch}
-        />
-
-        {/* Studio Preview & Live Form */}
-        <section
-          id="studyo"
-          aria-label="Canlı önizleme ve kişiselleştirme stüdyosu"
-          className="mx-auto max-w-[1360px] px-3 pt-4 pb-8 sm:px-6 lg:px-8"
-        >
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            {/* Left: Toolbar (Device + Transition Speed) + Live Preview Stage */}
-            <div className="flex min-w-0 flex-col lg:col-span-7 xl:col-span-8">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[#DFDDD6] bg-white px-3 py-2.5 sm:px-4">
-                <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-[#66625A]">
-                  <span className="truncate font-medium text-[#1D1C1A]">
-                    {activeTemplate.name}
+        {activeView === 'catalog' ? (
+          <TemplateCatalogStrip
+            activeCategory={activeCategory}
+            activeTemplateId={activeTemplateId}
+            selectedTemplateId={selectedTemplateId}
+            drafts={drafts}
+            onSelectCategory={handleSelectCategory}
+            onSelectTemplate={handleTemplateSwitch}
+          />
+        ) : (
+          /* Isolated Editor View — zero other templates visible above or below */
+          <section
+            id="studyo"
+            aria-label="Canlı önizleme ve kişiselleştirme stüdyosu"
+            className="mx-auto max-w-[1360px] px-4 pt-5 pb-10 sm:px-6 sm:pt-7 lg:px-10 animate-fade-in-soft"
+          >
+            {/* Quiet Editor Subheader */}
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[#E7E2DA] pb-4">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium tracking-[0.14em] text-[#8E7342]">
+                  {activeCategory}
+                  <span className="mx-2 text-[#C9BFAF]" aria-hidden="true">
+                    ·
                   </span>
-                  <PWAInstallButton />
-                </div>
+                  <span className="text-[#7B7266]">{activeTemplate.categoryLabel}</span>
+                </p>
+                <h1 className="mt-1 truncate font-serif text-3xl font-medium leading-tight text-[#171513] sm:text-[34px]">
+                  {activeTemplate.name}
+                </h1>
+              </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Geçiş Hızı Selector right on the preview screen */}
-                  <div
-                    role="group"
-                    aria-label="Animasyon geçiş hızı"
-                    className="inline-flex items-center gap-0.5 rounded-md bg-[#F2F1EC] p-0.5"
-                  >
-                    {SPEED_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setTransitionSpeed(opt.id)}
-                        className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                          transitionSpeed === opt.id
-                            ? 'bg-white text-[#1D1C1A] shadow-xs'
-                            : 'text-[#615D55] hover:text-[#1D1C1A]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsFullScreenPreview(true);
+                  setPlayTrigger((k) => k + 1);
+                }}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#171513] px-4 py-2 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#332E29] whitespace-nowrap shrink-0"
+                title="Tam ekran telefon önizlemesi"
+              >
+                <Maximize2 className="h-3.5 w-3.5 text-[#DFC48D]" />
+                <span>Tam Ekran Önizle</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+              {/* Left: Refined Controls + Live Preview Stage */}
+              <div className="flex min-w-0 flex-col lg:col-span-7 xl:col-span-8">
+                <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#E4DFD7] bg-white px-3 py-2.5 shadow-[0_8px_24px_-20px_rgba(23,21,19,0.2)] sm:px-4">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    {/* Geçiş Hızı Selector */}
+                    <div
+                      role="group"
+                      aria-label="Animasyon geçiş hızı"
+                      className="inline-flex items-center gap-0.5 rounded-full bg-[#F3EFE9] p-1"
+                    >
+                      {SPEED_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setTransitionSpeed(opt.id)}
+                          className={`rounded-full px-3 py-1.5 text-[11px] font-medium transition-all whitespace-nowrap ${
+                            transitionSpeed === opt.id
+                              ? 'bg-white text-[#171513] shadow-xs'
+                              : 'text-[#686055] hover:text-[#171513]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Telefon / Tablet / Web Switcher */}
                   <div
                     role="tablist"
                     aria-label="Önizleme ekran boyutu"
-                    className="inline-flex items-center gap-0.5 rounded-md bg-[#F2F1EC] p-0.5"
+                    className="inline-flex items-center gap-0.5 rounded-full bg-[#F3EFE9] p-1"
                   >
                     <button
                       type="button"
                       role="tab"
                       aria-selected={deviceMode === 'mobile'}
                       onClick={() => setDeviceMode('mobile')}
-                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all whitespace-nowrap shrink-0 ${
                         deviceMode === 'mobile'
-                          ? 'bg-white text-[#1D1C1A] shadow-xs'
-                          : 'text-[#615D55] hover:text-[#1D1C1A]'
+                          ? 'bg-white text-[#171513] shadow-xs'
+                          : 'text-[#686055] hover:text-[#171513]'
                       }`}
                     >
                       <Smartphone className="h-3.5 w-3.5" />
@@ -645,10 +679,10 @@ export default function App() {
                       role="tab"
                       aria-selected={deviceMode === 'tablet'}
                       onClick={() => setDeviceMode('tablet')}
-                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all whitespace-nowrap shrink-0 ${
                         deviceMode === 'tablet'
-                          ? 'bg-white text-[#1D1C1A] shadow-xs'
-                          : 'text-[#615D55] hover:text-[#1D1C1A]'
+                          ? 'bg-white text-[#171513] shadow-xs'
+                          : 'text-[#686055] hover:text-[#171513]'
                       }`}
                     >
                       <Tablet className="h-3.5 w-3.5" />
@@ -660,82 +694,68 @@ export default function App() {
                       role="tab"
                       aria-selected={deviceMode === 'web'}
                       onClick={() => setDeviceMode('web')}
-                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all whitespace-nowrap shrink-0 ${
                         deviceMode === 'web'
-                          ? 'bg-white text-[#1D1C1A] shadow-xs'
-                          : 'text-[#615D55] hover:text-[#1D1C1A]'
+                          ? 'bg-white text-[#171513] shadow-xs'
+                          : 'text-[#686055] hover:text-[#171513]'
                       }`}
                     >
                       <Monitor className="h-3.5 w-3.5" />
                       <span>Web</span>
                     </button>
                   </div>
+                </div>
 
-                  {/* Full-Screen Preview Button */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsFullScreenPreview(true);
-                      setPlayTrigger((k) => k + 1);
+                {/* Elevated Gallery Preview Stage with Animated Color Aura */}
+                <div className="relative flex min-h-[680px] w-full items-center justify-center overflow-hidden rounded-3xl border border-[#E2DCD2] bg-gradient-to-b from-[#EDE9E2] via-[#E7E2D9] to-[#DDD6CA] p-4 shadow-inner sm:p-8">
+                  <div
+                    key={colorPulseKey}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 animate-aura-pulse"
+                    style={{
+                      background: `radial-gradient(circle at center, ${activeData.themeColor}40 0%, transparent 65%)`,
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D1C8] bg-[#1D1C1A] px-2.5 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#35332E] whitespace-nowrap shrink-0"
-                    title="Tam ekran telefon önizlemesi"
+                  />
+
+                  <div
+                    className={`relative z-10 overflow-hidden bg-white transition-all duration-300 ease-out ${frameStyleClass}`}
                   >
-                    <Maximize2 className="h-3.5 w-3.5" />
-                    <span>Tam Ekran</span>
-                  </button>
+                    {deviceMode === 'mobile' && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 top-2 z-50 h-5 w-24 -translate-x-1/2 rounded-full bg-[#171513] shadow-sm"
+                      />
+                    )}
+
+                    {isFullScreenPreview ? (
+                      <div className="flex h-full w-full items-center justify-center bg-[#FAF8F5] px-6 text-center text-xs text-[#6B665D]">
+                        Tam ekran önizleme açık
+                      </div>
+                    ) : (
+                      renderActiveTemplate(false)
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Neutral Preview Stage with Animated Color Aura */}
-              <div className="relative flex min-h-[680px] w-full items-center justify-center overflow-hidden rounded-lg border border-[#DFDDD6] bg-[#E8E6E0] p-3 sm:p-6">
-                <div
-                  key={colorPulseKey}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 animate-aura-pulse"
-                  style={{
-                    background: `radial-gradient(circle at center, ${activeData.themeColor}40 0%, transparent 65%)`,
-                  }}
+              {/* Right: Customization Form */}
+              <div className="min-w-0 lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4">
+                <StudioForm
+                  template={activeTemplate}
+                  data={activeData}
+                  isGenerating={isGenerating}
+                  aiError={aiError}
+                  soundOn={soundOn}
+                  onChange={handleFieldChange}
+                  onSelectMusicTrack={handleSelectMusicTrack}
+                  onToggleSound={handleToggleSound}
+                  onGenerateCopy={handleGenerateCopy}
+                  onResetDefaults={handleResetDefaults}
                 />
-
-                <div
-                  className={`relative z-10 overflow-hidden bg-white transition-all duration-300 ease-out ${frameStyleClass}`}
-                >
-                  {deviceMode === 'mobile' && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-2 z-50 h-5 w-24 -translate-x-1/2 rounded-full bg-[#1C1B19] shadow-sm"
-                    />
-                  )}
-
-                  {isFullScreenPreview ? (
-                    <div className="flex h-full w-full items-center justify-center bg-[#FAF9F6] px-6 text-center text-xs text-[#6B665D]">
-                      Tam ekran önizleme açık
-                    </div>
-                  ) : (
-                    renderActiveTemplate(false)
-                  )}
-                </div>
               </div>
             </div>
-
-            {/* Right: Customization Form */}
-            <div className="min-w-0 lg:sticky lg:top-20 lg:col-span-5 xl:col-span-4">
-              <StudioForm
-                template={activeTemplate}
-                data={activeData}
-                isGenerating={isGenerating}
-                aiError={aiError}
-                soundOn={soundOn}
-                onChange={handleFieldChange}
-                onSelectMusicTrack={handleSelectMusicTrack}
-                onToggleSound={handleToggleSound}
-                onGenerateCopy={handleGenerateCopy}
-                onResetDefaults={handleResetDefaults}
-              />
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
       <OfflineIndicator />
@@ -744,47 +764,49 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-20 left-1/2 z-[70] max-w-[92vw] -translate-x-1/2 rounded-md bg-[#1D1C1A] px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-fade-in-soft"
+          className="fixed bottom-24 left-1/2 z-[70] max-w-[92vw] -translate-x-1/2 rounded-full bg-[#171513] px-5 py-2.5 text-center text-xs font-medium text-[#FAF7F2] shadow-xl animate-fade-in-soft"
         >
           {toastMessage}
         </div>
       )}
 
-      {/* Compact Fixed Bottom Bar — zero overflow on narrow screens */}
-      <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-[#D8D5CD] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
-          <div className="hidden min-w-0 flex-col md:flex">
-            <span className="truncate text-sm font-medium text-[#1D1C1A]">
-              {activeTemplate.name}
-            </span>
-            <span className="truncate text-xs text-[#6B665D] tabular-nums">
-              {formatCardSummary(activeData)}
-            </span>
-          </div>
+      {/* Fixed Bottom Action Bar — shown only in editor view */}
+      {activeView === 'editor' && (
+        <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E1DBD1] bg-[#FAF8F5]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-2.5 px-4 sm:gap-3 sm:px-6 lg:px-10">
+            <div className="hidden min-w-0 flex-col md:flex">
+              <span className="truncate text-sm font-medium text-[#171513]">
+                {activeTemplate.name}
+              </span>
+              <span className="truncate text-xs text-[#6E665B] tabular-nums">
+                {formatCardSummary(activeData)}
+              </span>
+            </div>
 
-          <div className="flex w-full items-center justify-end gap-2 md:w-auto">
-            <button
-              type="button"
-              onClick={handleOpenShare}
-              className="inline-flex min-h-[42px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-[#CFCBC1] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#1D1C1A] transition-colors hover:border-[#1D1C1A] hover:bg-white sm:flex-none sm:px-4 whitespace-nowrap"
-            >
-              <Share2 className="h-3.5 w-3.5 shrink-0" />
-              <span>İndir / Paylaş</span>
-            </button>
+            <div className="flex w-full items-center justify-end gap-2.5 md:w-auto">
+              <button
+                type="button"
+                onClick={handleOpenShare}
+                className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#CFC7BA] bg-white px-4 py-2 text-xs font-medium text-[#171513] transition-colors hover:border-[#171513] sm:flex-none sm:px-5 whitespace-nowrap"
+              >
+                <Share2 className="h-3.5 w-3.5 shrink-0" />
+                <span>İndir / Paylaş</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleChooseTemplate}
-              className="inline-flex min-h-[42px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#1D1C1A] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#34322D] sm:flex-none sm:px-5 whitespace-nowrap"
-            >
-              {selectedTemplateId === activeTemplateId && (
-                <Check className="h-3.5 w-3.5 shrink-0" />
-              )}
-              <span>Bu şablonu seç</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleChooseTemplate}
+                className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#171513] px-5 py-2 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#312C27] sm:flex-none sm:px-6 whitespace-nowrap"
+              >
+                {selectedTemplateId === activeTemplateId && (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#DFC48D]" />
+                )}
+                <span>Bu şablonu seç</span>
+              </button>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
       {/* Full-Screen Phone Preview Modal (100dvh, zero studio scroll) */}
       {isFullScreenPreview && (
         <div

@@ -182,11 +182,11 @@ export const MUSIC_TRACKS: MusicTrackOption[] = [
   },
 ];
 
-export const EVENT_CATEGORIES: { id: EventCategory; label: string; subtitle: string }[] = [
-  { id: 'Düğün', label: 'Düğün', subtitle: 'Zarf, kurdeleli mektup, polaroid, fenerli gece ve pasaport tasarımları' },
-  { id: 'Nikah', label: 'Nikah', subtitle: 'Sade okaliptüs, mühürlü mektup, tül ve yıldızlı gece tasarımları' },
-  { id: 'Baby Shower', label: 'Baby Shower', subtitle: 'Kız mı erkek mi seçimi, ay & bulut masalı ve hediye kutusu açılışı' },
-  { id: 'Doğum Günü', label: 'Doğum Günü', subtitle: 'Kuyruk sallayan dostlar, sinematik gala, polaroid anılar ve bahçe kutlamaları' },
+export const EVENT_CATEGORIES: { id: EventCategory; label: string }[] = [
+  { id: 'Düğün', label: 'Düğün' },
+  { id: 'Nikah', label: 'Nikah' },
+  { id: 'Baby Shower', label: 'Baby Shower' },
+  { id: 'Doğum Günü', label: 'Doğum Günü' },
 ];
 
 export const EVENT_TYPES = [

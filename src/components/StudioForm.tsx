@@ -57,15 +57,15 @@ export function StudioForm({
     <aside
       id="kisisellestir"
       aria-label="Davetiye kişiselleştirme paneli"
-      className="flex flex-col rounded-lg border border-[#DFDDD6] bg-white p-4 sm:p-6"
+      className="flex flex-col rounded-2xl border border-[#E4DFD7] bg-white p-5 shadow-[0_18px_40px_-28px_rgba(23,21,19,0.2)] sm:p-6"
     >
       {/* Form Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-[#ECEAE3] pb-4">
+      <div className="flex items-start justify-between gap-3 border-b border-[#EFEBE3] pb-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-[#757067]">
+          <p className="text-[11px] font-medium tracking-[0.12em] text-[#8E7342]">
             Kişiselleştir
           </p>
-          <h2 className="mt-0.5 truncate font-serif text-2xl font-medium text-[#1D1C1A]">
+          <h2 className="mt-1 truncate font-serif text-[25px] font-medium leading-tight text-[#171513]">
             {template.name}
           </h2>
         </div>
@@ -73,7 +73,7 @@ export function StudioForm({
         <button
           type="button"
           onClick={onResetDefaults}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#6B665D] transition-colors hover:bg-[#F4F3EF] hover:text-[#1D1C1A] whitespace-nowrap"
+          className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-[#E6E1D9] bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#5D564C] transition-colors hover:border-[#171513] hover:bg-white hover:text-[#171513] whitespace-nowrap"
           title="Bu şablonun örnek bilgilerini geri yükle"
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -94,7 +94,7 @@ export function StudioForm({
             id="event-type"
             value={data.eventType}
             onChange={(e) => onChange({ eventType: e.target.value })}
-            className="w-full rounded-md border border-[#D8D5CD] bg-[#FAF9F6] px-3 py-2.5 text-sm text-[#1D1C1A] transition-colors focus:border-[#1D1C1A] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-[#DFD9CE] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#171513] transition-colors focus:border-[#171513] focus:bg-white focus:outline-none"
           >
             {EVENT_TYPES.map((type) => (
               <option key={type} value={type}>
@@ -138,7 +138,7 @@ export function StudioForm({
             value={data.names}
             onChange={(e) => onChange({ names: e.target.value })}
             placeholder="Örn: Elif & Mert"
-            className="w-full rounded-md border border-[#D8D5CD] bg-[#FAF9F6] px-3 py-2.5 text-sm text-[#1D1C1A] placeholder:text-[#9A958B] transition-colors focus:border-[#1D1C1A] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-[#DFD9CE] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#171513] placeholder:text-[#9A9286] transition-colors focus:border-[#171513] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -156,7 +156,7 @@ export function StudioForm({
               type="button"
               onClick={onGenerateCopy}
               disabled={isGenerating}
-              className="inline-flex min-h-[30px] shrink-0 items-center gap-1.5 rounded-md border border-[#D2CEC5] bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-[#1D1C1A] transition-all hover:border-[#1D1C1A] hover:bg-[#1D1C1A] hover:text-white disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border border-[#DCD5C9] bg-[#FAF8F5] px-3 py-1 text-xs font-medium text-[#171513] transition-all hover:border-[#171513] hover:bg-[#171513] hover:text-white disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
             >
               {isGenerating ? (
                 <>
@@ -178,7 +178,7 @@ export function StudioForm({
             value={data.subtitle}
             onChange={(e) => onChange({ subtitle: e.target.value })}
             placeholder="Kısa ve samimi davet mesajınız..."
-            className="w-full resize-none rounded-md border border-[#D8D5CD] bg-[#FAF9F6] px-3 py-2.5 text-sm leading-relaxed text-[#1D1C1A] placeholder:text-[#9A958B] transition-colors focus:border-[#1D1C1A] focus:bg-white focus:outline-none"
+            className="w-full resize-none rounded-xl border border-[#DFD9CE] bg-[#FAF8F5] px-3.5 py-2.5 text-sm leading-relaxed text-[#171513] placeholder:text-[#9A9286] transition-colors focus:border-[#171513] focus:bg-white focus:outline-none"
           />
 
           {aiError && (
@@ -206,7 +206,7 @@ export function StudioForm({
               value={data.date}
               onChange={(e) => onChange({ date: e.target.value })}
               placeholder="Örn: 12 Haziran 2027"
-              className="w-full rounded-md border border-[#D8D5CD] bg-[#FAF9F6] px-3 py-2.5 text-sm text-[#1D1C1A] tabular-nums placeholder:text-[#9A958B] transition-colors focus:border-[#1D1C1A] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#DFD9CE] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#171513] tabular-nums placeholder:text-[#9A9286] transition-colors focus:border-[#171513] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -223,7 +223,7 @@ export function StudioForm({
               value={data.time}
               onChange={(e) => onChange({ time: e.target.value })}
               placeholder="Örn: Cumartesi 19.00"
-              className="w-full rounded-md border border-[#D8D5CD] bg-[#FAF9F6] px-3 py-2.5 text-sm text-[#1D1C1A] tabular-nums placeholder:text-[#9A958B] transition-colors focus:border-[#1D1C1A] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#DFD9CE] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#171513] tabular-nums placeholder:text-[#9A9286] transition-colors focus:border-[#171513] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -242,7 +242,7 @@ export function StudioForm({
             value={data.venue}
             onChange={(e) => onChange({ venue: e.target.value })}
             placeholder="Örn: Yalı Bahçesi - İstanbul"
-            className="w-full rounded-md border border-[#D8D5CD] bg-[#FAF9F6] px-3 py-2.5 text-sm text-[#1D1C1A] placeholder:text-[#9A958B] transition-colors focus:border-[#1D1C1A] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-[#DFD9CE] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#171513] placeholder:text-[#9A9286] transition-colors focus:border-[#171513] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -376,10 +376,10 @@ export function StudioForm({
                   key={font.id}
                   type="button"
                   onClick={() => onChange({ fontFamily: font.id })}
-                  className={`flex flex-col items-center justify-center rounded-md border px-2 py-2 text-center transition-colors ${
+                  className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center transition-colors ${
                     active
-                      ? 'border-[#1D1C1A] bg-[#1D1C1A] text-white'
-                      : 'border-[#DDD9D0] bg-[#FAF9F6] text-[#1D1C1A] hover:border-[#A8A297]'
+                      ? 'border-[#171513] bg-[#171513] text-[#FAF7F2] shadow-xs'
+                      : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#171513] hover:border-[#B5AA99]'
                   }`}
                 >
                   <span
@@ -388,7 +388,7 @@ export function StudioForm({
                   >
                     Aa
                   </span>
-                  <span className={`mt-0.5 text-[10px] ${active ? 'text-white/80' : 'text-[#6E695F]'}`}>
+                  <span className={`mt-0.5 text-[10px] ${active ? 'text-[#E7D3A8]' : 'text-[#6E665B]'}`}>
                     {font.label}
                   </span>
                 </button>
@@ -398,7 +398,7 @@ export function StudioForm({
         </div>
 
         {/* Animasyon Eklentisi */}
-        <div className="border-t border-[#ECEAE3] pt-4">
+        <div className="border-t border-[#EFEBE3] pt-4">
           <span className="mb-2.5 block text-xs font-medium text-[#4A463F]">
             Animasyon Eklentisi
           </span>
@@ -410,10 +410,10 @@ export function StudioForm({
                   key={addon.id}
                   type="button"
                   onClick={() => onChange({ animationAddon: addon.id })}
-                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? 'border-[#1D1C1A] bg-[#1D1C1A] text-white'
-                      : 'border-[#DDD9D0] bg-[#FAF9F6] text-[#4E4A43] hover:border-[#A8A297] hover:text-[#1D1C1A]'
+                      ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
+                      : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#4E4840] hover:border-[#B5AA99] hover:text-[#171513]'
                   }`}
                 >
                   {addon.label}
@@ -424,20 +424,20 @@ export function StudioForm({
         </div>
 
         {/* Müzik Seçimi: Romantik & Eğlenceli */}
-        <div className="border-t border-[#ECEAE3] pt-4">
+        <div className="border-t border-[#EFEBE3] pt-4">
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A463F]">
-              <Music className="h-3.5 w-3.5 text-[#6E695F]" />
+              <Music className="h-3.5 w-3.5 text-[#8E7342]" />
               <span>Davetiye Müziği</span>
             </span>
 
             <button
               type="button"
               onClick={onToggleSound}
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+              className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
                 soundOn
-                  ? 'border-[#1D1C1A] bg-[#1D1C1A] text-white'
-                  : 'border-[#D2CEC5] bg-[#FAF9F6] text-[#1D1C1A] hover:border-[#1D1C1A]'
+                  ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
+                  : 'border-[#DCD5C9] bg-[#FAF8F5] text-[#171513] hover:border-[#171513]'
               }`}
             >
               {soundOn ? (
@@ -456,7 +456,7 @@ export function StudioForm({
 
           <div className="space-y-2.5">
             <div>
-              <p className="mb-1.5 text-[11px] font-medium text-[#757067]">Romantik</p>
+              <p className="mb-1.5 text-[11px] font-medium text-[#756D62]">Romantik</p>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
                 {romanticTracks.map((track) => {
                   const active = activeTrackId === track.id;
@@ -465,10 +465,10 @@ export function StudioForm({
                       key={track.id}
                       type="button"
                       onClick={() => onSelectMusicTrack(track.id)}
-                      className={`flex flex-col items-start rounded-md border px-2.5 py-2 text-left transition-colors ${
+                      className={`flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors ${
                         active
-                          ? 'border-[#1D1C1A] bg-[#1D1C1A] text-white'
-                          : 'border-[#DDD9D0] bg-[#FAF9F6] text-[#1D1C1A] hover:border-[#A8A297]'
+                          ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
+                          : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#171513] hover:border-[#B5AA99]'
                       }`}
                     >
                       <span className="truncate w-full text-[11px] font-medium leading-tight">
@@ -476,7 +476,7 @@ export function StudioForm({
                       </span>
                       <span
                         className={`mt-0.5 truncate w-full text-[10px] ${
-                          active ? 'text-white/75' : 'text-[#757067]'
+                          active ? 'text-[#E7D3A8]' : 'text-[#756D62]'
                         }`}
                       >
                         {track.subtitle}
@@ -488,7 +488,7 @@ export function StudioForm({
             </div>
 
             <div>
-              <p className="mb-1.5 text-[11px] font-medium text-[#757067]">Eğlenceli</p>
+              <p className="mb-1.5 text-[11px] font-medium text-[#756D62]">Eğlenceli</p>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
                 {funTracks.map((track) => {
                   const active = activeTrackId === track.id;
@@ -497,10 +497,10 @@ export function StudioForm({
                       key={track.id}
                       type="button"
                       onClick={() => onSelectMusicTrack(track.id)}
-                      className={`flex flex-col items-start rounded-md border px-2.5 py-2 text-left transition-colors ${
+                      className={`flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors ${
                         active
-                          ? 'border-[#1D1C1A] bg-[#1D1C1A] text-white'
-                          : 'border-[#DDD9D0] bg-[#FAF9F6] text-[#1D1C1A] hover:border-[#A8A297]'
+                          ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
+                          : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#171513] hover:border-[#B5AA99]'
                       }`}
                     >
                       <span className="truncate w-full text-[11px] font-medium leading-tight">
@@ -508,7 +508,7 @@ export function StudioForm({
                       </span>
                       <span
                         className={`mt-0.5 truncate w-full text-[10px] ${
-                          active ? 'text-white/75' : 'text-[#757067]'
+                          active ? 'text-[#E7D3A8]' : 'text-[#756D62]'
                         }`}
                       >
                         {track.subtitle}
