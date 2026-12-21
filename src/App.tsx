@@ -6,15 +6,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
-  Copy,
   Maximize2,
   Monitor,
+  Share2,
   Smartphone,
   Tablet,
   X,
 } from 'lucide-react';
 import {
-  buildWhatsAppMessage,
   EVENT_CATEGORIES,
   formatCardSummary,
   getInitialDrafts,
@@ -48,6 +47,9 @@ import { CinemaGalaTemplate } from './components/templates/CinemaGalaTemplate';
 import { CinematicWeddingTemplate } from './components/templates/CinematicWeddingTemplate';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { ShareExportModal } from './components/ShareExportModal';
+import { GuestInvitationView } from './components/GuestInvitationView';
+import { decodeInvitationFromUrl, type DecodedSharedInvitation } from './utils/share';
 import { melodyPlayer } from './utils/audio';
 
 const STORAGE_DRAFTS_KEY = 'davetname_drafts_v3';
@@ -87,8 +89,11 @@ function loadSelectedTemplate(): TemplateId | null {
 }
 
 export default function App() {
+  const [sharedGuest, setSharedGuest] = useState<DecodedSharedInvitation | null>(() =>
+    decodeInvitationFromUrl()
+  );
   const [activeCategory, setActiveCategory] = useState<EventCategory>('Düğün');
-  const [activeTemplateId, setActiveTemplateId] = useState<TemplateId>('cream-butterfly');
+  const [activeTemplateId, setActiveTemplateId] = useState<TemplateId>('bosphorus-cinema-wedding');
   const [selectedTemplateId, setSelectedTemplateId] = useState<TemplateId | null>(loadSelectedTemplate);
   const [drafts, setDrafts] = useState<Record<TemplateId, InvitationData>>(loadSavedDrafts);
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('mobile');
@@ -98,10 +103,11 @@ export default function App() {
   const [playTrigger, setPlayTrigger] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const [isFullScreenPreview, setIsFullScreenPreview] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [guestPreviewUrl, setGuestPreviewUrl] = useState<string | null>(null);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
-  const [copiedState, setCopiedState] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const activeTemplate = useMemo(
@@ -135,23 +141,27 @@ export default function App() {
 
   useEffect(() => {
     setAiError(null);
-    const track = activeData.musicTrack ?? 'music-box';
+    const track = sharedGuest
+      ? sharedGuest.data.musicTrack ?? 'music-box'
+      : activeData.musicTrack ?? 'music-box';
     melodyPlayer.setTrack(track);
-  }, [activeTemplateId, activeData.musicTrack]);
+  }, [activeTemplateId, activeData.musicTrack, sharedGuest]);
 
   useEffect(() => {
     if (!isFullScreenPreview) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullScreenPreview(false);
+      if (e.key === 'Escape' && !isShareModalOpen) {
+        setIsFullScreenPreview(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isFullScreenPreview]);
+  }, [isFullScreenPreview, isShareModalOpen]);
 
   useEffect(() => {
     return () => {
@@ -292,26 +302,34 @@ export default function App() {
     showToast(`“${activeTemplate.name}” tam ekran açılıyor.`);
   };
 
-  // Requirement 5: "WhatsApp Metnini Kopyala" copies current details and shows "Kopyalandı"
-  const handleCopyWhatsApp = async () => {
-    const text = buildWhatsAppMessage(activeTemplate, activeData, sideChoice);
+  // Open share/export sheet with PNG poster download, shareable link, WhatsApp, and .ics calendar
+  const handleOpenShare = () => {
+    setIsShareModalOpen(true);
+  };
 
+  const handleOpenGuestPreview = (shareUrl: string) => {
+    setGuestPreviewUrl(shareUrl);
+    setSharedGuest({
+      template: activeTemplate,
+      data: activeData,
+      sideChoice,
+    });
+    setPlayTrigger((k) => k + 1);
+  };
+
+  const handleExitGuestView = () => {
+    setSharedGuest(null);
+    setGuestPreviewUrl(null);
     try {
-      await navigator.clipboard.writeText(text);
+      const cleanUrl = new URL(window.location.href);
+      if (cleanUrl.searchParams.has('davet') || cleanUrl.hash.startsWith('#davet=')) {
+        cleanUrl.searchParams.delete('davet');
+        if (cleanUrl.hash.startsWith('#davet=')) cleanUrl.hash = '';
+        window.history.replaceState({}, '', cleanUrl.toString());
+      }
     } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
+      // Ignore history API error
     }
-
-    setCopiedState(true);
-    showToast('Kopyalandı! WhatsApp’a yapıştırıp paylaşabilirsiniz.');
-    window.setTimeout(() => setCopiedState(false), 2600);
   };
 
   const frameStyleClass =
@@ -326,75 +344,130 @@ export default function App() {
     activeTemplate.renderer !== 'split-choice' &&
     sideChoice === null;
 
-  const renderActiveTemplate = (fullScreen: boolean) => {
+  const renderTemplateFor = (
+    tpl: (typeof TEMPLATES)[number],
+    tplData: InvitationData,
+    tplSide: SplitSideChoice,
+    fullScreen: boolean,
+    trigger: number
+  ) => {
     const props = {
-      data: activeData,
+      data: tplData,
       deviceMode: (fullScreen ? 'tablet' : deviceMode) as DeviceMode,
       speedScale,
-      playTrigger,
+      playTrigger: trigger,
       soundOn,
-      onToggleSound: handleToggleSound,
+      onToggleSound: () => {
+        if (soundOn) {
+          melodyPlayer.stop();
+          setSoundOn(false);
+        } else {
+          melodyPlayer.start(tplData.musicTrack ?? 'music-box');
+          setSoundOn(true);
+        }
+      },
     };
     const keySuffix = fullScreen ? '-fs' : '-inline';
 
-    if (shouldShowEmbeddedWeddingSideCurtain) {
+    const showEmbeddedCurtain =
+      Boolean(tplData.showSideChoiceIntro) &&
+      tpl.renderer !== 'split-choice' &&
+      tplSide === null &&
+      !sharedGuest;
+
+    if (showEmbeddedCurtain) {
       return (
         <SplitChoiceTemplate
-          key={`${activeTemplate.id}-side-intro${keySuffix}`}
+          key={`${tpl.id}-side-intro${keySuffix}`}
           {...props}
           variant="wedding-sides"
-          sideChoice={sideChoice}
+          sideChoice={tplSide}
           onSelectSide={handleSelectSide}
         />
       );
     }
-    switch (activeTemplate.renderer) {
+    switch (tpl.renderer) {
       case 'cream-butterfly':
-        return <CreamButterflyTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <CreamButterflyTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'split-choice':
         return (
           <SplitChoiceTemplate
-            key={`${activeTemplate.id}${keySuffix}`}
+            key={`${tpl.id}${keySuffix}`}
             {...props}
-            variant={activeTemplate.splitVariant ?? 'baby-shower'}
-            sideChoice={sideChoice}
-            onSelectSide={handleSelectSide}
+            variant={tpl.splitVariant ?? 'baby-shower'}
+            sideChoice={tplSide}
+            onSelectSide={sharedGuest ? (choice) => setSharedGuest({ ...sharedGuest, sideChoice: choice }) : handleSelectSide}
           />
         );
       case 'eucalyptus-envelope':
-        return <EucalyptusEnvelopeTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <EucalyptusEnvelopeTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'stage-curtain':
-        return <StageCurtainTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <StageCurtainTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'gift-box':
-        return <GiftBoxTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <GiftBoxTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'frosted-veil':
-        return <FrostedVeilTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <FrostedVeilTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'wax-letter-fold':
-        return <WaxLetterFoldTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <WaxLetterFoldTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'polaroid-frame':
-        return <PolaroidFrameTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <PolaroidFrameTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'starry-lantern':
-        return <StarryLanternTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <StarryLanternTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'passport-boarding':
-        return <PassportBoardingTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <PassportBoardingTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'cloud-cradle':
-        return <CloudCradleTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <CloudCradleTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'pet-friends-birthday':
-        return <PetFriendsBirthdayTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <PetFriendsBirthdayTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'cinema-gala':
-        return <CinemaGalaTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <CinemaGalaTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       case 'cinematic-wedding':
         return (
           <CinematicWeddingTemplate
-            key={`${activeTemplate.id}${keySuffix}`}
+            key={`${tpl.id}${keySuffix}`}
             {...props}
-            variant={activeTemplate.cinemaVariant ?? 'bosphorus'}
+            variant={tpl.cinemaVariant ?? 'bosphorus'}
           />
         );
       default:
-        return <WroughtIronArchTemplate key={`${activeTemplate.id}${keySuffix}`} {...props} />;
+        return <WroughtIronArchTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
     }
   };
+
+  const renderActiveTemplate = (fullScreen: boolean) =>
+    renderTemplateFor(activeTemplate, activeData, sideChoice, fullScreen, playTrigger);
+
+  if (sharedGuest) {
+    return (
+      <>
+        <GuestInvitationView
+          template={sharedGuest.template}
+          data={sharedGuest.data}
+          sideChoice={sharedGuest.sideChoice}
+          shareUrl={guestPreviewUrl ?? undefined}
+          renderTemplate={() =>
+            renderTemplateFor(
+              sharedGuest.template,
+              sharedGuest.data,
+              sharedGuest.sideChoice,
+              true,
+              Math.max(1, playTrigger)
+            )
+          }
+          onExitToStudio={handleExitGuestView}
+          onNotify={showToast}
+        />
+        {toastMessage && (
+          <div
+            role="status"
+            className="fixed bottom-24 left-1/2 z-[70] max-w-[92vw] -translate-x-1/2 rounded-md bg-[#1D1C1A] px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-fade-in-soft"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F4F3EF] pb-24 text-[#1D1C1A]">
@@ -626,7 +699,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-20 left-1/2 z-[60] max-w-[92vw] -translate-x-1/2 rounded-md bg-[#1D1C1A] px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-fade-in-soft"
+          className="fixed bottom-20 left-1/2 z-[70] max-w-[92vw] -translate-x-1/2 rounded-md bg-[#1D1C1A] px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-fade-in-soft"
         >
           {toastMessage}
         </div>
@@ -647,21 +720,11 @@ export default function App() {
           <div className="flex w-full items-center justify-end gap-2 md:w-auto">
             <button
               type="button"
-              onClick={handleCopyWhatsApp}
+              onClick={handleOpenShare}
               className="inline-flex min-h-[42px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-[#CFCBC1] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#1D1C1A] transition-colors hover:border-[#1D1C1A] hover:bg-white sm:flex-none sm:px-4 whitespace-nowrap"
             >
-              {copiedState ? (
-                <>
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#3F6A4A]" />
-                  <span>Kopyalandı</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">WhatsApp Metnini Kopyala</span>
-                  <span className="sm:hidden">WhatsApp Kopyala</span>
-                </>
-              )}
+              <Share2 className="h-3.5 w-3.5 shrink-0" />
+              <span>İndir / Paylaş</span>
             </button>
 
             <button
@@ -692,20 +755,11 @@ export default function App() {
             <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
-                onClick={handleCopyWhatsApp}
+                onClick={handleOpenShare}
                 className="pointer-events-auto inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/75 whitespace-nowrap"
               >
-                {copiedState ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[#86EFAC]" />
-                    <span>Kopyalandı</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>WhatsApp</span>
-                  </>
-                )}
+                <Share2 className="h-3.5 w-3.5" />
+                <span>İndir / Paylaş</span>
               </button>
 
               <button
@@ -720,6 +774,20 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Share & Download Modal */}
+      <ShareExportModal
+        open={isShareModalOpen}
+        template={activeTemplate}
+        data={activeData}
+        sideChoice={sideChoice}
+        onClose={() => setIsShareModalOpen(false)}
+        onOpenGuestPreview={(url) => {
+          setIsFullScreenPreview(false);
+          handleOpenGuestPreview(url);
+        }}
+        onNotify={showToast}
+      />
     </div>
   );
 }
