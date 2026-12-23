@@ -37,6 +37,7 @@ import { FontPickerPanel } from './components/FontPickerPanel';
 import { StoryEditorModal } from './components/StoryEditorModal';
 import { TransitionStage } from './components/TransitionStage';
 import { TemplateCatalogStrip } from './components/TemplateCatalogStrip';
+import { SiteFooter } from './components/SiteFooter';
 import { StudioForm } from './components/StudioForm';
 import { CreamButterflyTemplate } from './components/templates/CreamButterflyTemplate';
 import { SplitChoiceTemplate } from './components/templates/SplitChoiceTemplate';
@@ -558,7 +559,7 @@ export default function App() {
   return (
     <div
       className={`min-h-screen w-full overflow-x-hidden bg-[#F7F5F2] text-[#171513] ${
-        activeView === 'editor' ? 'pb-24' : 'pb-10'
+        activeView === 'editor' ? 'pb-24' : ''
       }`}
     >
       {/* Centered Brand Header with Left 3-Line Menu Trigger */}
@@ -611,14 +612,17 @@ export default function App() {
 
       <main>
         {activeView === 'catalog' ? (
-          <TemplateCatalogStrip
-            activeCategory={activeCategory}
-            activeTemplateId={activeTemplateId}
-            selectedTemplateId={selectedTemplateId}
-            drafts={drafts}
-            onSelectCategory={handleSelectCategory}
-            onSelectTemplate={handleTemplateSwitch}
-          />
+          <>
+            <TemplateCatalogStrip
+              activeCategory={activeCategory}
+              activeTemplateId={activeTemplateId}
+              selectedTemplateId={selectedTemplateId}
+              drafts={drafts}
+              onSelectCategory={handleSelectCategory}
+              onSelectTemplate={handleTemplateSwitch}
+            />
+            <SiteFooter onSelectCategory={handleSelectCategory} />
+          </>
         ) : (
           /* Isolated Editor View — zero other templates visible above or below */
           <section
