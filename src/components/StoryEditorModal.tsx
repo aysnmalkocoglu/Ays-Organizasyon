@@ -51,9 +51,11 @@ interface StoryEditorModalProps {
   onToggleSound: () => void;
   onGenerateCopy: () => void;
   onOpenAnimationPanel: () => void;
+  onOpenFontPicker: () => void;
   onOpenPreview: () => void;
   onOpenShare: () => void;
   onNotify: (msg: string) => void;
+  suspendEscape?: boolean;
 }
 
 const FIELD_META: Record<
@@ -101,9 +103,11 @@ export function StoryEditorModal({
   onToggleSound,
   onGenerateCopy,
   onOpenAnimationPanel,
+  onOpenFontPicker,
   onOpenPreview,
   onOpenShare,
   onNotify,
+  suspendEscape = false,
 }: StoryEditorModalProps) {
   const [editingField, setEditingField] = useState<Exclude<EditableField, 'eventType'> | null>(
     null
@@ -128,7 +132,7 @@ export function StoryEditorModal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !suspendEscape) {
         if (editingField) {
           setEditingField(null);
         } else if (activeTool !== 'none') {
@@ -143,7 +147,7 @@ export function StoryEditorModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [open, editingField, activeTool, onClose]);
+  }, [open, editingField, activeTool, onClose, suspendEscape]);
 
   useEffect(() => {
     if (editingField) {
@@ -584,32 +588,44 @@ export function StoryEditorModal({
             )}
 
             {activeTool === 'font' && (
-              <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-                {FONT_OPTIONS.map((font) => {
-                  const active = data.fontFamily === font.id;
-                  return (
-                    <button
-                      key={font.id}
-                      type="button"
-                      onClick={() => onChange({ fontFamily: font.id })}
-                      className={`shrink-0 rounded-xl border px-3.5 py-2 text-center transition-colors ${
-                        active
-                          ? 'border-white bg-white text-[#171513]'
-                          : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
-                      }`}
-                    >
-                      <span
-                        className="block text-sm leading-none"
-                        style={{ fontFamily: font.cssFamily }}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium text-white/80">Yazı Tipi</span>
+                  <button
+                    type="button"
+                    onClick={onOpenFontPicker}
+                    className="rounded-full bg-[#DFC48D]/25 px-3 py-1 text-[11px] font-medium text-[#F5E4BE] transition-colors hover:bg-[#DFC48D]/40"
+                  >
+                    Tümünü Gör ({FONT_OPTIONS.length})
+                  </button>
+                </div>
+                <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+                  {FONT_OPTIONS.map((font) => {
+                    const active = data.fontFamily === font.id;
+                    return (
+                      <button
+                        key={font.id}
+                        type="button"
+                        onClick={() => onChange({ fontFamily: font.id })}
+                        className={`shrink-0 rounded-xl border px-3.5 py-2 text-center transition-colors ${
+                          active
+                            ? 'border-white bg-white text-[#171513]'
+                            : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                        }`}
                       >
-                        Aa
-                      </span>
-                      <span className="mt-1 block text-[10px] opacity-80 whitespace-nowrap">
-                        {font.label}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span
+                          className={`block leading-none ${font.isScript ? 'text-[19px]' : 'text-sm'}`}
+                          style={{ fontFamily: font.cssFamily }}
+                        >
+                          Aa
+                        </span>
+                        <span className="mt-1 block text-[10px] opacity-80 whitespace-nowrap">
+                          {font.familyName.split(' ')[0]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
@@ -830,8 +846,15 @@ export function StoryEditorModal({
 
             {/* Bottom Font + Color Quick Strips inside Typing Overlay */}
             <div className="space-y-2.5">
-              <div className="flex justify-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-                {FONT_OPTIONS.map((font) => {
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+                <button
+                  type="button"
+                  onClick={onOpenFontPicker}
+                  className="shrink-0 rounded-full border border-[#DFC48D]/55 bg-[#DFC48D]/20 px-3 py-1.5 text-[11px] font-medium text-[#F5E4BE]"
+                >
+                  Tümü ({FONT_OPTIONS.length})
+                </button>
+                {FONT_OPTIONS.filter((f) => f.recommended).map((font) => {
                   const active = data.fontFamily === font.id;
                   return (
                     <button
@@ -845,7 +868,7 @@ export function StoryEditorModal({
                       }`}
                       style={{ fontFamily: font.cssFamily }}
                     >
-                      {font.label}
+                      {font.familyName.split(' ')[0]}
                     </button>
                   );
                 })}

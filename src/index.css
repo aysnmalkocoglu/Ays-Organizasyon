@@ -571,6 +571,10 @@
   background-position: 0 0, 10px 10px;
 }
 
+.preview-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 .preview-scroll::-webkit-scrollbar {
   width: 5px;
 }

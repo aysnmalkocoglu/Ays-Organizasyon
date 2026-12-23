@@ -389,7 +389,7 @@ export function PetFriendsBirthdayTemplate({
           </p>
 
           <div
-            className="mx-auto mt-5 grid w-full max-w-[260px] grid-cols-3 items-center gap-2 border-y py-3.5 text-xs tabular-nums sm:max-w-xs"
+            className="mx-auto mt-5 grid w-full max-w-[260px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y py-3.5 text-xs tabular-nums sm:max-w-xs"
             style={{ borderColor: dark ? 'rgba(255,255,255,0.18)' : 'rgba(46,38,30,0.14)' }}
           >
             <span className="text-left text-[11px] font-medium uppercase opacity-75">

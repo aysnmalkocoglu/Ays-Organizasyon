@@ -12,20 +12,25 @@ import {
   SPEED_OPTIONS,
   TRANSITION_GROUPS,
   TRANSITION_OPTIONS,
+  getFontCss,
   type InvitationData,
+  type TemplateDefinition,
   type TransitionDirection,
   type TransitionEffectId,
   type TransitionSpeedId,
 } from '../types/invitation';
+import { TransitionStage } from './TransitionStage';
 
 interface AnimationPanelProps {
   open: boolean;
+  template: TemplateDefinition;
   data: InvitationData;
   transitionSpeed: TransitionSpeedId;
   onClose: () => void;
   onChangeData: (patch: Partial<InvitationData>) => void;
   onChangeSpeed: (speed: TransitionSpeedId) => void;
   onReplayPreview: () => void;
+  onOpenLivePreview: () => void;
 }
 
 const DIRECTION_BUTTONS: { id: TransitionDirection; label: string; icon: typeof ArrowLeft }[] = [
@@ -183,19 +188,23 @@ function EffectThumbnail({ id, active }: { id: TransitionEffectId; active: boole
 
 export function AnimationPanel({
   open,
+  template,
   data,
   transitionSpeed,
   onClose,
   onChangeData,
   onChangeSpeed,
   onReplayPreview,
+  onOpenLivePreview,
 }: AnimationPanelProps) {
   const [showCustomSpeed, setShowCustomSpeed] = useState(
     typeof data.transitionSpeedScale === 'number'
   );
+  const [miniReplayKey, setMiniReplayKey] = useState(0);
 
   useEffect(() => {
     if (!open) return;
+    setMiniReplayKey((k) => k + 1);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -213,9 +222,17 @@ export function AnimationPanel({
   const baseSpeedScale =
     SPEED_OPTIONS.find((s) => s.id === transitionSpeed)?.scale ?? 2.2;
   const effectiveSpeedScale = data.transitionSpeedScale ?? baseSpeedScale;
+  const previewBackdrop = data.customPhoto || template.thumbnail;
+  const previewFontCss = getFontCss(data.fontFamily);
+
+  const replayBoth = () => {
+    setMiniReplayKey((k) => k + 1);
+    onReplayPreview();
+  };
 
   const applyAndPreview = (patch: Partial<InvitationData>) => {
     onChangeData(patch);
+    setMiniReplayKey((k) => k + 1);
     onReplayPreview();
   };
 
@@ -223,7 +240,7 @@ export function AnimationPanel({
     onChangeSpeed(speedId);
     onChangeData({ transitionSpeedScale: undefined });
     setShowCustomSpeed(false);
-    onReplayPreview();
+    replayBoth();
   };
 
   const handleResetAnimation = () => {
@@ -237,7 +254,7 @@ export function AnimationPanel({
       animationAddon: 'none',
     });
     setShowCustomSpeed(false);
-    onReplayPreview();
+    replayBoth();
   };
 
   return (
@@ -272,6 +289,59 @@ export function AnimationPanel({
             className="flex h-10 w-10 -mr-1.5 items-center justify-center rounded-full text-[#5D564C] transition-colors hover:bg-[#F3EFE9] hover:text-[#171513]"
           >
             <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Live Mini Transition Preview Stage — visible right inside the panel on mobile & desktop */}
+        <div className="shrink-0 border-b border-[#EFEBE3] bg-[#FAF7F1] px-5 py-3">
+          <button
+            type="button"
+            onClick={() => setMiniReplayKey((k) => k + 1)}
+            aria-label="Geçiş efektini tekrar oynat"
+            className="group relative block h-28 w-full overflow-hidden rounded-2xl border border-[#DFD6C7] bg-[#1C1814] shadow-inner"
+          >
+            <TransitionStage
+              effect={activeEffect}
+              direction={activeDirection}
+              intensity={activeIntensity}
+              speedScale={effectiveSpeedScale}
+              reverse={data.transitionReverse}
+              replayKey={miniReplayKey}
+            >
+              <div className="relative flex h-full w-full items-center justify-center">
+                <img
+                  src={previewBackdrop}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                  style={{
+                    objectPosition: data.customPhoto
+                      ? 'center center'
+                      : template.thumbnailPosition || 'center center',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/45"
+                />
+                <div className="relative z-10 px-4 text-center">
+                  <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-[#F2D9A6]">
+                    {activeMeta.label}
+                  </p>
+                  <p
+                    className="mt-0.5 truncate text-xl text-white drop-shadow"
+                    style={{ fontFamily: previewFontCss }}
+                  >
+                    {data.names || 'Elif & Mert'}
+                  </p>
+                </div>
+              </div>
+            </TransitionStage>
+
+            <span className="pointer-events-none absolute bottom-2 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-xs">
+              <Play className="h-2.5 w-2.5 fill-current" />
+              <span>Tekrar oynat</span>
+            </span>
           </button>
         </div>
 
@@ -377,8 +447,8 @@ export function AnimationPanel({
                       const val = Number(e.target.value);
                       onChangeData({ transitionSpeedScale: val });
                     }}
-                    onPointerUp={onReplayPreview}
-                    onTouchEnd={onReplayPreview}
+                    onPointerUp={replayBoth}
+                    onTouchEnd={replayBoth}
                     className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#DDD5C7] accent-[#171513]"
                     aria-label="Özel geçiş hızı"
                   />
@@ -432,8 +502,8 @@ export function AnimationPanel({
                 onChange={(e) =>
                   onChangeData({ transitionIntensity: Number(e.target.value) })
                 }
-                onPointerUp={onReplayPreview}
-                onTouchEnd={onReplayPreview}
+                onPointerUp={replayBoth}
+                onTouchEnd={replayBoth}
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#DDD5C7] accent-[#171513]"
                 aria-label="Geçiş yoğunluğu"
               />
@@ -493,11 +563,11 @@ export function AnimationPanel({
         <div className="shrink-0 space-y-2 border-t border-[#EFEBE3] bg-[#FAF8F5] px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
-            onClick={onReplayPreview}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#171513] px-5 py-2.5 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#312C27]"
+            onClick={onOpenLivePreview}
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#171513] px-5 py-2.5 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#312C27] active:scale-[0.99]"
           >
             <Play className="h-3.5 w-3.5 text-[#DFC48D]" />
-            <span>Geçişi Önizle</span>
+            <span>Tam Ekran Önizle</span>
           </button>
 
           <button

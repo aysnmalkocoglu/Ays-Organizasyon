@@ -58,21 +58,65 @@ export function GuestInvitationView({
     const prevTitle = document.title;
     document.title = `${data.names} — ${data.eventType} | Davetname`;
 
+    const themeBg =
+      template.id === 'custom-cinema-shimmer'
+        ? '#0E0C0A'
+        : template.id === 'bosphorus-cinema-wedding'
+          ? '#EDE4D3'
+          : data.backgroundColor || '#FAF6EE';
+
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     const prevThemeColor = themeMeta?.getAttribute('content') ?? null;
     if (themeMeta) {
-      const topTint =
-        template.id === 'bosphorus-cinema-wedding'
-          ? '#EDE4D3'
-          : data.backgroundColor || '#FAF6EE';
-      themeMeta.setAttribute('content', topTint);
+      themeMeta.setAttribute('content', themeBg);
     }
+
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const prevStyles = {
+      htmlOverflow: htmlEl.style.overflow,
+      htmlOverscroll: htmlEl.style.overscrollBehavior,
+      htmlHeight: htmlEl.style.height,
+      htmlBg: htmlEl.style.backgroundColor,
+      bodyOverflow: bodyEl.style.overflow,
+      bodyOverscroll: bodyEl.style.overscrollBehavior,
+      bodyPosition: bodyEl.style.position,
+      bodyInset: bodyEl.style.inset,
+      bodyWidth: bodyEl.style.width,
+      bodyHeight: bodyEl.style.height,
+      bodyBg: bodyEl.style.backgroundColor,
+    };
+
+    htmlEl.style.overflow = 'hidden';
+    htmlEl.style.overscrollBehavior = 'none';
+    htmlEl.style.height = '100%';
+    htmlEl.style.backgroundColor = themeBg;
+
+    bodyEl.style.overflow = 'hidden';
+    bodyEl.style.overscrollBehavior = 'none';
+    bodyEl.style.position = 'fixed';
+    bodyEl.style.inset = '0';
+    bodyEl.style.width = '100%';
+    bodyEl.style.height = '100%';
+    bodyEl.style.backgroundColor = themeBg;
 
     return () => {
       document.title = prevTitle;
       if (themeMeta && prevThemeColor !== null) {
         themeMeta.setAttribute('content', prevThemeColor);
       }
+      htmlEl.style.overflow = prevStyles.htmlOverflow;
+      htmlEl.style.overscrollBehavior = prevStyles.htmlOverscroll;
+      htmlEl.style.height = prevStyles.htmlHeight;
+      htmlEl.style.backgroundColor = prevStyles.htmlBg;
+
+      bodyEl.style.overflow = prevStyles.bodyOverflow;
+      bodyEl.style.overscrollBehavior = prevStyles.bodyOverscroll;
+      bodyEl.style.position = prevStyles.bodyPosition;
+      bodyEl.style.inset = prevStyles.bodyInset;
+      bodyEl.style.width = prevStyles.bodyWidth;
+      bodyEl.style.height = prevStyles.bodyHeight;
+      bodyEl.style.backgroundColor = prevStyles.bodyBg;
     };
   }, [data.names, data.eventType, data.backgroundColor, template.id]);
 
@@ -194,17 +238,19 @@ export function GuestInvitationView({
     onNotify('Kısa davetiye bağlantısı kopyalandı.');
   };
 
+  const viewBg =
+    template.id === 'custom-cinema-shimmer'
+      ? '#0E0C0A'
+      : template.id === 'bosphorus-cinema-wedding'
+        ? '#EDE4D3'
+        : data.backgroundColor || '#FAF6EE';
+
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden"
-      style={{
-        backgroundColor:
-          template.id === 'bosphorus-cinema-wedding'
-            ? '#EDE4D3'
-            : data.backgroundColor || '#FAF6EE',
-      }}
+      className="fixed inset-0 z-50 flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden overscroll-none"
+      style={{ backgroundColor: viewBg }}
     >
-      <div className="relative h-full w-full">
+      <div className="relative h-full w-full overflow-hidden">
         <GuestViewProvider>{renderTemplate()}</GuestViewProvider>
 
         {/* Top-left Dropdown Menu (replaces stage label & bottom bar) */}

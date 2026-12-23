@@ -274,7 +274,7 @@ export function CinemaGalaTemplate({
 
               {/* Premiere ticket date strip */}
               <div
-                className="mx-auto mt-6 grid max-w-xs grid-cols-3 items-center gap-2 border-y py-3.5 text-xs tabular-nums"
+                className="mx-auto mt-6 grid max-w-xs grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y py-3.5 text-xs tabular-nums"
                 style={{
                   borderColor: dark ? 'rgba(232, 199, 133, 0.28)' : 'rgba(36, 30, 31, 0.16)',
                 }}

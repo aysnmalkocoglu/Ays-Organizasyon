@@ -61,8 +61,23 @@ export type InvitationFontId =
   | 'cormorant'
   | 'playfair'
   | 'lora'
+  | 'eb-garamond'
+  | 'bodoni-moda'
+  | 'libre-baskerville'
+  | 'cinzel'
+  | 'marcellus'
+  | 'poiret-one'
+  | 'great-vibes'
+  | 'alex-brush'
+  | 'parisienne'
+  | 'allura'
+  | 'sacramento'
   | 'jakarta'
-  | 'great-vibes';
+  | 'dm-sans'
+  | 'montserrat'
+  | 'outfit';
+
+export type FontCategoryId = 'all' | 'serif' | 'script' | 'sans' | 'display';
 
 export type AnimationAddonId =
   | 'none'
@@ -144,8 +159,21 @@ export interface ThemeSwatch {
 export interface FontOption {
   id: InvitationFontId;
   label: string;
+  familyName: string;
+  category: Exclude<FontCategoryId, 'all'>;
   cssFamily: string;
   sample: string;
+  recommended?: boolean;
+  isScript?: boolean;
+}
+
+export interface FontStylePreset {
+  id: string;
+  label: string;
+  subtitle: string;
+  fontId: InvitationFontId;
+  sample: string;
+  themeColor?: string;
 }
 
 export interface AddonOption {
@@ -273,36 +301,228 @@ export const BACKGROUND_SWATCHES: ThemeSwatch[] = [
   { id: 'night', label: 'Gece', hex: '#1F252C' },
 ];
 
+export const FONT_CATEGORIES: { id: FontCategoryId; label: string; sampleFont?: string }[] = [
+  { id: 'all', label: 'Tümü' },
+  { id: 'serif', label: 'Serif', sampleFont: '"Playfair Display", Georgia, serif' },
+  { id: 'script', label: 'Kaligrafi', sampleFont: '"Great Vibes", cursive' },
+  { id: 'sans', label: 'Modern', sampleFont: '"Montserrat", system-ui, sans-serif' },
+  { id: 'display', label: 'Klasik', sampleFont: '"Cinzel", Georgia, serif' },
+];
+
 export const FONT_OPTIONS: FontOption[] = [
+  // Serif
   {
     id: 'cormorant',
     label: 'Zarif Serif',
+    familyName: 'Cormorant Garamond',
+    category: 'serif',
     cssFamily: '"Cormorant Garamond", Georgia, serif',
     sample: 'Elif & Mert',
+    recommended: true,
   },
   {
     id: 'playfair',
     label: 'Klasik Editoryal',
+    familyName: 'Playfair Display',
+    category: 'serif',
     cssFamily: '"Playfair Display", Georgia, serif',
     sample: 'Elif & Mert',
+    recommended: true,
   },
   {
     id: 'lora',
     label: 'Yumuşak Serif',
+    familyName: 'Lora',
+    category: 'serif',
     cssFamily: '"Lora", Georgia, serif',
     sample: 'Elif & Mert',
   },
   {
-    id: 'jakarta',
-    label: 'Modern Sade',
-    cssFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+    id: 'eb-garamond',
+    label: 'Asil Kitap',
+    familyName: 'EB Garamond',
+    category: 'serif',
+    cssFamily: '"EB Garamond", Georgia, serif',
     sample: 'Elif & Mert',
   },
   {
+    id: 'bodoni-moda',
+    label: 'Moda Dergisi',
+    familyName: 'Bodoni Moda',
+    category: 'serif',
+    cssFamily: '"Bodoni Moda", Georgia, serif',
+    sample: 'Elif & Mert',
+    recommended: true,
+  },
+  {
+    id: 'libre-baskerville',
+    label: 'Zamansız',
+    familyName: 'Libre Baskerville',
+    category: 'serif',
+    cssFamily: '"Libre Baskerville", Georgia, serif',
+    sample: 'Elif & Mert',
+  },
+
+  // Kaligrafi / El Yazısı
+  {
     id: 'great-vibes',
-    label: 'El Yazısı',
+    label: 'İnce El Yazısı',
+    familyName: 'Great Vibes',
+    category: 'script',
     cssFamily: '"Great Vibes", "Cormorant Garamond", cursive',
     sample: 'Elif & Mert',
+    recommended: true,
+    isScript: true,
+  },
+  {
+    id: 'alex-brush',
+    label: 'Fırça Kaligrafi',
+    familyName: 'Alex Brush',
+    category: 'script',
+    cssFamily: '"Alex Brush", "Cormorant Garamond", cursive',
+    sample: 'Elif & Mert',
+    recommended: true,
+    isScript: true,
+  },
+  {
+    id: 'parisienne',
+    label: 'Romantik İmza',
+    familyName: 'Parisienne',
+    category: 'script',
+    cssFamily: '"Parisienne", "Cormorant Garamond", cursive',
+    sample: 'Elif & Mert',
+    isScript: true,
+  },
+  {
+    id: 'allura',
+    label: 'Akıcı Davet',
+    familyName: 'Allura',
+    category: 'script',
+    cssFamily: '"Allura", "Cormorant Garamond", cursive',
+    sample: 'Elif & Mert',
+    isScript: true,
+  },
+  {
+    id: 'sacramento',
+    label: 'Minimal İmza',
+    familyName: 'Sacramento',
+    category: 'script',
+    cssFamily: '"Sacramento", "Cormorant Garamond", cursive',
+    sample: 'Elif & Mert',
+    isScript: true,
+  },
+
+  // Modern & Sade (Sans)
+  {
+    id: 'jakarta',
+    label: 'Modern Sade',
+    familyName: 'Plus Jakarta Sans',
+    category: 'sans',
+    cssFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+    sample: 'Elif & Mert',
+    recommended: true,
+  },
+  {
+    id: 'dm-sans',
+    label: 'Temiz Minimal',
+    familyName: 'DM Sans',
+    category: 'sans',
+    cssFamily: '"DM Sans", system-ui, sans-serif',
+    sample: 'Elif & Mert',
+  },
+  {
+    id: 'montserrat',
+    label: 'Geometrik Şık',
+    familyName: 'Montserrat',
+    category: 'sans',
+    cssFamily: '"Montserrat", system-ui, sans-serif',
+    sample: 'Elif & Mert',
+  },
+  {
+    id: 'outfit',
+    label: 'Çağdaş',
+    familyName: 'Outfit',
+    category: 'sans',
+    cssFamily: '"Outfit", system-ui, sans-serif',
+    sample: 'Elif & Mert',
+  },
+
+  // Klasik & Afiş (Display)
+  {
+    id: 'cinzel',
+    label: 'Saray Başlık',
+    familyName: 'Cinzel',
+    category: 'display',
+    cssFamily: '"Cinzel", Georgia, serif',
+    sample: 'ELİF & MERT',
+    recommended: true,
+  },
+  {
+    id: 'marcellus',
+    label: 'Klasik Anıtsal',
+    familyName: 'Marcellus',
+    category: 'display',
+    cssFamily: '"Marcellus", Georgia, serif',
+    sample: 'Elif & Mert',
+  },
+  {
+    id: 'poiret-one',
+    label: 'Art Deco',
+    familyName: 'Poiret One',
+    category: 'display',
+    cssFamily: '"Poiret One", Georgia, serif',
+    sample: 'Elif & Mert',
+  },
+];
+
+export const FONT_STYLE_PRESETS: FontStylePreset[] = [
+  {
+    id: 'palace',
+    label: 'Saray Düğünü',
+    subtitle: 'Cinzel · Şampanya Altın',
+    fontId: 'cinzel',
+    sample: 'ELİF & MERT',
+    themeColor: '#A5875A',
+  },
+  {
+    id: 'romance',
+    label: 'Paris Kaligrafi',
+    subtitle: 'Great Vibes · Pudra',
+    fontId: 'great-vibes',
+    sample: 'Elif & Mert',
+    themeColor: '#C66B82',
+  },
+  {
+    id: 'editorial',
+    label: 'Vogue Editoryal',
+    subtitle: 'Bodoni Moda · Bordo',
+    fontId: 'bodoni-moda',
+    sample: 'Elif & Mert',
+    themeColor: '#7A3B46',
+  },
+  {
+    id: 'botanical',
+    label: 'Botanik Zarafet',
+    subtitle: 'Cormorant Garamond · Okaliptüs',
+    fontId: 'cormorant',
+    sample: 'Elif & Mert',
+    themeColor: '#546E5A',
+  },
+  {
+    id: 'gala',
+    label: 'Art Deco Gala',
+    subtitle: 'Poiret One · Gece Mavisi',
+    fontId: 'poiret-one',
+    sample: 'Elif & Mert',
+    themeColor: '#2F4156',
+  },
+  {
+    id: 'modern-nikah',
+    label: 'Minimal Nikah',
+    subtitle: 'DM Sans · Zeytin',
+    fontId: 'dm-sans',
+    sample: 'Deniz & Kerem',
+    themeColor: '#4B5D3E',
   },
 ];
 
@@ -919,6 +1139,10 @@ export const TEMPLATES: TemplateDefinition[] = [
 
 export function getFontCss(fontId: InvitationFontId): string {
   return FONT_OPTIONS.find((f) => f.id === fontId)?.cssFamily ?? FONT_OPTIONS[0].cssFamily;
+}
+
+export function isScriptFont(fontId: InvitationFontId): boolean {
+  return Boolean(FONT_OPTIONS.find((f) => f.id === fontId)?.isScript);
 }
 
 export function getSpeedScale(speedId: TransitionSpeedId): number {

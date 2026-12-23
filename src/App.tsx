@@ -33,6 +33,7 @@ import {
 } from './types/invitation';
 import { CategoryDrawer } from './components/CategoryDrawer';
 import { AnimationPanel } from './components/AnimationPanel';
+import { FontPickerPanel } from './components/FontPickerPanel';
 import { StoryEditorModal } from './components/StoryEditorModal';
 import { TransitionStage } from './components/TransitionStage';
 import { TemplateCatalogStrip } from './components/TemplateCatalogStrip';
@@ -121,6 +122,7 @@ export default function App() {
   const [activeView, setActiveView] = useState<'catalog' | 'editor'>('catalog');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isAnimationPanelOpen, setIsAnimationPanelOpen] = useState(false);
+  const [isFontPickerOpen, setIsFontPickerOpen] = useState(false);
   const [isStoryEditorOpen, setIsStoryEditorOpen] = useState(false);
   const [transitionReplayKey, setTransitionReplayKey] = useState(0);
   const [isFullScreenPreview, setIsFullScreenPreview] = useState(false);
@@ -806,6 +808,7 @@ export default function App() {
                   onGenerateCopy={handleGenerateCopy}
                   onResetDefaults={handleResetDefaults}
                   onOpenAnimationPanel={() => setIsAnimationPanelOpen(true)}
+                  onOpenFontPicker={() => setIsFontPickerOpen(true)}
                 />
               </div>
             </div>
@@ -868,12 +871,14 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-label={`${activeTemplate.name} tam ekran önizleme`}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden"
+          className="fixed inset-0 z-50 flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden overscroll-none"
           style={{
             backgroundColor:
-              activeTemplate.id === 'bosphorus-cinema-wedding'
-                ? '#EDE4D3'
-                : activeData.backgroundColor || '#FAF6EE',
+              activeTemplate.id === 'custom-cinema-shimmer'
+                ? '#0E0C0A'
+                : activeTemplate.id === 'bosphorus-cinema-wedding'
+                  ? '#EDE4D3'
+                  : activeData.backgroundColor || '#FAF6EE',
           }}
         >
           <div className="relative h-full w-full">
@@ -928,6 +933,7 @@ export default function App() {
         onToggleSound={handleToggleSound}
         onGenerateCopy={handleGenerateCopy}
         onOpenAnimationPanel={() => setIsAnimationPanelOpen(true)}
+        onOpenFontPicker={() => setIsFontPickerOpen(true)}
         onOpenPreview={() => {
           setIsStoryEditorOpen(false);
           setIsFullScreenPreview(true);
@@ -935,11 +941,22 @@ export default function App() {
         }}
         onOpenShare={() => setIsShareModalOpen(true)}
         onNotify={showToast}
+        suspendEscape={isAnimationPanelOpen || isFontPickerOpen || isShareModalOpen}
+      />
+
+      {/* Canva-style Slide-Over Font Picker Panel */}
+      <FontPickerPanel
+        open={isFontPickerOpen}
+        data={activeData}
+        onClose={() => setIsFontPickerOpen(false)}
+        onSelectFont={(fontId) => handleFieldChange({ fontFamily: fontId })}
+        onApplyPreset={(patch) => handleFieldChange(patch)}
       />
 
       {/* Canva-style Slide-Over Animation Panel */}
       <AnimationPanel
         open={isAnimationPanelOpen}
+        template={activeTemplate}
         data={activeData}
         transitionSpeed={transitionSpeed}
         onClose={() => setIsAnimationPanelOpen(false)}
@@ -948,6 +965,15 @@ export default function App() {
         onReplayPreview={() => {
           setTransitionReplayKey((k) => k + 1);
           setPlayTrigger((k) => k + 1);
+        }}
+        onOpenLivePreview={() => {
+          setIsAnimationPanelOpen(false);
+          setIsStoryEditorOpen(false);
+          setIsFullScreenPreview(true);
+          window.requestAnimationFrame(() => {
+            setTransitionReplayKey((k) => k + 1);
+            setPlayTrigger((k) => k + 1);
+          });
         }}
       />
 
@@ -961,6 +987,7 @@ export default function App() {
         onOpenGuestPreview={(url) => {
           setIsFullScreenPreview(false);
           setIsStoryEditorOpen(false);
+          setIsFontPickerOpen(false);
           setIsAnimationPanelOpen(false);
           handleOpenGuestPreview(url);
         }}

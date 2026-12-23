@@ -3,6 +3,7 @@ import {
   ASSETS,
   getFontCss,
   getInvitationHeading,
+  isScriptFont,
   parseDisplayDate,
   type DeviceMode,
   type InvitationData,
@@ -178,15 +179,17 @@ export function CustomCinemaShimmerTemplate({
       {/* Stage 1: Cinematic Shimmering "Davetiyeyi Aç" Prologue */}
       {stage === 'intro' && (
         <div
-          className={`relative z-20 flex flex-1 flex-col items-center justify-center px-7 text-center ${
-            isCompact ? 'pt-12 pb-10' : 'pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(3rem+env(safe-area-inset-bottom))]'
+          className={`relative z-20 flex flex-1 flex-col items-center justify-center overflow-hidden px-7 text-center ${
+            isCompact
+              ? 'pt-12 pb-10'
+              : 'pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
           }`}
         >
           {/* Fine hairline golden frame */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-5 rounded-2xl border sm:inset-7"
-            style={{ borderColor: 'rgba(229, 199, 134, 0.28)' }}
+            className="pointer-events-none absolute inset-4 rounded-2xl border sm:inset-7"
+            style={{ borderColor: 'rgba(229, 199, 134, 0.2)' }}
           />
 
           <p className="animate-cinema-line text-[10px] font-medium tracking-[0.28em] text-[#EED59D] uppercase">
@@ -194,7 +197,7 @@ export function CustomCinemaShimmerTemplate({
           </p>
 
           <div
-            className="my-5 h-px w-16"
+            className="my-4 h-px w-16"
             style={{
               background:
                 'linear-gradient(90deg, transparent, rgba(238,213,157,0.85), transparent)',
@@ -202,8 +205,8 @@ export function CustomCinemaShimmerTemplate({
           />
 
           <h2
-            className={`font-normal leading-tight text-[#FFFBF2] drop-shadow-sm ${
-              data.fontFamily === 'great-vibes' ? 'text-5xl sm:text-6xl' : 'text-4xl sm:text-5xl'
+            className={`max-w-[300px] font-normal leading-tight text-[#FFFBF2] drop-shadow-sm sm:max-w-md ${
+              isScriptFont(data.fontFamily) ? 'text-5xl sm:text-6xl' : 'text-[38px] sm:text-5xl'
             }`}
             style={{
               fontFamily: fontCss,
@@ -213,14 +216,14 @@ export function CustomCinemaShimmerTemplate({
             {data.names}
           </h2>
 
-          <p className="mt-3 text-xs tracking-[0.18em] text-[#E9DFCD]/75 uppercase">
+          <p className="mt-2.5 text-xs tracking-[0.18em] text-[#E9DFCD]/75 uppercase">
             {data.eventType}
           </p>
 
           <button
             type="button"
             onClick={() => handleOpen(false)}
-            className="group relative mt-10 overflow-hidden rounded-full border border-[#EED59D]/80 bg-[#1B1712]/65 px-9 py-3 text-xs font-medium tracking-[0.2em] text-[#FFF8E8] shadow-[0_0_32px_-8px_rgba(238,213,157,0.55)] backdrop-blur-md transition-all hover:bg-[#EED59D] hover:text-[#14110E] active:scale-[0.98]"
+            className="group relative mt-9 overflow-hidden rounded-full border border-[#EED59D]/80 bg-[#1B1712]/65 px-9 py-3 text-xs font-medium tracking-[0.2em] text-[#FFF8E8] shadow-[0_0_32px_-8px_rgba(238,213,157,0.55)] backdrop-blur-md transition-all hover:bg-[#EED59D] hover:text-[#14110E] active:scale-[0.98]"
           >
             <span
               aria-hidden="true"
@@ -231,23 +234,25 @@ export function CustomCinemaShimmerTemplate({
         </div>
       )}
 
-      {/* Stage 3: Final Opened Invitation Page with Uploaded Photo */}
+      {/* Stage 3: Final Opened Invitation Page with Uploaded Photo (fits single mobile screen cleanly) */}
       {stage === 'card' && (
-        <div className="preview-scroll relative z-20 flex-1 overflow-y-auto">
+        <div className="preview-scroll relative z-20 flex-1 overflow-y-auto overscroll-contain">
           <div
-            className={`mx-auto flex min-h-full max-w-[360px] flex-col items-center justify-center text-center animate-card-reveal sm:max-w-md ${
+            className={`mx-auto flex min-h-full w-full max-w-[360px] flex-col items-center justify-center text-center animate-card-reveal sm:max-w-md ${
               isCompact
-                ? 'px-8 pt-16 pb-10'
-                : 'px-10 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))]'
+                ? 'px-6 pt-14 pb-6'
+                : 'px-6 pt-[calc(3.4rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]'
             }`}
           >
-            <p className="text-[10px] font-semibold tracking-[0.26em] text-[#EED59D] uppercase">
+            <p className="text-[10px] font-semibold tracking-[0.24em] text-[#EED59D] uppercase">
               {heading}
             </p>
 
             <h2
-              className={`mt-2 font-normal leading-tight text-[#FFFBF2] ${
-                data.fontFamily === 'great-vibes' ? 'text-5xl' : 'text-[38px] sm:text-5xl'
+              className={`mt-1.5 max-w-[300px] font-normal leading-[1.08] text-[#FFFBF2] sm:max-w-md ${
+                isScriptFont(data.fontFamily)
+                  ? 'text-[42px] sm:text-5xl'
+                  : 'text-[32px] sm:text-[44px]'
               }`}
               style={{
                 fontFamily: fontCss,
@@ -257,59 +262,59 @@ export function CustomCinemaShimmerTemplate({
               {data.names}
             </h2>
 
-            {/* Arched Golden Portrait Frame displaying the uploaded photo */}
+            {/* Responsive Arched Golden Portrait Frame displaying the uploaded photo */}
             <div
-              className="relative mt-5 w-full max-w-[270px] overflow-hidden rounded-t-[140px] rounded-b-2xl border p-2 shadow-[0_26px_60px_-20px_rgba(0,0,0,0.85)]"
+              className="relative mt-3 w-full max-w-[min(212px,54vw)] overflow-hidden rounded-t-[120px] rounded-b-2xl border p-1.5 shadow-[0_24px_54px_-18px_rgba(0,0,0,0.85)] sm:mt-4 sm:max-w-[248px] sm:rounded-t-[136px] sm:p-2"
               style={{
-                borderColor: 'rgba(238, 213, 157, 0.55)',
+                borderColor: 'rgba(238, 213, 157, 0.52)',
                 background:
                   'linear-gradient(180deg, rgba(238,213,157,0.16) 0%, rgba(20,17,13,0.45) 100%)',
               }}
             >
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-t-[132px] rounded-b-xl bg-[#1A1713]">
+              <div className="relative aspect-[4/4.65] max-h-[34dvh] w-full overflow-hidden rounded-t-[114px] rounded-b-xl bg-[#1A1713] sm:aspect-[3/3.8] sm:max-h-[40dvh] sm:rounded-t-[128px]">
                 <img
                   src={finalPhoto}
                   alt={data.names}
                   referrerPolicy="no-referrer"
-                  className="animate-ken-burns h-full w-full object-cover object-center"
+                  className="animate-ken-burns h-full w-full object-cover object-[center_24%]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/45 to-transparent"
                 />
               </div>
             </div>
 
-            <p className="mx-auto mt-5 max-w-[260px] text-[13.5px] leading-relaxed text-[#F5EDE0]/92 sm:max-w-[300px]">
+            <p className="mx-auto mt-3.5 max-w-[268px] text-[12.5px] leading-snug text-[#F5EDE0]/92 sm:mt-4 sm:max-w-[300px] sm:text-[13.5px] sm:leading-relaxed">
               {data.subtitle}
             </p>
 
-            {/* Hairline Date Band */}
+            {/* Symmetric Date Band — center numeral auto-sized so Turkish weekday & time never clip */}
             <div
-              className="mx-auto mt-5 grid w-full max-w-[270px] grid-cols-3 items-center gap-2 border-y py-3 text-xs tabular-nums sm:max-w-[300px]"
+              className="mx-auto mt-3.5 grid w-full max-w-[288px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 border-y py-2.5 text-[11px] tabular-nums sm:mt-4 sm:max-w-[320px] sm:py-3 sm:text-xs"
               style={{ borderColor: 'rgba(238, 213, 157, 0.35)' }}
             >
-              <span className="text-left text-[11px] font-medium text-[#EFE6D4]/85 uppercase">
+              <span className="min-w-0 break-words text-left font-medium leading-tight text-[#EFE6D4]/85 uppercase">
                 {monthYear || data.date}
               </span>
               <span
-                className="text-3xl leading-none font-medium"
+                className="px-1 text-[28px] leading-none font-medium sm:text-3xl"
                 style={{ fontFamily: fontCss, color: '#F0D598' }}
               >
                 {day || '•'}
               </span>
-              <span className="text-right font-semibold text-[#FFF9EE]">
+              <span className="min-w-0 break-words text-right font-semibold leading-tight text-[#FFF9EE]">
                 {data.time}
               </span>
             </div>
 
-            <p className="mt-3.5 text-xs font-medium tracking-[0.06em] text-[#FFF9EE]/92">
+            <p className="mx-auto mt-2.5 max-w-[276px] break-words text-[11.5px] font-medium tracking-[0.04em] text-[#FFF9EE]/92 sm:mt-3 sm:text-xs">
               {data.venue}
             </p>
 
             <span
               aria-hidden="true"
-              className="mt-4 h-1 w-1 rounded-full opacity-75"
+              className="mt-2.5 h-1 w-1 rounded-full opacity-75"
               style={{ backgroundColor: accent }}
             />
           </div>

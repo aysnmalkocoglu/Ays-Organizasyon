@@ -313,7 +313,7 @@ export function CinematicWeddingTemplate({
               </p>
 
               <div
-                className="mx-auto mt-5 grid w-full max-w-[270px] grid-cols-3 items-center gap-2 border-y py-3.5 text-xs tabular-nums sm:max-w-[310px]"
+                className="mx-auto mt-5 grid w-full max-w-[270px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y py-3.5 text-xs tabular-nums sm:max-w-[310px]"
                 style={{ borderColor: 'rgba(241, 218, 168, 0.45)' }}
               >
                 <span

@@ -260,7 +260,7 @@ export function EucalyptusEnvelopeTemplate({
                 {data.subtitle}
               </p>
 
-              <div className="mx-auto mt-6 grid max-w-[270px] grid-cols-3 items-center gap-2 border-y border-current/12 py-3.5">
+              <div className="mx-auto mt-6 grid max-w-[270px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y border-current/12 py-3.5">
                 <div className="text-left text-[11px] font-medium tracking-wider opacity-75 uppercase">
                   {monthLabel || data.date}
                 </div>

@@ -135,7 +135,7 @@ export function CloudCradleTemplate({
             </p>
 
             <div
-              className="mt-5 grid w-full max-w-xs grid-cols-3 items-center gap-2 border-y py-3.5 text-xs tabular-nums"
+              className="mt-5 grid w-full max-w-xs grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y py-3.5 text-xs tabular-nums"
               style={{ borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(38,48,56,0.12)' }}
             >
               <span className="text-left text-[11px] font-medium uppercase opacity-75">

@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { ImagePlus, Loader2, Music, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Upload } from 'lucide-react';
+import { ChevronRight, ImagePlus, Loader2, Music, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Type, Upload } from 'lucide-react';
 import {
   ADDON_OPTIONS,
   BACKGROUND_SWATCHES,
@@ -27,6 +27,7 @@ interface StudioFormProps {
   onGenerateCopy: () => void;
   onResetDefaults: () => void;
   onOpenAnimationPanel?: () => void;
+  onOpenFontPicker?: () => void;
 }
 
 export function StudioForm({
@@ -41,6 +42,7 @@ export function StudioForm({
   onGenerateCopy,
   onResetDefaults,
   onOpenAnimationPanel,
+  onOpenFontPicker,
 }: StudioFormProps) {
   const [rippleKey, setRippleKey] = useState(0);
   const [lastClickedHex, setLastClickedHex] = useState<string | null>(null);
@@ -498,38 +500,82 @@ export function StudioForm({
           </div>
         </div>
 
-        {/* Yazı Fontu */}
+        {/* Yazı Fontu — Active font launcher + quick picks */}
         <div className="border-t border-[#ECEAE3] pt-4">
-          <span className="mb-2.5 block text-xs font-medium text-[#4A463F]">
-            Yazı Fontu
-          </span>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {FONT_OPTIONS.map((font) => {
-              const active = data.fontFamily === font.id;
-              return (
-                <button
-                  key={font.id}
-                  type="button"
-                  onClick={() => onChange({ fontFamily: font.id })}
-                  className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center transition-colors ${
-                    active
-                      ? 'border-[#171513] bg-[#171513] text-[#FAF7F2] shadow-xs'
-                      : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#171513] hover:border-[#B5AA99]'
-                  }`}
-                >
-                  <span
-                    className={`${font.id === 'great-vibes' ? 'text-lg' : 'text-sm'} leading-tight`}
-                    style={{ fontFamily: font.cssFamily }}
-                  >
-                    Aa
-                  </span>
-                  <span className={`mt-0.5 text-[10px] ${active ? 'text-[#E7D3A8]' : 'text-[#6E665B]'}`}>
-                    {font.label}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="text-xs font-medium text-[#4A463F]">Yazı Fontu</span>
+            <span className="text-[11px] text-[#7D7466]">{FONT_OPTIONS.length} seçenek</span>
           </div>
+
+          {(() => {
+            const currentFont =
+              FONT_OPTIONS.find((f) => f.id === data.fontFamily) ?? FONT_OPTIONS[0];
+            const quickFonts = FONT_OPTIONS.filter((f) => f.recommended).slice(0, 6);
+            return (
+              <div className="space-y-2">
+                {onOpenFontPicker && (
+                  <button
+                    type="button"
+                    onClick={onOpenFontPicker}
+                    className="flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border border-[#DFD6C7] bg-[#FAF7F1] px-3.5 py-2.5 text-left transition-colors hover:border-[#8E7342] hover:bg-white"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Type className="h-4 w-4 shrink-0 text-[#8E7342]" />
+                      <div className="min-w-0">
+                        <span
+                          className={`block truncate text-[#171513] ${
+                            currentFont.isScript ? 'text-[22px] leading-tight' : 'text-[16px] leading-tight'
+                          }`}
+                          style={{ fontFamily: currentFont.cssFamily }}
+                        >
+                          {currentFont.familyName}
+                        </span>
+                        <span className="block truncate text-[11px] text-[#756D62]">
+                          {currentFont.label} · Tüm yazı tiplerini keşfet
+                        </span>
+                      </div>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-[#8E7342] whitespace-nowrap">
+                      <span>Değiştir</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </span>
+                  </button>
+                )}
+
+                <div className="grid grid-cols-3 gap-1.5">
+                  {quickFonts.map((font) => {
+                    const active = data.fontFamily === font.id;
+                    return (
+                      <button
+                        key={font.id}
+                        type="button"
+                        onClick={() => onChange({ fontFamily: font.id })}
+                        className={`flex min-h-[50px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-colors ${
+                          active
+                            ? 'border-[#171513] bg-[#171513] text-[#FAF7F2] shadow-xs'
+                            : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#171513] hover:border-[#B5AA99]'
+                        }`}
+                      >
+                        <span
+                          className={`${font.isScript ? 'text-[19px]' : 'text-[15px]'} leading-none`}
+                          style={{ fontFamily: font.cssFamily }}
+                        >
+                          Aa
+                        </span>
+                        <span
+                          className={`mt-1 w-full truncate text-[10px] ${
+                            active ? 'text-[#E7D3A8]' : 'text-[#6E665B]'
+                          }`}
+                        >
+                          {font.familyName.split(' ')[0]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Animasyon Geçişi Panel Tetikleyici + Eklenti */}

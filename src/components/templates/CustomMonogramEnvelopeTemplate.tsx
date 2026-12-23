@@ -6,6 +6,7 @@ import {
   getInvitationHeading,
   getReadableAccent,
   isDarkColor,
+  isScriptFont,
   parseDisplayDate,
   type DeviceMode,
   type InvitationData,
@@ -275,7 +276,7 @@ export function CustomMonogramEnvelopeTemplate({
           {/* Names & Tap Prompt below envelope */}
           <h2
             className={`mt-8 font-normal leading-tight ${
-              data.fontFamily === 'great-vibes' ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'
+              isScriptFont(data.fontFamily) ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'
             }`}
             style={{ fontFamily: fontCss, color: ink }}
           >
@@ -307,12 +308,12 @@ export function CustomMonogramEnvelopeTemplate({
           <div
             className={`mx-auto flex min-h-full max-w-[360px] flex-col items-center justify-center text-center animate-card-reveal sm:max-w-[400px] ${
               isCompact
-                ? 'px-7 pt-16 pb-10'
-                : 'px-9 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))]'
+                ? 'px-6 pt-14 pb-6'
+                : 'px-6 pt-[calc(3.4rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]'
             }`}
           >
             <div
-              className="relative w-full overflow-hidden rounded-2xl border px-7 py-7 shadow-[0_24px_60px_-28px_rgba(23,21,19,0.28)] sm:px-9"
+              className="relative w-full overflow-hidden rounded-2xl border px-5 py-5 shadow-[0_24px_60px_-28px_rgba(23,21,19,0.28)] sm:px-8 sm:py-6"
               style={{
                 backgroundColor: darkBg ? '#1E1A16' : '#FFFDF9',
                 borderColor: darkBg ? 'rgba(238,213,157,0.32)' : '#E5DEC9',
@@ -329,7 +330,7 @@ export function CustomMonogramEnvelopeTemplate({
 
               {/* Monogram Crest */}
               <div
-                className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border text-sm font-medium tracking-[0.06em]"
+                className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border text-xs font-medium tracking-[0.06em] sm:h-11 sm:w-11 sm:text-sm"
                 style={{
                   borderColor: `${accent}88`,
                   color: readableAccent,
@@ -340,41 +341,43 @@ export function CustomMonogramEnvelopeTemplate({
               </div>
 
               <p
-                className="mt-3 text-[10px] font-semibold tracking-[0.24em] uppercase"
+                className="mt-2 text-[9.5px] font-semibold tracking-[0.22em] uppercase sm:text-[10px]"
                 style={{ color: readableAccent }}
               >
                 {heading}
               </p>
 
               <h2
-                className={`mt-1.5 font-normal leading-tight ${
-                  data.fontFamily === 'great-vibes' ? 'text-4xl sm:text-5xl' : 'text-[34px] sm:text-4xl'
+                className={`mt-1 font-normal leading-tight ${
+                  isScriptFont(data.fontFamily)
+                    ? 'text-[38px] sm:text-5xl'
+                    : 'text-[28px] sm:text-4xl'
                 }`}
                 style={{ fontFamily: fontCss, color: ink }}
               >
                 {data.names}
               </h2>
 
-              {/* Uploaded Photo Portrait Frame */}
+              {/* Uploaded Photo Portrait Frame (fits cleanly in single screen) */}
               <div
-                className="mx-auto mt-5 w-full max-w-[260px] overflow-hidden rounded-xl border p-1.5 shadow-sm"
+                className="mx-auto mt-3 w-full max-w-[min(200px,50vw)] overflow-hidden rounded-xl border p-1 shadow-sm sm:mt-4 sm:max-w-[238px] sm:p-1.5"
                 style={{
                   borderColor: darkBg ? 'rgba(238,213,157,0.3)' : '#E6DFD2',
                   backgroundColor: darkBg ? '#14110E' : '#FFFFFF',
                 }}
               >
-                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-[#ECE7DF]">
+                <div className="relative aspect-[4/4.5] max-h-[30dvh] w-full overflow-hidden rounded-lg bg-[#ECE7DF] sm:aspect-[3/3.6] sm:max-h-[36dvh]">
                   <img
                     src={finalPhoto}
                     alt={data.names}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover object-[center_24%]"
                   />
                 </div>
               </div>
 
               <p
-                className="mx-auto mt-5 max-w-[280px] text-[13px] leading-relaxed"
+                className="mx-auto mt-3 max-w-[256px] text-[12px] leading-snug sm:mt-4 sm:max-w-[280px] sm:text-[13px] sm:leading-relaxed"
                 style={{ color: subtleInk }}
               >
                 {data.subtitle}
@@ -382,27 +385,27 @@ export function CustomMonogramEnvelopeTemplate({
 
               {/* Hairline Date Band */}
               <div
-                className="mx-auto mt-5 grid w-full grid-cols-3 items-center gap-2 border-y py-3 text-xs tabular-nums"
+                className="mx-auto mt-3 grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y py-2.5 text-[11px] tabular-nums sm:mt-4 sm:py-3 sm:text-xs"
                 style={{
                   borderColor: darkBg ? 'rgba(238,213,157,0.28)' : `${accent}40`,
                 }}
               >
-                <span className="text-left text-[10.5px] font-medium uppercase" style={{ color: subtleInk }}>
+                <span className="min-w-0 break-words text-left font-medium leading-tight uppercase" style={{ color: subtleInk }}>
                   {monthYear || data.date}
                 </span>
                 <span
-                  className="text-3xl leading-none font-medium"
+                  className="px-1 text-[26px] leading-none font-medium sm:text-3xl"
                   style={{ fontFamily: fontCss, color: readableAccent }}
                 >
                   {day || '•'}
                 </span>
-                <span className="text-right font-semibold" style={{ color: ink }}>
+                <span className="min-w-0 break-words text-right font-semibold leading-tight" style={{ color: ink }}>
                   {data.time}
                 </span>
               </div>
 
               <p
-                className="mt-3.5 text-xs font-medium tracking-[0.04em]"
+                className="mt-2.5 break-words text-[11.5px] font-medium tracking-[0.04em] sm:mt-3 sm:text-xs"
                 style={{ color: ink }}
               >
                 {data.venue}

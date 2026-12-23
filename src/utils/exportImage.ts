@@ -4,6 +4,7 @@ import {
   getInvitationHeading,
   getReadableAccent,
   isDarkColor,
+  isScriptFont,
   parseDisplayDate,
   type InvitationData,
   type TemplateDefinition,
@@ -198,7 +199,7 @@ export async function renderInvitationPngBlob(
     ctx.font = `600 24px ${sansFont}`;
     drawTrackedText(ctx, heading, CANVAS_W / 2, 230, 6);
 
-    const namesSize = data.fontFamily === 'great-vibes' ? 128 : 108;
+    const namesSize = isScriptFont(data.fontFamily) ? 128 : 108;
     ctx.fillStyle = isBosphorus ? '#261F17' : '#FFF9EE';
     ctx.font = `400 ${namesSize}px ${displayFont}`;
     if (!isBosphorus) {
@@ -311,7 +312,7 @@ export async function renderInvitationPngBlob(
     drawTrackedText(ctx, heading, CANVAS_W / 2, isMonogram ? 236 : 185, 6);
 
     // Names
-    const namesSize = data.fontFamily === 'great-vibes' ? 122 : 98;
+    const namesSize = isScriptFont(data.fontFamily) ? 122 : 98;
     ctx.fillStyle = ink;
     ctx.font = `400 ${namesSize}px ${displayFont}`;
     const nameLines = wrapText(ctx, data.names || 'Davetiye', CANVAS_W - 200);
