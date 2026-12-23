@@ -262,13 +262,13 @@ export function CinematicWeddingTemplate({
           <div
             className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center ${
               isCompact
-                ? 'px-6 pt-20 pb-20'
-                : 'px-10 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4.5rem+env(safe-area-inset-bottom))]'
+                ? 'px-9 pt-20 pb-20'
+                : 'px-12 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4.5rem+env(safe-area-inset-bottom))]'
             }`}
           >
             {/* Top floating title nestled in sky / upper arch */}
             <div
-              className="animate-cinema-line flex flex-col items-center"
+              className="animate-cinema-line mx-auto flex max-w-[290px] flex-col items-center sm:max-w-md"
               style={{ color: isBosphorus ? '#2B2219' : '#FFF9EE' }}
             >
               <p
@@ -300,38 +300,46 @@ export function CinematicWeddingTemplate({
               />
             </div>
 
-            {/* Bottom floating credits strip (zero clunky opaque box) */}
+            {/* Bottom floating credits strip (centered inside generous margins) */}
             <div
-              className="animate-card-reveal mt-auto w-full max-w-sm pt-20 text-white"
+              className="animate-card-reveal mx-auto mt-auto w-full max-w-[285px] pt-20 text-white sm:max-w-[330px]"
               style={{ animationDelay: '0.18s' }}
             >
               <p
-                className="mx-auto max-w-[290px] text-sm leading-relaxed text-[#FFF9EE]/95"
-                style={{ textShadow: '0 2px 14px rgba(0,0,0,0.65)' }}
+                className="mx-auto max-w-[260px] text-[13.5px] leading-relaxed text-[#FFF9EE]/95 sm:max-w-[300px]"
+                style={{ textShadow: '0 2px 16px rgba(0,0,0,0.82)' }}
               >
                 {data.subtitle}
               </p>
 
               <div
-                className="mx-auto mt-5 grid w-full max-w-xs grid-cols-3 items-center gap-2 border-y py-3.5 text-xs tabular-nums"
-                style={{ borderColor: 'rgba(241, 218, 168, 0.42)' }}
+                className="mx-auto mt-5 grid w-full max-w-[270px] grid-cols-3 items-center gap-2 border-y py-3.5 text-xs tabular-nums sm:max-w-[310px]"
+                style={{ borderColor: 'rgba(241, 218, 168, 0.45)' }}
               >
-                <span className="text-left text-[11px] font-medium text-[#FFF6E5]/85 uppercase">
+                <span
+                  className="text-left text-[10.5px] font-medium text-[#FFF6E5]/90 uppercase"
+                  style={{ textShadow: '0 1px 10px rgba(0,0,0,0.72)' }}
+                >
                   {monthYear || data.date}
                 </span>
                 <span
                   className="text-3xl leading-none font-medium"
-                  style={{ fontFamily: fontCss, color: '#F3DA9E' }}
+                  style={{ fontFamily: fontCss, color: '#F3DA9E', textShadow: '0 2px 14px rgba(0,0,0,0.7)' }}
                 >
                   {day || '•'}
                 </span>
-                <span className="text-right font-semibold text-[#FFF9EE]">{data.time}</span>
+                <span
+                  className="text-right font-semibold text-[#FFF9EE]"
+                  style={{ textShadow: '0 1px 10px rgba(0,0,0,0.72)' }}
+                >
+                  {data.time}
+                </span>
               </div>
 
               <div className="mt-3.5 flex flex-col items-center gap-1">
                 <p
                   className="text-xs font-medium tracking-[0.06em] text-[#FFF9EE]"
-                  style={{ textShadow: '0 2px 12px rgba(0,0,0,0.7)' }}
+                  style={{ textShadow: '0 2px 12px rgba(0,0,0,0.78)' }}
                 >
                   {data.venue}
                 </p>

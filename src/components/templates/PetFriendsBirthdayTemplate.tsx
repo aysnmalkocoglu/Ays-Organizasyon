@@ -307,8 +307,8 @@ export function PetFriendsBirthdayTemplate({
       {/* Stage 3: Revealed Storybook Birthday Card */}
       <div className="preview-scroll relative z-10 flex-1 overflow-y-auto">
         <div
-          className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-center text-center transition-all ${
-            isCompact ? 'px-5 pt-20 pb-20' : 'px-10 pt-16 pb-16'
+          className={`mx-auto flex min-h-full max-w-lg flex-col items-center justify-center text-center transition-all ${
+            isCompact ? 'px-8 pt-20 pb-20' : 'px-12 pt-16 pb-16'
           }`}
           style={{
             opacity: stage === 'card' ? 1 : stage === 'opening' ? 0.45 : 0,
@@ -358,7 +358,7 @@ export function PetFriendsBirthdayTemplate({
           </h2>
 
           {/* Main watercolor illustration framed cleanly */}
-          <div className="relative mx-auto mt-3 w-full max-w-[260px] sm:max-w-[290px]">
+          <div className="relative mx-auto mt-3 w-full max-w-[240px] sm:max-w-[280px]">
             <div
               className="overflow-hidden rounded-2xl border p-1.5 shadow-md"
               style={{
@@ -371,25 +371,25 @@ export function PetFriendsBirthdayTemplate({
                 alt="Parti şapkalı yavru köpek, kedi ve civciv doğum günü illüstrasyonu"
                 referrerPolicy="no-referrer"
                 className="h-auto w-full rounded-xl object-cover"
-                style={{ maxHeight: isCompact ? '210px' : '250px', objectPosition: 'center 70%' }}
+                style={{ maxHeight: isCompact ? '205px' : '245px', objectPosition: 'center 70%' }}
               />
             </div>
 
             {/* Tiny playful animated companions perched on the frame corners */}
-            <div className="pointer-events-none absolute -bottom-4 -left-4">
+            <div className="pointer-events-none absolute -bottom-3 -left-2">
               <AnimatedPuppy excited compact />
             </div>
-            <div className="pointer-events-none absolute -right-3 -bottom-3">
+            <div className="pointer-events-none absolute -right-2 -bottom-2">
               <AnimatedChick compact />
             </div>
           </div>
 
-          <p className="mx-auto mt-6 max-w-xs text-sm leading-relaxed opacity-85">
+          <p className="mx-auto mt-6 max-w-[260px] text-sm leading-relaxed opacity-85 sm:max-w-xs">
             {data.subtitle}
           </p>
 
           <div
-            className="mx-auto mt-5 grid w-full max-w-xs grid-cols-3 items-center gap-2 border-y py-3.5 text-xs tabular-nums"
+            className="mx-auto mt-5 grid w-full max-w-[260px] grid-cols-3 items-center gap-2 border-y py-3.5 text-xs tabular-nums sm:max-w-xs"
             style={{ borderColor: dark ? 'rgba(255,255,255,0.18)' : 'rgba(46,38,30,0.14)' }}
           >
             <span className="text-left text-[11px] font-medium uppercase opacity-75">

@@ -247,7 +247,7 @@ export function ShareExportModal({
       role="dialog"
       aria-modal="true"
       aria-label="Davetiyeyi indir ve paylaş"
-      className="fixed inset-0 z-[55] flex items-end justify-center bg-black/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[68] flex items-end justify-center bg-black/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div

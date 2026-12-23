@@ -106,8 +106,8 @@ export function CloudCradleTemplate({
       {/* Revealed Nursery Card */}
       <div className="preview-scroll relative flex-1 overflow-y-auto overflow-x-hidden">
         <div
-          className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center transition-all ${
-            isCompact ? 'px-6 pt-20 pb-6' : 'px-10 pt-16 pb-8'
+          className={`mx-auto flex min-h-full max-w-lg flex-col items-center justify-between text-center transition-all ${
+            isCompact ? 'px-9 pt-20 pb-8' : 'px-12 pt-16 pb-8'
           }`}
           style={{
             opacity: stage === 'card' ? 1 : 0.35,
@@ -115,7 +115,7 @@ export function CloudCradleTemplate({
             transitionDuration: `${Math.round(800 * speedScale)}ms`,
           }}
         >
-          <div className="relative z-10 flex w-full max-w-sm flex-col items-center">
+          <div className="relative z-10 mx-auto flex w-full max-w-[265px] flex-col items-center sm:max-w-[320px]">
             <p
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
               style={{ color: readableAccent }}

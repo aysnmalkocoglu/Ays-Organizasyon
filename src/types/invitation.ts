@@ -73,6 +73,40 @@ export type AnimationAddonId =
 
 export type TransitionSpeedId = 'slow' | 'normal' | 'fast';
 
+export type TransitionGroupId = 'basic' | 'motion' | 'cinematic' | 'creative';
+
+export type TransitionEffectId =
+  | 'smooth-dissolve'
+  | 'fade'
+  | 'dip-black'
+  | 'dip-white'
+  | 'cut'
+  | 'slide'
+  | 'swipe'
+  | 'zoom-in'
+  | 'zoom-out'
+  | 'whip-pan'
+  | 'spin'
+  | 'glide'
+  | 'blur'
+  | 'light-leak'
+  | 'lens-flare'
+  | 'film-burn'
+  | 'circular-wipe'
+  | 'shape-wipe'
+  | 'morph'
+  | 'parallax';
+
+export type TransitionDirection = 'left' | 'right' | 'up' | 'down';
+
+export interface TransitionOption {
+  id: TransitionEffectId;
+  group: TransitionGroupId;
+  label: string;
+  description: string;
+  supportsDirection?: boolean;
+}
+
 export interface InvitationData {
   eventType: string;
   names: string;
@@ -87,6 +121,11 @@ export interface InvitationData {
   musicTrack?: MusicTrackId;
   showSideChoiceIntro?: boolean;
   customPhoto?: string;
+  transitionEffect?: TransitionEffectId;
+  transitionDirection?: TransitionDirection;
+  transitionIntensity?: number; // 20 - 100
+  transitionSpeedScale?: number; // optional custom multiplier (0.9 - 4.0)
+  transitionReverse?: boolean;
 }
 
 export interface MusicTrackOption {
@@ -276,9 +315,43 @@ export const ADDON_OPTIONS: AddonOption[] = [
 ];
 
 export const SPEED_OPTIONS: SpeedOption[] = [
-  { id: 'slow', label: 'Yavaş', scale: 2.25 },
-  { id: 'normal', label: 'Normal', scale: 1.55 },
-  { id: 'fast', label: 'Hızlı', scale: 0.95 },
+  { id: 'slow', label: 'Yavaş', scale: 3.1 },
+  { id: 'normal', label: 'Normal', scale: 2.2 },
+  { id: 'fast', label: 'Hızlı', scale: 1.35 },
+];
+
+export const TRANSITION_GROUPS: { id: TransitionGroupId; label: string }[] = [
+  { id: 'basic', label: 'Temel & Profesyonel' },
+  { id: 'motion', label: 'Hareketli' },
+  { id: 'cinematic', label: 'Sinematik' },
+  { id: 'creative', label: 'Yaratıcı & Modern' },
+];
+
+export const TRANSITION_OPTIONS: TransitionOption[] = [
+  // Temel & Profesyonel
+  { id: 'smooth-dissolve', group: 'basic', label: 'Yumuşak Geçiş', description: 'Akıcı ve kadifemsi karışım' },
+  { id: 'fade', group: 'basic', label: 'Kararma', description: 'Yumuşak açılıp kapanma' },
+  { id: 'dip-black', group: 'basic', label: 'Siyaha Geçiş', description: 'Sinematik siyah geçiş' },
+  { id: 'dip-white', group: 'basic', label: 'Beyaza Geçiş', description: 'Işıklı beyaz geçiş' },
+  { id: 'cut', group: 'basic', label: 'Kesme', description: 'Doğrudan anlık geçiş' },
+  // Hareketli
+  { id: 'slide', group: 'motion', label: 'Kayma', description: 'Yönlü iterek açılış', supportsDirection: true },
+  { id: 'swipe', group: 'motion', label: 'Süpürme', description: 'İnce perde süpürmesi', supportsDirection: true },
+  { id: 'zoom-in', group: 'motion', label: 'Yakınlaşma', description: 'Yumuşak yakınlaşarak giriş' },
+  { id: 'zoom-out', group: 'motion', label: 'Uzaklaşma', description: 'Genişten merkeze oturuş' },
+  { id: 'whip-pan', group: 'motion', label: 'Hızlı Pan', description: 'Enerjik kamera kayışı', supportsDirection: true },
+  { id: 'spin', group: 'motion', label: 'Döndürme', description: 'Zarif dönerek yerleşme' },
+  { id: 'glide', group: 'motion', label: 'Süzülme', description: 'İpek gibi akıcı süzülüş', supportsDirection: true },
+  // Sinematik
+  { id: 'blur', group: 'cinematic', label: 'Bulanıklık', description: 'Optik netleşme efekti' },
+  { id: 'light-leak', group: 'cinematic', label: 'Işık Sızıntısı', description: 'Sıcak altın ışık sızıntısı' },
+  { id: 'lens-flare', group: 'cinematic', label: 'Lens Parlaması', description: 'Sinema mercek parlaması' },
+  { id: 'film-burn', group: 'cinematic', label: 'Film Yanması', description: 'Nostaljik sıcak film geçişi' },
+  // Yaratıcı & Modern
+  { id: 'circular-wipe', group: 'creative', label: 'Dairesel Açılış', description: 'Merkezden dairesel açılma' },
+  { id: 'shape-wipe', group: 'creative', label: 'Geometrik Maske', description: 'Baklava/şekil maske geçişi' },
+  { id: 'morph', group: 'creative', label: 'Akışkan Dönüşüm', description: 'Yumuşak şekil ve odak dönüşümü' },
+  { id: 'parallax', group: 'creative', label: 'Derinlik', description: 'Katmanlı perspektif geçişi', supportsDirection: true },
 ];
 
 export const TEMPLATES: TemplateDefinition[] = [

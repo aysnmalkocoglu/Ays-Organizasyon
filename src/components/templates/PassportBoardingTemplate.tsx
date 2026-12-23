@@ -107,13 +107,13 @@ export function PassportBoardingTemplate({
 
       <div className="preview-scroll relative flex-1 overflow-y-auto overflow-x-hidden">
         <div
-          className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-center ${
-            isCompact ? 'px-5 pt-20 pb-8' : 'px-8 pt-16 pb-8'
+          className={`mx-auto flex min-h-full max-w-lg flex-col items-center justify-center ${
+            isCompact ? 'px-8 pt-20 pb-10' : 'px-12 pt-16 pb-10'
           }`}
         >
           {/* Boarding Pass Ticket */}
           <div
-            className={`w-full max-w-[330px] overflow-hidden rounded-xl border shadow-[0_24px_50px_-24px_rgba(29,28,26,0.3)] transition-all ${
+            className={`w-full max-w-[300px] overflow-hidden rounded-xl border shadow-[0_24px_50px_-24px_rgba(29,28,26,0.3)] transition-all sm:max-w-[330px] ${
               stage === 'ticket' ? 'opacity-100 scale-100' : 'opacity-25 scale-95'
             }`}
             style={{
@@ -194,7 +194,7 @@ export function PassportBoardingTemplate({
                 alt="Pusula ve zeytin dalı"
                 referrerPolicy="no-referrer"
                 className={`h-14 w-20 object-contain ${
-                  dark ? 'rounded bg-[#FAF8F4]/95 p-1' : 'mix-blend-multiply'
+                  dark ? 'rounded bg-[#FAF8F4]/95 p-1' : 'edge-feather-mask scale-[1.08] mix-blend-multiply'
                 }`}
               />
               <div className="text-right">

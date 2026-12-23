@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { ImagePlus, Loader2, Music, Pause, Play, RotateCcw, Sparkles, Trash2, Upload } from 'lucide-react';
+import { ImagePlus, Loader2, Music, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Upload } from 'lucide-react';
 import {
   ADDON_OPTIONS,
   BACKGROUND_SWATCHES,
@@ -8,6 +8,7 @@ import {
   FONT_OPTIONS,
   MUSIC_TRACKS,
   THEME_SWATCHES,
+  TRANSITION_OPTIONS,
   type InvitationData,
   type MusicTrackId,
   type TemplateDefinition,
@@ -25,6 +26,7 @@ interface StudioFormProps {
   onToggleSound: () => void;
   onGenerateCopy: () => void;
   onResetDefaults: () => void;
+  onOpenAnimationPanel?: () => void;
 }
 
 export function StudioForm({
@@ -38,6 +40,7 @@ export function StudioForm({
   onToggleSound,
   onGenerateCopy,
   onResetDefaults,
+  onOpenAnimationPanel,
 }: StudioFormProps) {
   const [rippleKey, setRippleKey] = useState(0);
   const [lastClickedHex, setLastClickedHex] = useState<string | null>(null);
@@ -529,8 +532,33 @@ export function StudioForm({
           </div>
         </div>
 
-        {/* Animasyon Eklentisi */}
+        {/* Animasyon Geçişi Panel Tetikleyici + Eklenti */}
         <div className="border-t border-[#EFEBE3] pt-4">
+          {onOpenAnimationPanel && (
+            <button
+              type="button"
+              onClick={onOpenAnimationPanel}
+              className="mb-4 flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border border-[#DFD6C7] bg-[#FAF7F1] px-3.5 py-2.5 text-left transition-colors hover:border-[#8E7342] hover:bg-white"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#8E7342]" />
+                <div className="min-w-0">
+                  <span className="block text-xs font-semibold text-[#171513]">
+                    Geçiş Animasyonu & Hız
+                  </span>
+                  <span className="block truncate text-[11px] text-[#756D62]">
+                    {TRANSITION_OPTIONS.find((t) => t.id === (data.transitionEffect ?? 'smooth-dissolve'))?.label ?? 'Yumuşak Geçiş'}
+                    {' · '}
+                    Yoğunluk %{data.transitionIntensity ?? 70}
+                  </span>
+                </div>
+              </div>
+              <span className="shrink-0 text-[11px] font-medium text-[#8E7342] whitespace-nowrap">
+                Seç
+              </span>
+            </button>
+          )}
+
           <span className="mb-2.5 block text-xs font-medium text-[#4A463F]">
             Animasyon Eklentisi
           </span>

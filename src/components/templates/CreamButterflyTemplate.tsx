@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import {
-  ASSETS,
   extractMonogram,
   getFontCss,
   getInvitationHeading,
@@ -13,6 +12,7 @@ import {
 } from '../../types/invitation';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
+import { WatercolorButterfly } from './WatercolorButterfly';
 
 interface CreamButterflyTemplateProps {
   data: InvitationData;
@@ -116,23 +116,23 @@ export function CreamButterflyTemplate({
         <div className="relative min-h-full w-full">
           {/* Revealed Inner Letter Card */}
           <div
-            className={`relative mx-auto flex min-h-[630px] flex-col items-center justify-between text-center transition-colors duration-500 ${
-              isCompact ? 'px-7 pt-20 pb-12' : 'px-12 py-16'
+            className={`relative mx-auto flex min-h-full flex-col items-center justify-between text-center transition-colors duration-500 ${
+              isCompact ? 'px-9 pt-20 pb-12' : 'px-14 py-16'
             }`}
             style={{ backgroundColor: bg }}
           >
             {/* Inner embossed frame */}
             <div
-              className="pointer-events-none absolute inset-6 rounded-[2px] border opacity-35"
+              className="pointer-events-none absolute inset-5 rounded-[2px] border opacity-35 sm:inset-6"
               style={{ borderColor: readableAccent }}
             />
             <div
-              className="pointer-events-none absolute inset-8 rounded-[2px] border opacity-20"
+              className="pointer-events-none absolute inset-7 rounded-[2px] border opacity-20 sm:inset-8"
               style={{ borderColor: readableAccent }}
             />
 
             <div
-              className={`relative z-10 flex w-full max-w-sm flex-1 flex-col items-center justify-center transition-all ${
+              className={`relative z-10 mx-auto flex w-full max-w-[270px] flex-1 flex-col items-center justify-center transition-all sm:max-w-[320px] ${
                 stage === 'revealed'
                   ? 'translate-y-0 opacity-100'
                   : 'translate-y-4 opacity-0'
@@ -244,18 +244,15 @@ export function CreamButterflyTemplate({
             </div>
           )}
 
-          {/* Gliding Watercolor Butterfly */}
+          {/* Gliding 100% Transparent Vector Watercolor Butterfly */}
           {(stage === 'unfolding' || stage === 'revealed') && (
-            <div className="pointer-events-none absolute left-1/2 top-[290px] z-20 -translate-x-1/2 -translate-y-1/2">
+            <div className="pointer-events-none absolute left-1/2 top-[290px] z-[35] -translate-x-1/2 -translate-y-1/2">
               <div className="animate-butterfly-glide">
-                <div className="h-28 w-28 animate-butterfly-flutter">
-                  <img
-                    src={ASSETS.creamButterfly}
-                    alt="Uçan kelebek illüstrasyonu"
-                    referrerPolicy="no-referrer"
-                    className={`h-full w-full rounded-full object-contain ${
-                      dark ? 'bg-[#FAF6EE]/90 p-2 shadow-sm' : 'mix-blend-multiply'
-                    }`}
+                <div className="animate-butterfly-flutter">
+                  <WatercolorButterfly
+                    className="h-28 w-32"
+                    accent={readableAccent}
+                    isDark={dark}
                   />
                 </div>
               </div>

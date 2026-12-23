@@ -106,14 +106,41 @@ export function EucalyptusEnvelopeTemplate({
         {stage !== 'revealed' ? (
           <div className={`relative flex min-h-full flex-col items-center justify-center px-5 ${isCompact ? 'pt-18 pb-8' : 'py-14'}`}>
             <div className={`relative perspective-1200 w-full ${isCompact ? 'max-w-[270px]' : 'max-w-[320px]'}`} style={{ aspectRatio: '4 / 3' }}>
-              <div className="pointer-events-none absolute -right-7 -top-8 h-40 w-40 rotate-12 opacity-90">
-                <img
-                  src={ASSETS.eucalyptusFrame}
-                  alt="Okaliptüs dalı"
-                  referrerPolicy="no-referrer"
-                  className={`h-full w-full scale-[1.4] object-cover ${dark ? 'rounded-full opacity-55' : 'mix-blend-multiply'}`}
+              <svg
+                viewBox="0 0 120 120"
+                fill="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-6 -top-8 h-32 w-32 rotate-12 opacity-85"
+              >
+                <path
+                  d="M12 108 C36 82 64 52 104 16"
+                  stroke={dark ? '#B8CEB8' : '#617C64'}
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
                 />
-              </div>
+                {[
+                  { cx: 36, cy: 78, rx: 11, ry: 6, r: -48 },
+                  { cx: 52, cy: 84, rx: 10, ry: 5.5, r: 16 },
+                  { cx: 52, cy: 60, rx: 12, ry: 6.5, r: -52 },
+                  { cx: 68, cy: 64, rx: 11, ry: 6, r: 12 },
+                  { cx: 68, cy: 42, rx: 11, ry: 6, r: -46 },
+                  { cx: 84, cy: 46, rx: 10, ry: 5.5, r: 18 },
+                  { cx: 88, cy: 26, rx: 9, ry: 5, r: -30 },
+                ].map((leaf, i) => (
+                  <ellipse
+                    key={i}
+                    cx={leaf.cx}
+                    cy={leaf.cy}
+                    rx={leaf.rx}
+                    ry={leaf.ry}
+                    transform={`rotate(${leaf.r} ${leaf.cx} ${leaf.cy})`}
+                    fill={dark ? '#8BA68D' : '#8EA690'}
+                    fillOpacity={0.5 + (i % 3) * 0.14}
+                    stroke={dark ? '#C6DBC7' : '#536D56'}
+                    strokeWidth="0.7"
+                  />
+                ))}
+              </svg>
 
               <div className="absolute inset-0 rounded-[4px] border border-[#D4CFC5] bg-[#E8E2D7] shadow-[0_24px_48px_-24px_rgba(40,48,40,0.34)]" />
 
@@ -208,7 +235,7 @@ export function EucalyptusEnvelopeTemplate({
           </div>
         ) : (
           <div className="animate-card-reveal mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center">
-            <div className={`w-full ${isCompact ? 'px-6 pt-20' : 'px-10 pt-16'}`}>
+            <div className={`mx-auto w-full max-w-[340px] sm:max-w-[380px] ${isCompact ? 'px-8 pt-20' : 'px-12 pt-16'}`}>
               <p
                 className="text-[11px] font-medium tracking-[0.16em] uppercase"
                 style={{ color: readableAccent }}
@@ -229,11 +256,11 @@ export function EucalyptusEnvelopeTemplate({
                 {data.names}
               </h2>
 
-              <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed opacity-80">
+              <p className="mx-auto mt-3 max-w-[270px] text-sm leading-relaxed opacity-80">
                 {data.subtitle}
               </p>
 
-              <div className="mx-auto mt-6 grid max-w-xs grid-cols-3 items-center gap-2 border-y border-current/12 py-3.5">
+              <div className="mx-auto mt-6 grid max-w-[270px] grid-cols-3 items-center gap-2 border-y border-current/12 py-3.5">
                 <div className="text-left text-[11px] font-medium tracking-wider opacity-75 uppercase">
                   {monthLabel || data.date}
                 </div>
@@ -257,13 +284,15 @@ export function EucalyptusEnvelopeTemplate({
               </p>
             </div>
 
-            <div className="mt-4 w-full max-w-[360px] px-4 pb-4">
+            <div className="mt-4 w-full max-w-[330px] overflow-hidden px-6 pb-4">
               <img
                 src={ASSETS.eucalyptusCouple}
                 alt="Okaliptüs dalları arasında çift illüstrasyonu"
                 referrerPolicy="no-referrer"
                 className={`h-auto w-full object-contain ${
-                  dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'mix-blend-multiply'
+                  dark
+                    ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md'
+                    : 'edge-feather-mask mix-blend-multiply'
                 }`}
               />
             </div>

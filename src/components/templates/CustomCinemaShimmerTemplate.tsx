@@ -235,10 +235,10 @@ export function CustomCinemaShimmerTemplate({
       {stage === 'card' && (
         <div className="preview-scroll relative z-20 flex-1 overflow-y-auto">
           <div
-            className={`mx-auto flex min-h-full max-w-md flex-col items-center justify-center text-center animate-card-reveal ${
+            className={`mx-auto flex min-h-full max-w-[360px] flex-col items-center justify-center text-center animate-card-reveal sm:max-w-md ${
               isCompact
-                ? 'px-5 pt-16 pb-10'
-                : 'px-7 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))]'
+                ? 'px-8 pt-16 pb-10'
+                : 'px-10 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))]'
             }`}
           >
             <p className="text-[10px] font-semibold tracking-[0.26em] text-[#EED59D] uppercase">
@@ -280,13 +280,13 @@ export function CustomCinemaShimmerTemplate({
               </div>
             </div>
 
-            <p className="mx-auto mt-5 max-w-[300px] text-[13.5px] leading-relaxed text-[#F5EDE0]/92">
+            <p className="mx-auto mt-5 max-w-[260px] text-[13.5px] leading-relaxed text-[#F5EDE0]/92 sm:max-w-[300px]">
               {data.subtitle}
             </p>
 
             {/* Hairline Date Band */}
             <div
-              className="mx-auto mt-5 grid w-full max-w-xs grid-cols-3 items-center gap-2 border-y py-3 text-xs tabular-nums"
+              className="mx-auto mt-5 grid w-full max-w-[270px] grid-cols-3 items-center gap-2 border-y py-3 text-xs tabular-nums sm:max-w-[300px]"
               style={{ borderColor: 'rgba(238, 213, 157, 0.35)' }}
             >
               <span className="text-left text-[11px] font-medium text-[#EFE6D4]/85 uppercase">

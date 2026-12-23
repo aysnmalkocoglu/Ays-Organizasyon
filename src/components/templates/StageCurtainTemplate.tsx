@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ASSETS,
   getContrastText,
   getFontCss,
   getInvitationHeading,
@@ -12,6 +11,7 @@ import {
 } from '../../types/invitation';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
+import { WatercolorButterfly } from './WatercolorButterfly';
 
 interface TemplateProps {
   data: InvitationData;
@@ -110,8 +110,8 @@ export function StageCurtainTemplate({
       {/* Revealed Spotlight Invitation Card */}
       <div className="preview-scroll relative flex-1 overflow-y-auto">
         <div
-          className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-center text-center transition-all ${
-            isCompact ? 'px-7 pt-20 pb-12' : 'px-12 py-20'
+          className={`mx-auto flex min-h-full max-w-md flex-col items-center justify-center text-center transition-all ${
+            isCompact ? 'px-9 pt-20 pb-12' : 'px-12 py-20'
           }`}
           style={{
             opacity: stage === 'card' ? 1 : 0.35,
@@ -177,14 +177,11 @@ export function StageCurtainTemplate({
             <p className="mt-1.5 text-xs opacity-85">{data.venue}</p>
           </div>
 
-          <div className="mt-6 h-20 w-20 animate-butterfly-flutter opacity-90">
-            <img
-              src={ASSETS.creamButterfly}
-              alt="Dekoratif motif"
-              referrerPolicy="no-referrer"
-              className={`h-full w-full rounded-full object-contain ${
-                dark ? 'bg-[#FAF6EE]/90 p-1.5 shadow-sm' : 'mix-blend-multiply'
-              }`}
+          <div className="mt-6 animate-butterfly-flutter opacity-95">
+            <WatercolorButterfly
+              className="h-20 w-24"
+              accent={readableAccent}
+              isDark={dark}
             />
           </div>
         </div>

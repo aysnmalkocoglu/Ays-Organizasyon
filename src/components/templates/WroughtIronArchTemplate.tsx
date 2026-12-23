@@ -105,8 +105,8 @@ export function WroughtIronArchTemplate({
 
       <div className="preview-scroll relative flex-1 overflow-y-auto overflow-x-hidden">
         <div
-          className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center transition-all ${
-            isCompact ? 'px-5 pt-20 pb-5' : 'px-8 pt-16 pb-6'
+          className={`mx-auto flex min-h-full max-w-lg flex-col items-center justify-between text-center transition-all ${
+            isCompact ? 'px-9 pt-20 pb-8' : 'px-12 pt-16 pb-8'
           }`}
           style={{
             opacity: stage === 'revealed' ? 1 : 0.45,
@@ -115,7 +115,7 @@ export function WroughtIronArchTemplate({
             transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         >
-          <div className="relative z-10 flex w-full max-w-sm flex-col items-center">
+          <div className="relative z-10 mx-auto flex w-full max-w-[265px] flex-col items-center sm:max-w-[320px]">
             <p
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
               style={{ color: readableAccent }}
@@ -162,7 +162,7 @@ export function WroughtIronArchTemplate({
             <p className="mt-2.5 text-xs font-medium opacity-80">{data.venue}</p>
           </div>
 
-          <div className="relative mt-4 w-full max-w-[340px] overflow-hidden">
+          <div className="relative mt-4 w-full max-w-[320px] overflow-hidden rounded-lg">
             <img
               src={isBirthday ? ASSETS.babyGirlStreet : ASSETS.floralArchCouple}
               alt={
@@ -174,7 +174,7 @@ export function WroughtIronArchTemplate({
               className={`mx-auto h-auto max-h-[340px] w-full ${
                 isBirthday
                   ? 'rounded-lg object-cover shadow-sm'
-                  : `object-contain ${dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'mix-blend-multiply'}`
+                  : `object-contain ${dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'edge-feather-mask scale-[1.06] mix-blend-multiply'}`
               }`}
             />
           </div>

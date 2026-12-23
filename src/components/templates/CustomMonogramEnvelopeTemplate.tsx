@@ -221,7 +221,8 @@ export function CustomMonogramEnvelopeTemplate({
                   transform: flapOpen ? 'rotateX(176deg)' : 'rotateX(0deg)',
                   transitionDuration: `${Math.round(1050 * speedScale)}ms`,
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                  zIndex: flapOpen ? 10 : 30,
+                  transitionProperty: 'transform, z-index',
+                  zIndex: flapOpen ? 6 : 30,
                 }}
               >
                 <div
@@ -304,14 +305,14 @@ export function CustomMonogramEnvelopeTemplate({
       {stage === 'card' && (
         <div className="preview-scroll relative z-20 flex-1 overflow-y-auto">
           <div
-            className={`mx-auto flex min-h-full max-w-md flex-col items-center justify-center text-center animate-card-reveal ${
+            className={`mx-auto flex min-h-full max-w-[360px] flex-col items-center justify-center text-center animate-card-reveal sm:max-w-[400px] ${
               isCompact
-                ? 'px-5 pt-16 pb-10'
-                : 'px-6 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))]'
+                ? 'px-7 pt-16 pb-10'
+                : 'px-9 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))]'
             }`}
           >
             <div
-              className="relative w-full overflow-hidden rounded-2xl border p-6 shadow-[0_24px_60px_-28px_rgba(23,21,19,0.28)] sm:p-7"
+              className="relative w-full overflow-hidden rounded-2xl border px-7 py-7 shadow-[0_24px_60px_-28px_rgba(23,21,19,0.28)] sm:px-9"
               style={{
                 backgroundColor: darkBg ? '#1E1A16' : '#FFFDF9',
                 borderColor: darkBg ? 'rgba(238,213,157,0.32)' : '#E5DEC9',

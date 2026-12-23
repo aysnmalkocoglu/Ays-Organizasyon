@@ -96,7 +96,7 @@ export function StarryLanternTemplate({
         onToggleSound={onToggleSound}
         onReplay={handleReplay}
         isCompact={isCompact}
-        isDark={true}
+        isDark={dark}
         showReplay={stage !== 'dusk'}
       />
 
@@ -163,8 +163,11 @@ export function StarryLanternTemplate({
           </button>
 
           {stage === 'dusk' && (
-            <div className="mt-6 max-w-xs text-white">
-              <p className="text-[10px] font-semibold tracking-[0.22em] text-[#F1D8A8] uppercase">
+            <div className={`mt-6 max-w-xs ${dark ? 'text-white' : 'text-[#1E242B]'}`}>
+              <p
+                className="text-[10px] font-semibold tracking-[0.22em] uppercase"
+                style={{ color: dark ? '#F1D8A8' : readableAccent }}
+              >
                 {heading}
               </p>
               <h2 className="mt-2 text-4xl font-normal drop-shadow-sm" style={{ fontFamily: fontCss }}>
@@ -187,12 +190,12 @@ export function StarryLanternTemplate({
       {stage === 'card' && (
         <div className="preview-scroll relative z-20 flex-1 overflow-y-auto">
           <div
-            className={`animate-card-reveal mx-auto flex min-h-full max-w-xl flex-col items-center justify-center text-center ${
-              isCompact ? 'px-6 pt-20 pb-10' : 'px-10 pt-16 pb-10'
+            className={`animate-card-reveal mx-auto flex min-h-full max-w-[360px] flex-col items-center justify-center text-center sm:max-w-[400px] ${
+              isCompact ? 'px-8 pt-20 pb-10' : 'px-10 pt-16 pb-10'
             }`}
           >
             <div
-              className="w-full max-w-sm rounded-xl border px-6 py-8 backdrop-blur-md"
+              className="w-full max-w-[310px] rounded-xl border px-6 py-8 backdrop-blur-md sm:max-w-sm sm:px-7"
               style={{
                 backgroundColor: dark ? 'rgba(20, 26, 36, 0.72)' : 'rgba(255, 253, 249, 0.86)',
                 borderColor: dark ? 'rgba(232, 199, 133, 0.35)' : 'rgba(29, 28, 26, 0.14)',

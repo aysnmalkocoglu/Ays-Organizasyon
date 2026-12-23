@@ -106,11 +106,11 @@ export function FrostedVeilTemplate({
 
       <div className="preview-scroll relative flex-1 overflow-y-auto">
         <div
-          className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center ${
-            isCompact ? 'px-6 pt-20 pb-6' : 'px-10 pt-18 pb-8'
+          className={`mx-auto flex min-h-full max-w-lg flex-col items-center justify-between text-center ${
+            isCompact ? 'px-9 pt-20 pb-8' : 'px-12 pt-18 pb-10'
           }`}
         >
-          <div className="flex flex-col items-center">
+          <div className="mx-auto flex w-full max-w-[265px] flex-col items-center sm:max-w-[320px]">
             <p
               className="text-[11px] font-semibold tracking-[0.2em] uppercase"
               style={{ color: readableAccent }}
@@ -150,13 +150,15 @@ export function FrostedVeilTemplate({
             </div>
           </div>
 
-          <div className="mt-4 w-full max-w-[330px]">
+          <div className="mt-4 w-full max-w-[310px] overflow-hidden">
             <img
               src={ASSETS.eucalyptusCouple}
               alt="Minimalist çift illüstrasyonu"
               referrerPolicy="no-referrer"
               className={`h-auto w-full object-contain ${
-                dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'mix-blend-multiply'
+                dark
+                  ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md'
+                  : 'edge-feather-mask mix-blend-multiply'
               }`}
             />
           </div>

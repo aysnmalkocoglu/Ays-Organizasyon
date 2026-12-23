@@ -64,21 +64,39 @@ export function TemplateOverlayEffects({ addon, accent }: TemplateOverlayEffects
     return (
       <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
         {[
-          { left: '16%', bottom: '18%', delay: '0s' },
-          { left: '68%', bottom: '12%', delay: '1.8s' },
-          { left: '42%', bottom: '8%', delay: '3.2s' },
+          { left: '14%', bottom: '18%', delay: '0s', size: 'h-7 w-8' },
+          { left: '72%', bottom: '12%', delay: '1.8s', size: 'h-6 w-7' },
+          { left: '44%', bottom: '8%', delay: '3.2s', size: 'h-7 w-8' },
+          { left: '28%', bottom: '28%', delay: '4.4s', size: 'h-5 w-6' },
         ].map((b, idx) => (
           <svg
             key={idx}
-            viewBox="0 0 36 28"
-            className="absolute h-6 w-7 opacity-75 animate-mini-butterfly"
+            viewBox="0 0 40 32"
+            fill="none"
+            className={`absolute ${b.size} opacity-80 animate-mini-butterfly overflow-visible`}
             style={{ left: b.left, bottom: b.bottom, animationDelay: b.delay, color: accent }}
           >
-            <path
-              d="M18 14 C12 2 2 2 4 12 C5 17 12 18 18 14 Z M18 14 C24 2 34 2 32 12 C31 17 24 18 18 14 Z M18 14 C12 18 8 24 12 26 C15 27 17 22 18 14 Z M18 14 C24 18 28 24 24 26 C21 27 19 22 18 14 Z"
-              fill="currentColor"
-              opacity="0.7"
-            />
+            <g className="animate-wing-flap-left" style={{ transformOrigin: '20px 16px' }}>
+              <path
+                d="M19.5 15.5 C13 3 2 3 4 13.5 C5 18.5 12.5 19.5 19.5 16 Z M19 16.5 C13 20 8.5 26 12.5 28 C16 29 18 23.5 19.5 16.5 Z"
+                fill="currentColor"
+                fillOpacity="0.62"
+                stroke="currentColor"
+                strokeWidth="0.8"
+                strokeOpacity="0.85"
+              />
+            </g>
+            <g className="animate-wing-flap-right" style={{ transformOrigin: '20px 16px' }}>
+              <path
+                d="M20.5 15.5 C27 3 38 3 36 13.5 C35 18.5 27.5 19.5 20.5 16 Z M21 16.5 C27 20 31.5 26 27.5 28 C24 29 22 23.5 20.5 16.5 Z"
+                fill="currentColor"
+                fillOpacity="0.62"
+                stroke="currentColor"
+                strokeWidth="0.8"
+                strokeOpacity="0.85"
+              />
+            </g>
+            <ellipse cx="20" cy="17" rx="1.1" ry="5" fill="currentColor" />
           </svg>
         ))}
       </div>

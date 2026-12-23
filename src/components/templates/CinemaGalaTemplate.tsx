@@ -229,8 +229,8 @@ export function CinemaGalaTemplate({
       {(stage === 'curtain' || stage === 'card') && (
         <div className="preview-scroll relative z-30 flex-1 overflow-y-auto">
           <div
-            className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-center text-center transition-all ${
-              isCompact ? 'px-6 pt-20 pb-20' : 'px-10 pt-16 pb-16'
+            className={`mx-auto flex min-h-full max-w-[360px] flex-col items-center justify-center text-center transition-all sm:max-w-md ${
+              isCompact ? 'px-8 pt-20 pb-20' : 'px-10 pt-16 pb-16'
             }`}
             style={{
               opacity: stage === 'card' ? 1 : 0,
@@ -240,7 +240,7 @@ export function CinemaGalaTemplate({
             }}
           >
             <div
-              className="w-full max-w-sm rounded-xl border px-6 py-8 shadow-2xl backdrop-blur-md"
+              className="w-full max-w-[308px] rounded-xl border px-6 py-8 shadow-2xl backdrop-blur-md sm:max-w-sm sm:px-7"
               style={{
                 backgroundColor: dark ? 'rgba(20, 16, 18, 0.72)' : 'rgba(255, 252, 245, 0.92)',
                 borderColor: dark ? 'rgba(232, 199, 133, 0.42)' : 'rgba(165, 135, 90, 0.35)',

@@ -37,6 +37,11 @@ interface StoredShortInvitation {
   m?: string;
   sc?: 'left' | 'right';
   p?: string;
+  te?: string;
+  td?: 'left' | 'right' | 'up' | 'down';
+  ti?: number;
+  ts?: number;
+  tr?: boolean;
 }
 
 function loadShortLinks(): Map<string, StoredShortInvitation> {
@@ -102,6 +107,22 @@ function sanitizeShortPayload(raw: unknown): StoredShortInvitation | null {
       ? input.p
       : undefined;
 
+  const teRaw = safeStr(input.te, 32);
+  const te = teRaw && SHORT_ID_RE.test(teRaw) ? teRaw : undefined;
+  const td =
+    input.td === 'left' || input.td === 'right' || input.td === 'up' || input.td === 'down'
+      ? input.td
+      : undefined;
+  const ti =
+    typeof input.ti === 'number' && Number.isFinite(input.ti)
+      ? Math.round(Math.max(20, Math.min(100, input.ti)))
+      : undefined;
+  const ts =
+    typeof input.ts === 'number' && Number.isFinite(input.ts)
+      ? Number(Math.max(0.9, Math.min(4.2, input.ts)).toFixed(2))
+      : undefined;
+  const tr = typeof input.tr === 'boolean' ? input.tr : undefined;
+
   return {
     v: 1,
     t,
@@ -118,6 +139,11 @@ function sanitizeShortPayload(raw: unknown): StoredShortInvitation | null {
     ...(m ? { m } : {}),
     ...(sc ? { sc } : {}),
     ...(p ? { p } : {}),
+    ...(te ? { te } : {}),
+    ...(td ? { td } : {}),
+    ...(ti !== undefined ? { ti } : {}),
+    ...(ts !== undefined ? { ts } : {}),
+    ...(tr !== undefined ? { tr } : {}),
   };
 }
 

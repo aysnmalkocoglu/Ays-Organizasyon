@@ -220,7 +220,7 @@ export function SplitChoiceTemplate({
           }`}
           style={{ transitionDuration: `${Math.round(700 * speedScale)}ms` }}
         >
-          <div className={isCompact ? 'px-6 pt-20 pb-3' : 'px-10 pt-16 pb-4'}>
+          <div className={`mx-auto w-full max-w-[330px] sm:max-w-[380px] ${isCompact ? 'px-8 pt-20 pb-3' : 'px-12 pt-16 pb-4'}`}>
             <p
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
               style={{ color: revealedAccent }}
@@ -259,11 +259,11 @@ export function SplitChoiceTemplate({
               )}
             </div>
 
-            <p className="mx-auto mt-4 max-w-xs text-xs leading-relaxed opacity-80 sm:text-sm">
+            <p className="mx-auto mt-4 max-w-[265px] text-xs leading-relaxed opacity-80 sm:text-sm">
               {data.subtitle}
             </p>
 
-            <div className="mx-auto mt-6 grid max-w-xs grid-cols-3 items-center gap-2 border-y border-current/12 py-3.5">
+            <div className="mx-auto mt-6 grid max-w-[265px] grid-cols-3 items-center gap-2 border-y border-current/12 py-3.5">
               <div className="text-left text-[11px] font-medium tracking-wider opacity-75 uppercase">
                 {data.time.split(/\s+/).length > 1 ? data.time.split(/\s+/)[0] : 'DAVET'}
               </div>
@@ -372,7 +372,7 @@ export function SplitChoiceTemplate({
               className={`h-full w-full ${
                 isBaby
                   ? 'rounded-lg object-cover'
-                  : `object-contain ${dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'px-2 mix-blend-multiply'}`
+                  : `object-contain ${dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'edge-feather-mask scale-[1.05] px-2 mix-blend-multiply'}`
               }`}
             />
           </div>

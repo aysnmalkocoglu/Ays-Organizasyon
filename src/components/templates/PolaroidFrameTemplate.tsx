@@ -104,12 +104,12 @@ export function PolaroidFrameTemplate({
 
       <div className="preview-scroll relative flex-1 overflow-y-auto overflow-x-hidden">
         <div
-          className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-center text-center ${
-            isCompact ? 'px-5 pt-20 pb-8' : 'px-8 pt-16 pb-8'
+          className={`mx-auto flex min-h-full max-w-lg flex-col items-center justify-center text-center ${
+            isCompact ? 'px-8 pt-20 pb-10' : 'px-12 pt-16 pb-10'
           }`}
         >
           {/* Layered Polaroid Stack */}
-          <div className="relative w-full max-w-[300px]">
+          <div className="relative w-full max-w-[276px] sm:max-w-[300px]">
             {/* Background tilted shadow card */}
             <div
               aria-hidden="true"
@@ -186,7 +186,7 @@ export function PolaroidFrameTemplate({
 
           {/* Revealed Invitation Details */}
           <div
-            className={`mt-6 max-w-xs transition-all ${
+            className={`mx-auto mt-6 max-w-[265px] transition-all sm:max-w-[300px] ${
               stage === 'card'
                 ? 'translate-y-0 opacity-100'
                 : 'pointer-events-none translate-y-4 opacity-0'

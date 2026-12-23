@@ -110,8 +110,8 @@ export function WaxLetterFoldTemplate({
       {/* Revealed Stationery Letter */}
       <div className="preview-scroll relative flex-1 overflow-y-auto overflow-x-hidden">
         <div
-          className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center transition-all ${
-            isCompact ? 'px-6 pt-20 pb-8' : 'px-10 pt-16 pb-8'
+          className={`mx-auto flex min-h-full max-w-lg flex-col items-center justify-between text-center transition-all ${
+            isCompact ? 'px-9 pt-20 pb-10' : 'px-14 pt-16 pb-10'
           }`}
           style={{
             opacity: stage === 'card' ? 1 : 0.25,
@@ -126,7 +126,7 @@ export function WaxLetterFoldTemplate({
             style={{ borderColor: readableAccent }}
           />
 
-          <div className="relative z-10 flex w-full max-w-sm flex-col items-center">
+          <div className="relative z-10 mx-auto flex w-full max-w-[265px] flex-col items-center sm:max-w-[320px]">
             <span
               className="flex h-11 w-11 items-center justify-center rounded-full border text-sm font-medium"
               style={{
@@ -188,13 +188,15 @@ export function WaxLetterFoldTemplate({
             <p className="mt-2.5 text-xs font-medium opacity-85">{data.venue}</p>
           </div>
 
-          <div className="relative z-10 mt-4 w-full max-w-[300px]">
+          <div className="relative z-10 mt-4 w-full max-w-[270px] overflow-hidden rounded-lg">
             <img
               src={ASSETS.olivePassport}
               alt="Zeytin dalı ve kurdele illüstrasyonu"
               referrerPolicy="no-referrer"
               className={`h-auto w-full object-contain ${
-                dark ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md' : 'mix-blend-multiply'
+                dark
+                  ? 'rounded-xl bg-[#FAF8F4]/95 p-2 shadow-md'
+                  : 'edge-feather-mask scale-[1.06] mix-blend-multiply'
               }`}
             />
           </div>
@@ -255,7 +257,7 @@ export function WaxLetterFoldTemplate({
 
             {/* Left silk ribbon */}
             <div
-              className="absolute left-0 top-1/2 z-10 h-6 w-1/2 -translate-y-1/2 transition-all"
+              className="absolute left-0 top-1/2 z-10 h-6 w-1/2 transition-all"
               style={{
                 background: `linear-gradient(180deg, color-mix(in srgb, ${accent} 78%, white), ${accent}, color-mix(in srgb, ${accent} 75%, black))`,
                 transform: unfolding ? 'translate(-120%, -50%)' : 'translate(0, -50%)',
@@ -267,7 +269,7 @@ export function WaxLetterFoldTemplate({
 
             {/* Right silk ribbon */}
             <div
-              className="absolute right-0 top-1/2 z-10 h-6 w-1/2 -translate-y-1/2 transition-all"
+              className="absolute right-0 top-1/2 z-10 h-6 w-1/2 transition-all"
               style={{
                 background: `linear-gradient(180deg, color-mix(in srgb, ${accent} 78%, white), ${accent}, color-mix(in srgb, ${accent} 75%, black))`,
                 transform: unfolding ? 'translate(120%, -50%)' : 'translate(0, -50%)',

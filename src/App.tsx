@@ -11,8 +11,10 @@ import {
   Menu,
   Monitor,
   Share2,
+  SlidersHorizontal,
   Smartphone,
   Tablet,
+  Wand2,
   X,
 } from 'lucide-react';
 import {
@@ -30,6 +32,9 @@ import {
   type TransitionSpeedId,
 } from './types/invitation';
 import { CategoryDrawer } from './components/CategoryDrawer';
+import { AnimationPanel } from './components/AnimationPanel';
+import { StoryEditorModal } from './components/StoryEditorModal';
+import { TransitionStage } from './components/TransitionStage';
 import { TemplateCatalogStrip } from './components/TemplateCatalogStrip';
 import { StudioForm } from './components/StudioForm';
 import { CreamButterflyTemplate } from './components/templates/CreamButterflyTemplate';
@@ -115,6 +120,9 @@ export default function App() {
   const [soundOn, setSoundOn] = useState(false);
   const [activeView, setActiveView] = useState<'catalog' | 'editor'>('catalog');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isAnimationPanelOpen, setIsAnimationPanelOpen] = useState(false);
+  const [isStoryEditorOpen, setIsStoryEditorOpen] = useState(false);
+  const [transitionReplayKey, setTransitionReplayKey] = useState(0);
   const [isFullScreenPreview, setIsFullScreenPreview] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [guestPreviewUrl, setGuestPreviewUrl] = useState<string | null>(null);
@@ -129,7 +137,7 @@ export default function App() {
   );
 
   const activeData = drafts[activeTemplateId];
-  const speedScale = getSpeedScale(transitionSpeed);
+  const speedScale = activeData.transitionSpeedScale ?? getSpeedScale(transitionSpeed);
 
   const toastTimerRef = useRef<number | null>(null);
 
@@ -401,10 +409,11 @@ export default function App() {
     fullScreen: boolean,
     trigger: number
   ) => {
+    const effectiveScale = tplData.transitionSpeedScale ?? getSpeedScale(transitionSpeed);
     const props = {
       data: tplData,
       deviceMode: (fullScreen ? 'tablet' : deviceMode) as DeviceMode,
-      speedScale,
+      speedScale: effectiveScale,
       playTrigger: trigger,
       soundOn,
       onToggleSound: () => {
@@ -425,8 +434,21 @@ export default function App() {
       tplSide === null &&
       !sharedGuest;
 
+    const wrapWithTransition = (node: React.ReactNode) => (
+      <TransitionStage
+        effect={tplData.transitionEffect}
+        direction={tplData.transitionDirection}
+        intensity={tplData.transitionIntensity}
+        speedScale={effectiveScale}
+        reverse={tplData.transitionReverse}
+        replayKey={`${tpl.id}-${trigger}-${transitionReplayKey}`}
+      >
+        {node}
+      </TransitionStage>
+    );
+
     if (showEmbeddedCurtain) {
-      return (
+      return wrapWithTransition(
         <SplitChoiceTemplate
           key={`${tpl.id}-side-intro${keySuffix}`}
           {...props}
@@ -438,9 +460,9 @@ export default function App() {
     }
     switch (tpl.renderer) {
       case 'cream-butterfly':
-        return <CreamButterflyTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<CreamButterflyTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'split-choice':
-        return (
+        return wrapWithTransition(
           <SplitChoiceTemplate
             key={`${tpl.id}${keySuffix}`}
             {...props}
@@ -450,29 +472,29 @@ export default function App() {
           />
         );
       case 'eucalyptus-envelope':
-        return <EucalyptusEnvelopeTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<EucalyptusEnvelopeTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'stage-curtain':
-        return <StageCurtainTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<StageCurtainTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'gift-box':
-        return <GiftBoxTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<GiftBoxTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'frosted-veil':
-        return <FrostedVeilTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<FrostedVeilTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'wax-letter-fold':
-        return <WaxLetterFoldTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<WaxLetterFoldTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'polaroid-frame':
-        return <PolaroidFrameTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<PolaroidFrameTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'starry-lantern':
-        return <StarryLanternTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<StarryLanternTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'passport-boarding':
-        return <PassportBoardingTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<PassportBoardingTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'cloud-cradle':
-        return <CloudCradleTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<CloudCradleTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'pet-friends-birthday':
-        return <PetFriendsBirthdayTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<PetFriendsBirthdayTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'cinema-gala':
-        return <CinemaGalaTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<CinemaGalaTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'cinematic-wedding':
-        return (
+        return wrapWithTransition(
           <CinematicWeddingTemplate
             key={`${tpl.id}${keySuffix}`}
             {...props}
@@ -480,11 +502,11 @@ export default function App() {
           />
         );
       case 'custom-cinema-shimmer':
-        return <CustomCinemaShimmerTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<CustomCinemaShimmerTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       case 'custom-monogram-envelope':
-        return <CustomMonogramEnvelopeTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<CustomMonogramEnvelopeTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
       default:
-        return <WroughtIronArchTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+        return wrapWithTransition(<WroughtIronArchTemplate key={`${tpl.id}${keySuffix}`} {...props} />);
     }
   };
 
@@ -493,7 +515,7 @@ export default function App() {
 
   if (loadingSharedLink) {
     return (
-      <div className="flex h-dvh w-screen items-center justify-center bg-[#1C1814] text-[#FAF5EB]">
+      <div className="fixed inset-0 flex items-center justify-center bg-[#1C1814] text-[#FAF5EB]">
         <p className="font-serif text-lg tracking-wide opacity-90">Davetiye açılıyor...</p>
       </div>
     );
@@ -617,18 +639,30 @@ export default function App() {
                 </h1>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsFullScreenPreview(true);
-                  setPlayTrigger((k) => k + 1);
-                }}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#171513] px-4 py-2 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#332E29] whitespace-nowrap shrink-0"
-                title="Tam ekran telefon önizlemesi"
-              >
-                <Maximize2 className="h-3.5 w-3.5 text-[#DFC48D]" />
-                <span>Tam Ekran Önizle</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsStoryEditorOpen(true)}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#CFC5B4] bg-[#FAF6EE] px-4 py-2 text-xs font-medium text-[#171513] shadow-xs transition-colors hover:border-[#8E7342] hover:bg-white whitespace-nowrap shrink-0"
+                  title="Hikaye tarzında dokunarak düzenle"
+                >
+                  <Wand2 className="h-3.5 w-3.5 text-[#8E7342]" />
+                  <span>Hikaye Düzenle</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsFullScreenPreview(true);
+                    setPlayTrigger((k) => k + 1);
+                  }}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#171513] px-4 py-2 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#332E29] whitespace-nowrap shrink-0"
+                  title="Tam ekran telefon önizlemesi"
+                >
+                  <Maximize2 className="h-3.5 w-3.5 text-[#DFC48D]" />
+                  <span>Tam Ekran Önizle</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
@@ -646,9 +680,13 @@ export default function App() {
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => setTransitionSpeed(opt.id)}
+                          onClick={() => {
+                            setTransitionSpeed(opt.id);
+                            handleFieldChange({ transitionSpeedScale: undefined });
+                            setTransitionReplayKey((k) => k + 1);
+                          }}
                           className={`rounded-full px-3 py-1.5 text-[11px] font-medium transition-all whitespace-nowrap ${
-                            transitionSpeed === opt.id
+                            !activeData.transitionSpeedScale && transitionSpeed === opt.id
                               ? 'bg-white text-[#171513] shadow-xs'
                               : 'text-[#686055] hover:text-[#171513]'
                           }`}
@@ -657,6 +695,16 @@ export default function App() {
                         </button>
                       ))}
                     </div>
+
+                    {/* Canva-style Animation Side Panel Button */}
+                    <button
+                      type="button"
+                      onClick={() => setIsAnimationPanelOpen(true)}
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#DCD3C4] bg-[#FAF7F1] px-3 py-1.5 text-[11px] font-medium text-[#171513] transition-colors hover:border-[#8E7342] hover:bg-white whitespace-nowrap shrink-0"
+                    >
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-[#8E7342]" />
+                      <span>Animasyon</span>
+                    </button>
                   </div>
 
                   {/* Telefon / Tablet / Web Switcher */}
@@ -757,6 +805,7 @@ export default function App() {
                   onToggleSound={handleToggleSound}
                   onGenerateCopy={handleGenerateCopy}
                   onResetDefaults={handleResetDefaults}
+                  onOpenAnimationPanel={() => setIsAnimationPanelOpen(true)}
                 />
               </div>
             </div>
@@ -830,7 +879,19 @@ export default function App() {
           <div className="relative h-full w-full">
             {renderActiveTemplate(true)}
 
-            <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-wrap items-center justify-center gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsFullScreenPreview(false);
+                  setIsStoryEditorOpen(true);
+                }}
+                className="pointer-events-auto inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-4 py-2 text-xs font-medium text-[#F2D9A6] shadow-lg backdrop-blur-md transition-colors hover:bg-black/75 whitespace-nowrap"
+              >
+                <Wand2 className="h-3.5 w-3.5" />
+                <span>Hikaye Düzenle</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleOpenShare}
@@ -853,6 +914,43 @@ export default function App() {
         </div>
       )}
 
+      {/* Instagram Story-Style Direct Tap-to-Edit Modal */}
+      <StoryEditorModal
+        open={isStoryEditorOpen}
+        template={activeTemplate}
+        data={activeData}
+        soundOn={soundOn}
+        isGenerating={isGenerating}
+        aiError={aiError}
+        onClose={() => setIsStoryEditorOpen(false)}
+        onChange={handleFieldChange}
+        onSelectMusicTrack={handleSelectMusicTrack}
+        onToggleSound={handleToggleSound}
+        onGenerateCopy={handleGenerateCopy}
+        onOpenAnimationPanel={() => setIsAnimationPanelOpen(true)}
+        onOpenPreview={() => {
+          setIsStoryEditorOpen(false);
+          setIsFullScreenPreview(true);
+          setPlayTrigger((k) => k + 1);
+        }}
+        onOpenShare={() => setIsShareModalOpen(true)}
+        onNotify={showToast}
+      />
+
+      {/* Canva-style Slide-Over Animation Panel */}
+      <AnimationPanel
+        open={isAnimationPanelOpen}
+        data={activeData}
+        transitionSpeed={transitionSpeed}
+        onClose={() => setIsAnimationPanelOpen(false)}
+        onChangeData={handleFieldChange}
+        onChangeSpeed={(spd) => setTransitionSpeed(spd)}
+        onReplayPreview={() => {
+          setTransitionReplayKey((k) => k + 1);
+          setPlayTrigger((k) => k + 1);
+        }}
+      />
+
       {/* Share & Download Modal */}
       <ShareExportModal
         open={isShareModalOpen}
@@ -862,6 +960,8 @@ export default function App() {
         onClose={() => setIsShareModalOpen(false)}
         onOpenGuestPreview={(url) => {
           setIsFullScreenPreview(false);
+          setIsStoryEditorOpen(false);
+          setIsAnimationPanelOpen(false);
           handleOpenGuestPreview(url);
         }}
         onNotify={showToast}

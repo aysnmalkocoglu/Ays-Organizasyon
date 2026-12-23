@@ -4,6 +4,7 @@ import {
   getInvitationHeading,
   MUSIC_TRACKS,
   TEMPLATES,
+  TRANSITION_OPTIONS,
   type AnimationAddonId,
   type InvitationData,
   type InvitationFontId,
@@ -11,6 +12,8 @@ import {
   type SplitSideChoice,
   type TemplateDefinition,
   type TemplateId,
+  type TransitionDirection,
+  type TransitionEffectId,
 } from '../types/invitation';
 
 const SHARE_PARAM = 'davet';
@@ -23,6 +26,7 @@ const VALID_TEMPLATE_IDS = new Set<string>(TEMPLATES.map((t) => t.id));
 const VALID_FONT_IDS = new Set<string>(FONT_OPTIONS.map((f) => f.id));
 const VALID_ADDON_IDS = new Set<string>(ADDON_OPTIONS.map((a) => a.id));
 const VALID_MUSIC_IDS = new Set<string>(MUSIC_TRACKS.map((m) => m.id));
+const VALID_TRANSITION_IDS = new Set<string>(TRANSITION_OPTIONS.map((t) => t.id));
 
 interface SharedPayloadV1 {
   v: 1;
@@ -40,6 +44,11 @@ interface SharedPayloadV1 {
   m?: MusicTrackId;
   sc?: SplitSideChoice;
   p?: string;
+  te?: TransitionEffectId;
+  td?: TransitionDirection;
+  ti?: number;
+  ts?: number;
+  tr?: boolean;
 }
 
 export interface DecodedSharedInvitation {
@@ -104,6 +113,11 @@ function buildPayload(
     m: data.musicTrack,
     sc: sideChoice ?? undefined,
     ...(safePhoto ? { p: safePhoto } : {}),
+    ...(data.transitionEffect ? { te: data.transitionEffect } : {}),
+    ...(data.transitionDirection ? { td: data.transitionDirection } : {}),
+    ...(typeof data.transitionIntensity === 'number' ? { ti: data.transitionIntensity } : {}),
+    ...(typeof data.transitionSpeedScale === 'number' ? { ts: data.transitionSpeedScale } : {}),
+    ...(typeof data.transitionReverse === 'boolean' ? { tr: data.transitionReverse } : {}),
   };
 }
 
@@ -145,6 +159,28 @@ function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
       ? parsed.p
       : undefined;
 
+  const safeTransitionEffect =
+    typeof parsed.te === 'string' && VALID_TRANSITION_IDS.has(parsed.te)
+      ? (parsed.te as TransitionEffectId)
+      : undefined;
+  const safeTransitionDirection: TransitionDirection | undefined =
+    parsed.td === 'left' ||
+    parsed.td === 'right' ||
+    parsed.td === 'up' ||
+    parsed.td === 'down'
+      ? parsed.td
+      : undefined;
+  const safeTransitionIntensity =
+    typeof parsed.ti === 'number' && Number.isFinite(parsed.ti)
+      ? Math.round(Math.max(20, Math.min(100, parsed.ti)))
+      : undefined;
+  const safeTransitionSpeedScale =
+    typeof parsed.ts === 'number' && Number.isFinite(parsed.ts)
+      ? Number(Math.max(0.9, Math.min(4.2, parsed.ts)).toFixed(2))
+      : undefined;
+  const safeTransitionReverse =
+    typeof parsed.tr === 'boolean' ? parsed.tr : undefined;
+
   return {
     template,
     data: {
@@ -161,6 +197,11 @@ function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
       musicTrack: safeMusic,
       showSideChoiceIntro: false,
       ...(safePhoto ? { customPhoto: safePhoto } : {}),
+      ...(safeTransitionEffect ? { transitionEffect: safeTransitionEffect } : {}),
+      ...(safeTransitionDirection ? { transitionDirection: safeTransitionDirection } : {}),
+      ...(safeTransitionIntensity !== undefined ? { transitionIntensity: safeTransitionIntensity } : {}),
+      ...(safeTransitionSpeedScale !== undefined ? { transitionSpeedScale: safeTransitionSpeedScale } : {}),
+      ...(safeTransitionReverse !== undefined ? { transitionReverse: safeTransitionReverse } : {}),
     },
     sideChoice: safeSide,
   };

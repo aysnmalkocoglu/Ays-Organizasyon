@@ -188,7 +188,7 @@ export function GiftBoxTemplate({
           </div>
         ) : (
           <div className="animate-card-reveal mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center">
-            <div className={`w-full ${isCompact ? 'px-6 pt-20 pb-4' : 'px-10 pt-16 pb-5'}`}>
+            <div className={`mx-auto w-full max-w-[330px] sm:max-w-[380px] ${isCompact ? 'px-8 pt-20 pb-4' : 'px-12 pt-16 pb-5'}`}>
               <p
                 className="text-[11px] font-semibold tracking-[0.18em] uppercase"
                 style={{ color: readableAccent }}
@@ -206,14 +206,14 @@ export function GiftBoxTemplate({
               </h2>
 
               <p
-                className="mx-auto mt-3 max-w-xs text-sm leading-relaxed"
+                className="mx-auto mt-3 max-w-[265px] text-sm leading-relaxed"
                 style={{ color: dark ? '#D4CFC6' : '#524B46' }}
               >
                 {data.subtitle}
               </p>
 
               <div
-                className="mx-auto mt-5 max-w-xs border-y py-3.5 text-sm tabular-nums"
+                className="mx-auto mt-5 max-w-[265px] border-y py-3.5 text-sm tabular-nums"
                 style={{ borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(29,28,26,0.12)' }}
               >
                 <p className="font-semibold">
