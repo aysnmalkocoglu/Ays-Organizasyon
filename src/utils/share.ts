@@ -16,6 +16,8 @@ import {
 const SHARE_PARAM = 'davet';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const SHORT_PATH_RE = /^\/d\/([a-z0-9]{6,10})\/?$/i;
+const PHOTO_DATA_URL_RE = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const MAX_PHOTO_DATA_URL_LENGTH = 360_000;
 
 const VALID_TEMPLATE_IDS = new Set<string>(TEMPLATES.map((t) => t.id));
 const VALID_FONT_IDS = new Set<string>(FONT_OPTIONS.map((f) => f.id));
@@ -37,6 +39,7 @@ interface SharedPayloadV1 {
   a: AnimationAddonId;
   m?: MusicTrackId;
   sc?: SplitSideChoice;
+  p?: string;
 }
 
 export interface DecodedSharedInvitation {
@@ -74,8 +77,17 @@ function clampString(value: unknown, fallback: string, maxLen: number): string {
 function buildPayload(
   templateId: TemplateId,
   data: InvitationData,
-  sideChoice: SplitSideChoice
+  sideChoice: SplitSideChoice,
+  includePhoto = true
 ): SharedPayloadV1 {
+  const safePhoto =
+    includePhoto &&
+    typeof data.customPhoto === 'string' &&
+    data.customPhoto.length <= MAX_PHOTO_DATA_URL_LENGTH &&
+    PHOTO_DATA_URL_RE.test(data.customPhoto)
+      ? data.customPhoto
+      : undefined;
+
   return {
     v: 1,
     t: templateId,
@@ -91,6 +103,7 @@ function buildPayload(
     a: data.animationAddon,
     m: data.musicTrack,
     sc: sideChoice ?? undefined,
+    ...(safePhoto ? { p: safePhoto } : {}),
   };
 }
 
@@ -125,6 +138,13 @@ function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
   const safeSide: SplitSideChoice =
     parsed.sc === 'left' || parsed.sc === 'right' ? parsed.sc : null;
 
+  const safePhoto =
+    typeof parsed.p === 'string' &&
+    parsed.p.length <= MAX_PHOTO_DATA_URL_LENGTH &&
+    PHOTO_DATA_URL_RE.test(parsed.p)
+      ? parsed.p
+      : undefined;
+
   return {
     template,
     data: {
@@ -140,6 +160,7 @@ function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
       animationAddon: safeAddon,
       musicTrack: safeMusic,
       showSideChoiceIntro: false,
+      ...(safePhoto ? { customPhoto: safePhoto } : {}),
     },
     sideChoice: safeSide,
   };
@@ -162,7 +183,7 @@ export function encodeInvitationUrl(
   data: InvitationData,
   sideChoice: SplitSideChoice
 ): string {
-  const payload = buildPayload(templateId, data, sideChoice);
+  const payload = buildPayload(templateId, data, sideChoice, false);
   const json = JSON.stringify(payload);
   const encoded = bytesToBase64Url(new TextEncoder().encode(json));
   const url = new URL('/', window.location.origin);

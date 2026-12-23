@@ -1,4 +1,5 @@
 import {
+  extractMonogram,
   getFontCss,
   getInvitationHeading,
   getReadableAccent,
@@ -16,6 +17,7 @@ const CINEMA_TEMPLATE_IDS = new Set([
   'villa-candlelight-wedding',
   'starry-lantern-wedding',
   'cinema-gala-birthday',
+  'custom-cinema-shimmer',
 ]);
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -149,7 +151,7 @@ export async function renderInvitationPngBlob(
   const sansFont = '"Plus Jakarta Sans", system-ui, sans-serif';
   const heading = getInvitationHeading(data.eventType).toLocaleUpperCase('tr-TR');
   const { day, rest: monthYear } = parseDisplayDate(data.date);
-  const img = await loadImage(template.thumbnail);
+  const img = await loadImage(data.customPhoto || template.thumbnail);
 
   if (isCinema) {
     // Full-bleed editorial 9:16 cinema poster
@@ -287,10 +289,26 @@ export async function renderInvitationPngBlob(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
+    // Top monogram crest for Monogramlı Zarf exports
+    const isMonogram = template.id === 'custom-monogram-envelope';
+    if (isMonogram) {
+      const monogram = extractMonogram(data.names);
+      ctx.save();
+      ctx.strokeStyle = readableAccent;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(CANVAS_W / 2, 148, 46, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = readableAccent;
+      ctx.font = `500 ${monogram.length >= 3 ? 34 : 40}px ${displayFont}`;
+      ctx.fillText(monogram, CANVAS_W / 2, 150);
+      ctx.restore();
+    }
+
     // Top heading
     ctx.fillStyle = readableAccent;
     ctx.font = `600 24px ${sansFont}`;
-    drawTrackedText(ctx, heading, CANVAS_W / 2, 185, 6);
+    drawTrackedText(ctx, heading, CANVAS_W / 2, isMonogram ? 236 : 185, 6);
 
     // Names
     const namesSize = data.fontFamily === 'great-vibes' ? 122 : 98;

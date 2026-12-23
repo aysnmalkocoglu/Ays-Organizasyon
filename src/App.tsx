@@ -47,6 +47,8 @@ import { CloudCradleTemplate } from './components/templates/CloudCradleTemplate'
 import { PetFriendsBirthdayTemplate } from './components/templates/PetFriendsBirthdayTemplate';
 import { CinemaGalaTemplate } from './components/templates/CinemaGalaTemplate';
 import { CinematicWeddingTemplate } from './components/templates/CinematicWeddingTemplate';
+import { CustomCinemaShimmerTemplate } from './components/templates/CustomCinemaShimmerTemplate';
+import { CustomMonogramEnvelopeTemplate } from './components/templates/CustomMonogramEnvelopeTemplate';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ShareExportModal } from './components/ShareExportModal';
 import { GuestInvitationView } from './components/GuestInvitationView';
@@ -477,6 +479,10 @@ export default function App() {
             variant={tpl.cinemaVariant ?? 'bosphorus'}
           />
         );
+      case 'custom-cinema-shimmer':
+        return <CustomCinemaShimmerTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
+      case 'custom-monogram-envelope':
+        return <CustomMonogramEnvelopeTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
       default:
         return <WroughtIronArchTemplate key={`${tpl.id}${keySuffix}`} {...props} />;
     }

@@ -15,6 +15,8 @@ const isProduction = process.env.NODE_ENV === 'production';
 const SHORT_LINK_CODE_RE = /^[a-z0-9]{6,10}$/;
 const SHORT_ID_RE = /^[a-z0-9-]{2,48}$/;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const PHOTO_DATA_URL_RE = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const MAX_PHOTO_DATA_URL_LENGTH = 360_000;
 const MAX_SHORT_LINKS = 5000;
 const LINKS_DATA_DIR = path.resolve(__dirname, 'data');
 const LINKS_FILE_PATH = path.resolve(LINKS_DATA_DIR, 'short-links.json');
@@ -34,6 +36,7 @@ interface StoredShortInvitation {
   a: string;
   m?: string;
   sc?: 'left' | 'right';
+  p?: string;
 }
 
 function loadShortLinks(): Map<string, StoredShortInvitation> {
@@ -92,6 +95,12 @@ function sanitizeShortPayload(raw: unknown): StoredShortInvitation | null {
   const mRaw = safeStr(input.m, 32);
   const m = mRaw && SHORT_ID_RE.test(mRaw) ? mRaw : undefined;
   const sc = input.sc === 'left' || input.sc === 'right' ? input.sc : undefined;
+  const p =
+    typeof input.p === 'string' &&
+    input.p.length <= MAX_PHOTO_DATA_URL_LENGTH &&
+    PHOTO_DATA_URL_RE.test(input.p)
+      ? input.p
+      : undefined;
 
   return {
     v: 1,
@@ -108,6 +117,7 @@ function sanitizeShortPayload(raw: unknown): StoredShortInvitation | null {
     a,
     ...(m ? { m } : {}),
     ...(sc ? { sc } : {}),
+    ...(p ? { p } : {}),
   };
 }
 
@@ -153,7 +163,7 @@ const TEMPLATE_TONE_GUIDE: Record<string, string> = {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '64kb' }));
+  app.use(express.json({ limit: '512kb' }));
 
   // Create or retrieve a deterministic 7-character short link for a shared invitation
   app.post('/api/links', (req, res) => {

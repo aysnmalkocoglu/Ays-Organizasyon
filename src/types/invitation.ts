@@ -2,7 +2,12 @@ import type { MusicMood, MusicTrackId } from '../utils/audio';
 
 export type { MusicMood, MusicTrackId };
 
-export type EventCategory = 'Düğün' | 'Nikah' | 'Baby Shower' | 'Doğum Günü';
+export type EventCategory =
+  | 'Düğün'
+  | 'Nikah'
+  | 'Baby Shower'
+  | 'Doğum Günü'
+  | 'Kişiye Özel';
 
 export type TemplateId =
   | 'cream-butterfly'
@@ -25,7 +30,9 @@ export type TemplateId =
   | 'birthday-garden'
   | 'polaroid-birthday'
   | 'puppy-chick-birthday'
-  | 'cinema-gala-birthday';
+  | 'cinema-gala-birthday'
+  | 'custom-cinema-shimmer'
+  | 'custom-monogram-envelope';
 
 export type TemplateRenderer =
   | 'cream-butterfly'
@@ -42,7 +49,9 @@ export type TemplateRenderer =
   | 'cloud-cradle'
   | 'pet-friends-birthday'
   | 'cinema-gala'
-  | 'cinematic-wedding';
+  | 'cinematic-wedding'
+  | 'custom-cinema-shimmer'
+  | 'custom-monogram-envelope';
 
 export type DeviceMode = 'mobile' | 'tablet' | 'web';
 
@@ -77,6 +86,7 @@ export interface InvitationData {
   animationAddon: AnimationAddonId;
   musicTrack?: MusicTrackId;
   showSideChoiceIntro?: boolean;
+  customPhoto?: string;
 }
 
 export interface MusicTrackOption {
@@ -122,6 +132,7 @@ export interface TemplateDefinition {
   description: string;
   thumbnail: string;
   thumbnailPosition?: string;
+  supportsCustomPhoto?: boolean;
   defaults: InvitationData;
 }
 
@@ -141,6 +152,8 @@ export const ASSETS = {
   cinemaGala: '/src/assets/images/cinema_gala_birthday_1797880944382.jpg',
   bosphorusCinema: '/src/assets/images/bosphorus_sunset_cinema_wedding_1797881346596.jpg',
   candlelightCinema: '/src/assets/images/villa_candlelight_cinema_wedding_1797881348724.jpg',
+  customCinemaShimmer: '/src/assets/images/custom_cinema_shimmer_bg_1798055763505.jpg',
+  customMonogramEnvelope: '/src/assets/images/custom_monogram_envelope_art_1798055763296.jpg',
 } as const;
 
 export const MUSIC_TRACKS: MusicTrackOption[] = [
@@ -187,6 +200,7 @@ export const EVENT_CATEGORIES: { id: EventCategory; label: string }[] = [
   { id: 'Nikah', label: 'Nikah' },
   { id: 'Baby Shower', label: 'Baby Shower' },
   { id: 'Doğum Günü', label: 'Doğum Günü' },
+  { id: 'Kişiye Özel', label: 'Kişiye Özel' },
 ];
 
 export const EVENT_TYPES = [
@@ -776,6 +790,58 @@ export const TEMPLATES: TemplateDefinition[] = [
       showSideChoiceIntro: false,
     },
   },
+  {
+    id: 'custom-cinema-shimmer',
+    renderer: 'custom-cinema-shimmer',
+    categories: ['Kişiye Özel'],
+    name: 'Sinematik Işıltı & Fotoğraf',
+    shortLabel: 'Sinematik Işıltı',
+    categoryLabel: 'Kişiye Özel · Fotoğraflı Sinema Açılışı',
+    description: 'Işıltılı sinema açılışıyla açılır; yüklediğiniz fotoğraf davetiye bilgileriyle son sayfada parlar.',
+    thumbnail: ASSETS.customCinemaShimmer,
+    thumbnailPosition: 'center 52%',
+    supportsCustomPhoto: true,
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Elif & Mert',
+      subtitle: 'En güzel anılarımızı taçlandırdığımız bu büyülü akşamda bizimle olmanız dileğiyle.',
+      date: '19 Haziran 2027',
+      time: 'Cumartesi 20.00',
+      venue: 'Boğaz Teras Davet - İstanbul',
+      themeColor: '#C5A56A',
+      backgroundColor: '#12100E',
+      fontFamily: 'cormorant',
+      animationAddon: 'sparkles',
+      musicTrack: 'harp-serenade',
+      showSideChoiceIntro: false,
+    },
+  },
+  {
+    id: 'custom-monogram-envelope',
+    renderer: 'custom-monogram-envelope',
+    categories: ['Kişiye Özel'],
+    name: 'Monogramlı Zarf & Fotoğraf',
+    shortLabel: 'Monogramlı Zarf',
+    categoryLabel: 'Kişiye Özel · Otomatik Baş Harf Mührü',
+    description: 'İsimlerin baş harflerinden oluşan mühürlü lüks zarf açılır, yüklediğiniz fotoğraf iç kartta belirir.',
+    thumbnail: ASSETS.customMonogramEnvelope,
+    thumbnailPosition: 'center 48%',
+    supportsCustomPhoto: true,
+    defaults: {
+      eventType: 'Düğün',
+      names: 'Selin & Emir',
+      subtitle: 'Size özel hazırladığımız bu zarfı açarak mutluluğumuza ortak olmanızı dileriz.',
+      date: '12 Eylül 2027',
+      time: 'Pazar 19.30',
+      venue: 'Tarihi Köşk Bahçesi - İstanbul',
+      themeColor: '#A5875A',
+      backgroundColor: '#F6F2EA',
+      fontFamily: 'playfair',
+      animationAddon: 'sparkles',
+      musicTrack: 'piano-waltz',
+      showSideChoiceIntro: false,
+    },
+  },
 ];
 
 export function getFontCss(fontId: InvitationFontId): string {
@@ -881,17 +947,25 @@ export function getInitialDrafts(): Record<TemplateId, InvitationData> {
 export function extractMonogram(names: string): string {
   const clean = names.trim();
   if (!clean) return 'D';
-  const parts = clean
-    .split(/\s*(?:&|\+|,|·|\bve\b)\s*/i)
+  const explicitParts = clean
+    .split(/\s*(?:&|\+|,|·|\/|\bve\b)\s*/i)
     .map((p) => p.trim())
     .filter((p) => p.length > 0 && !/^\d/.test(p));
-  if (parts.length >= 2) {
-    const first = parts[0].charAt(0).toLocaleUpperCase('tr-TR');
-    const second = parts[1].charAt(0).toLocaleUpperCase('tr-TR');
+  if (explicitParts.length >= 2) {
+    const first = explicitParts[0].charAt(0).toLocaleUpperCase('tr-TR');
+    const second = explicitParts[1].charAt(0).toLocaleUpperCase('tr-TR');
     return `${first}.${second}`;
   }
-  const single = parts[0] ?? clean;
-  return single.slice(0, 2).toLocaleUpperCase('tr-TR');
+  const words = clean
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length > 0 && !/^\d/.test(w));
+  if (words.length >= 2) {
+    const first = words[0].charAt(0).toLocaleUpperCase('tr-TR');
+    const second = words[words.length - 1].charAt(0).toLocaleUpperCase('tr-TR');
+    return `${first}.${second}`;
+  }
+  return words[0]?.charAt(0).toLocaleUpperCase('tr-TR') || 'D';
 }
 
 export function splitNamesPair(names: string): [string, string | null] {

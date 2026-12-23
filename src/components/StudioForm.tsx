@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Loader2, Music, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { ImagePlus, Loader2, Music, Pause, Play, RotateCcw, Sparkles, Trash2, Upload } from 'lucide-react';
 import {
   ADDON_OPTIONS,
   BACKGROUND_SWATCHES,
   EVENT_TYPES,
+  extractMonogram,
   FONT_OPTIONS,
   MUSIC_TRACKS,
   THEME_SWATCHES,
@@ -11,6 +12,7 @@ import {
   type MusicTrackId,
   type TemplateDefinition,
 } from '../types/invitation';
+import { compressUploadedPhoto } from '../utils/photoUpload';
 
 interface StudioFormProps {
   template: TemplateDefinition;
@@ -39,13 +41,41 @@ export function StudioForm({
 }: StudioFormProps) {
   const [rippleKey, setRippleKey] = useState(0);
   const [lastClickedHex, setLastClickedHex] = useState<string | null>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const activeTrackId = data.musicTrack ?? 'music-box';
   const romanticTracks = MUSIC_TRACKS.filter((t) => t.mood === 'romantic');
   const funTracks = MUSIC_TRACKS.filter((t) => t.mood === 'fun');
 
+  const allowsCustomPhoto = Boolean(
+    template.supportsCustomPhoto && template.categories.includes('Kişiye Özel')
+  );
+  const isMonogramEnvelope = template.renderer === 'custom-monogram-envelope';
+  const autoMonogram = extractMonogram(data.names);
+
   const canToggleWeddingSideIntro =
     template.renderer !== 'split-choice' &&
+    !allowsCustomPhoto &&
     (data.eventType === 'Düğün' || data.eventType === 'Nikah');
+
+  const handlePhotoFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setIsUploadingPhoto(true);
+    setPhotoError(null);
+    try {
+      const dataUrl = await compressUploadedPhoto(file);
+      onChange({ customPhoto: dataUrl });
+    } catch (err) {
+      setPhotoError(
+        err instanceof Error ? err.message : 'Fotoğraf yüklenirken bir sorun oluştu.'
+      );
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
 
   const handleSelectSwatch = (hex: string) => {
     setLastClickedHex(hex);
@@ -140,7 +170,109 @@ export function StudioForm({
             placeholder="Örn: Elif & Mert"
             className="w-full rounded-xl border border-[#DFD9CE] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#171513] placeholder:text-[#9A9286] transition-colors focus:border-[#171513] focus:bg-white focus:outline-none"
           />
+          {isMonogramEnvelope && (
+            <p className="mt-1.5 text-[11px] text-[#756D62]">
+              Zarf mührü otomatik oluşturuldu:{' '}
+              <strong className="font-semibold text-[#8E7342]">{autoMonogram}</strong>
+            </p>
+          )}
         </div>
+
+        {/* Fotoğraf Yükleme — YALNIZCA Kişiye Özel bölümündeki şablonlarda görünür */}
+        {allowsCustomPhoto && (
+          <div className="rounded-xl border border-[#E2D8C7] bg-[#FAF7F1] p-3.5">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171513]">
+                <ImagePlus className="h-3.5 w-3.5 text-[#8E7342]" />
+                <span>Davetiye Fotoğrafı</span>
+              </span>
+              <span className="text-[11px] text-[#7B7266]">Son sayfada görünür</span>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoFileChange}
+              className="sr-only"
+              aria-label="Davetiye fotoğrafı yükle"
+            />
+
+            {data.customPhoto ? (
+              <div className="flex items-center gap-3">
+                <div className="h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[#DCD2C0] bg-white shadow-xs">
+                  <img
+                    src={data.customPhoto}
+                    alt="Yüklenen fotoğraf"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploadingPhoto}
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-[#CFC5B4] bg-white px-3.5 py-1.5 text-xs font-medium text-[#171513] transition-colors hover:border-[#171513] disabled:opacity-60 whitespace-nowrap"
+                  >
+                    {isUploadingPhoto ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Hazırlanıyor...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-3.5 w-3.5" />
+                        <span>Fotoğrafı Değiştir</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhotoError(null);
+                      onChange({ customPhoto: undefined });
+                    }}
+                    className="inline-flex min-h-[32px] items-center justify-center gap-1.5 text-[11px] font-medium text-[#7A3B46] transition-opacity hover:opacity-75 whitespace-nowrap"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Fotoğrafı Kaldır</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploadingPhoto}
+                className="flex min-h-[84px] w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#C7B9A0] bg-white/80 px-4 py-3 text-center transition-colors hover:border-[#8E7342] hover:bg-white disabled:opacity-60"
+              >
+                {isUploadingPhoto ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin text-[#8E7342]" />
+                    <span className="text-xs font-medium text-[#171513]">Fotoğraf hazırlanıyor...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-5 w-5 text-[#8E7342]" />
+                    <span className="text-xs font-medium text-[#171513]">Fotoğraf Yükle</span>
+                    <span className="text-[11px] text-[#7B7266]">
+                      Galerinizden bir fotoğraf seçin (açılan son sayfada yer alır)
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {photoError && (
+              <p
+                role="alert"
+                className="mt-2 rounded-lg border border-[#E7C2C2] bg-[#FDF5F5] px-3 py-2 text-[11px] text-[#8E2B2B]"
+              >
+                {photoError}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Ara Cümle + AI ile Metin Yenile */}
         <div>
