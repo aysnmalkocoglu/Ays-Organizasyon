@@ -11,8 +11,9 @@ import {
   Share2,
   X,
 } from 'lucide-react';
-import type { InvitationData, SplitSideChoice, TemplateDefinition } from '../types/invitation';
+import { isDarkColor, type InvitationData, type SplitSideChoice, type TemplateDefinition } from '../types/invitation';
 import { GuestViewProvider } from '../context/GuestViewContext';
+import { CountdownTimer } from './CountdownTimer';
 import { renderInvitationPngBlob } from '../utils/exportImage';
 import {
   buildCalendarIcs,
@@ -252,6 +253,24 @@ export function GuestInvitationView({
     >
       <div className="relative h-full w-full overflow-hidden">
         <GuestViewProvider>{renderTemplate()}</GuestViewProvider>
+
+        {/* Live Countdown Pill */}
+        {data.showCountdown !== false && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.65rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3">
+            <CountdownTimer
+              date={data.date}
+              time={data.time}
+              accentColor={data.themeColor}
+              isDark={
+                template.id === 'custom-cinema-shimmer' ||
+                template.id === 'villa-candlelight-wedding' ||
+                template.id === 'cinema-gala-birthday' ||
+                template.id === 'starry-lantern-wedding' ||
+                isDarkColor(viewBg)
+              }
+            />
+          </div>
+        )}
 
         {/* Top-left Dropdown Menu (replaces stage label & bottom bar) */}
         <div

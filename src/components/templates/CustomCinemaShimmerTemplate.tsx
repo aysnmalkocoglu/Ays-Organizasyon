@@ -240,8 +240,8 @@ export function CustomCinemaShimmerTemplate({
           <div
             className={`mx-auto flex min-h-full w-full max-w-[360px] flex-col items-center justify-center text-center animate-card-reveal sm:max-w-md ${
               isCompact
-                ? 'px-6 pt-14 pb-6'
-                : 'px-6 pt-[calc(3.4rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]'
+                ? 'px-6 pt-12 pb-14'
+                : 'px-6 pt-[calc(3.2rem+env(safe-area-inset-top))] pb-[calc(3.5rem+env(safe-area-inset-bottom))]'
             }`}
           >
             <p className="text-[10px] font-semibold tracking-[0.24em] text-[#EED59D] uppercase">

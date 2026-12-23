@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { ChevronRight, ImagePlus, Loader2, Music, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Type, Upload } from 'lucide-react';
+import { ChevronRight, Clock, ImagePlus, Loader2, Music, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Type, Upload } from 'lucide-react';
 import {
   ADDON_OPTIONS,
   BACKGROUND_SWATCHES,
@@ -14,6 +14,7 @@ import {
   type TemplateDefinition,
 } from '../types/invitation';
 import { compressUploadedPhoto } from '../utils/photoUpload';
+import { formatCountdownSummary } from '../utils/countdown';
 
 interface StudioFormProps {
   template: TemplateDefinition;
@@ -364,6 +365,28 @@ export function StudioForm({
             />
           </div>
         </div>
+
+        {/* Geri Sayım Sayacı Toggle */}
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E5DFD5] bg-[#FAF8F5] px-3.5 py-2.5 transition-colors hover:border-[#C5B79E]">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Clock className="h-4 w-4 shrink-0 text-[#8E7342]" />
+            <div className="min-w-0">
+              <span className="block text-xs font-medium text-[#171513]">
+                Geri Sayım Sayacı
+              </span>
+              <span className="block truncate text-[11px] text-[#756D62]">
+                {formatCountdownSummary(data.date, data.time) ??
+                  'Tarih girildiğinde otomatik hesaplanır'}
+              </span>
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={data.showCountdown !== false}
+            onChange={(e) => onChange({ showCountdown: e.target.checked })}
+            className="h-4 w-4 shrink-0 accent-[#171513]"
+          />
+        </label>
 
         {/* Mekân */}
         <div>

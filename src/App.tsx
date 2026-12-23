@@ -21,6 +21,7 @@ import {
   formatCardSummary,
   getInitialDrafts,
   getSpeedScale,
+  isDarkColor,
   SPEED_OPTIONS,
   TEMPLATES,
   type DeviceMode,
@@ -59,6 +60,7 @@ import { CustomMonogramEnvelopeTemplate } from './components/templates/CustomMon
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ShareExportModal } from './components/ShareExportModal';
 import { GuestInvitationView } from './components/GuestInvitationView';
+import { CountdownTimer } from './components/CountdownTimer';
 import {
   decodeInvitationFromUrl,
   fetchSharedInvitationByCode,
@@ -792,7 +794,25 @@ export default function App() {
                         Tam ekran önizleme açık
                       </div>
                     ) : (
-                      renderActiveTemplate(false)
+                      <>
+                        {renderActiveTemplate(false)}
+                        {activeData.showCountdown !== false && (
+                          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-40 flex justify-center px-3">
+                            <CountdownTimer
+                              date={activeData.date}
+                              time={activeData.time}
+                              accentColor={activeData.themeColor}
+                              isDark={
+                                activeTemplate.id === 'custom-cinema-shimmer' ||
+                                activeTemplate.id === 'villa-candlelight-wedding' ||
+                                activeTemplate.id === 'cinema-gala-birthday' ||
+                                activeTemplate.id === 'starry-lantern-wedding' ||
+                                isDarkColor(activeData.backgroundColor || '#FAF6EE')
+                              }
+                            />
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
@@ -887,6 +907,23 @@ export default function App() {
         >
           <div className="relative h-full w-full">
             {renderActiveTemplate(true)}
+
+            {activeData.showCountdown !== false && (
+              <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3">
+                <CountdownTimer
+                  date={activeData.date}
+                  time={activeData.time}
+                  accentColor={activeData.themeColor}
+                  isDark={
+                    activeTemplate.id === 'custom-cinema-shimmer' ||
+                    activeTemplate.id === 'villa-candlelight-wedding' ||
+                    activeTemplate.id === 'cinema-gala-birthday' ||
+                    activeTemplate.id === 'starry-lantern-wedding' ||
+                    isDarkColor(activeData.backgroundColor || '#FAF6EE')
+                  }
+                />
+              </div>
+            )}
 
             <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-wrap items-center justify-center gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <button

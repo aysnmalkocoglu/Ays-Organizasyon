@@ -135,6 +135,7 @@ export interface InvitationData {
   animationAddon: AnimationAddonId;
   musicTrack?: MusicTrackId;
   showSideChoiceIntro?: boolean;
+  showCountdown?: boolean;
   customPhoto?: string;
   transitionEffect?: TransitionEffectId;
   transitionDirection?: TransitionDirection;

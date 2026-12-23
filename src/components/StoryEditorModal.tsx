@@ -33,6 +33,7 @@ import {
   type TemplateDefinition,
 } from '../types/invitation';
 import { TemplateOverlayEffects } from './templates/TemplateOverlayEffects';
+import { CountdownTimer } from './CountdownTimer';
 import { compressUploadedPhoto } from '../utils/photoUpload';
 
 type EditableField = 'names' | 'subtitle' | 'date' | 'time' | 'venue' | 'eventType';
@@ -441,6 +442,31 @@ export function StoryEditorModal({
               >
                 {data.venue || 'Mekân ve Adres Ekle'}
               </span>
+            </button>
+
+            {/* Tappable Live Countdown Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                const next = data.showCountdown === false;
+                onChange({ showCountdown: next });
+                onNotify(next ? 'Geri sayım açıldı.' : 'Geri sayım gizlendi.');
+              }}
+              className="mt-1 rounded-full transition-transform active:scale-95"
+              title={data.showCountdown === false ? 'Geri sayımı göster' : 'Geri sayımı gizle'}
+            >
+              {data.showCountdown !== false ? (
+                <CountdownTimer
+                  date={data.date}
+                  time={data.time}
+                  accentColor={accentColor}
+                  isDark={useLightText}
+                />
+              ) : (
+                <span className="inline-flex items-center rounded-full border border-dashed border-white/35 px-3 py-1 text-[10.5px] font-medium text-white/75 hover:border-white/70 hover:text-white">
+                  + Geri Sayım Ekle
+                </span>
+              )}
             </button>
           </div>
         </div>

@@ -49,6 +49,7 @@ interface SharedPayloadV1 {
   ti?: number;
   ts?: number;
   tr?: boolean;
+  cd?: boolean;
 }
 
 export interface DecodedSharedInvitation {
@@ -118,6 +119,7 @@ function buildPayload(
     ...(typeof data.transitionIntensity === 'number' ? { ti: data.transitionIntensity } : {}),
     ...(typeof data.transitionSpeedScale === 'number' ? { ts: data.transitionSpeedScale } : {}),
     ...(typeof data.transitionReverse === 'boolean' ? { tr: data.transitionReverse } : {}),
+    ...(typeof data.showCountdown === 'boolean' ? { cd: data.showCountdown } : {}),
   };
 }
 
@@ -202,6 +204,7 @@ function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
       ...(safeTransitionIntensity !== undefined ? { transitionIntensity: safeTransitionIntensity } : {}),
       ...(safeTransitionSpeedScale !== undefined ? { transitionSpeedScale: safeTransitionSpeedScale } : {}),
       ...(safeTransitionReverse !== undefined ? { transitionReverse: safeTransitionReverse } : {}),
+      ...(typeof parsed.cd === 'boolean' ? { showCountdown: parsed.cd } : {}),
     },
     sideChoice: safeSide,
   };
