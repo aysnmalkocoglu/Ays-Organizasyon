@@ -813,10 +813,15 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-label={`${activeTemplate.name} tam ekran önizleme`}
-          className="fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden"
-          style={{ backgroundColor: activeData.backgroundColor || '#FAF6EE' }}
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden"
+          style={{
+            backgroundColor:
+              activeTemplate.id === 'bosphorus-cinema-wedding'
+                ? '#EDE4D3'
+                : activeData.backgroundColor || '#FAF6EE',
+          }}
         >
-          <div className="relative h-full w-full pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+          <div className="relative h-full w-full">
             {renderActiveTemplate(true)}
 
             <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center justify-center gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

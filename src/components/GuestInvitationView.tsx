@@ -57,10 +57,24 @@ export function GuestInvitationView({
   useEffect(() => {
     const prevTitle = document.title;
     document.title = `${data.names} — ${data.eventType} | Davetname`;
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const prevThemeColor = themeMeta?.getAttribute('content') ?? null;
+    if (themeMeta) {
+      const topTint =
+        template.id === 'bosphorus-cinema-wedding'
+          ? '#EDE4D3'
+          : data.backgroundColor || '#FAF6EE';
+      themeMeta.setAttribute('content', topTint);
+    }
+
     return () => {
       document.title = prevTitle;
+      if (themeMeta && prevThemeColor !== null) {
+        themeMeta.setAttribute('content', prevThemeColor);
+      }
     };
-  }, [data.names, data.eventType]);
+  }, [data.names, data.eventType, data.backgroundColor, template.id]);
 
   useEffect(() => {
     if (shareUrl) {
@@ -182,10 +196,15 @@ export function GuestInvitationView({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden"
-      style={{ backgroundColor: data.backgroundColor || '#FAF6EE' }}
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden"
+      style={{
+        backgroundColor:
+          template.id === 'bosphorus-cinema-wedding'
+            ? '#EDE4D3'
+            : data.backgroundColor || '#FAF6EE',
+      }}
     >
-      <div className="relative h-full w-full pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+      <div className="relative h-full w-full">
         <GuestViewProvider>{renderTemplate()}</GuestViewProvider>
 
         {/* Top-left Dropdown Menu (replaces stage label & bottom bar) */}

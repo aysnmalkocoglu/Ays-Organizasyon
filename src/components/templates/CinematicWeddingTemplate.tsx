@@ -261,7 +261,9 @@ export function CinematicWeddingTemplate({
         <div className="preview-scroll relative z-30 flex-1 overflow-y-auto">
           <div
             className={`mx-auto flex min-h-full max-w-xl flex-col items-center justify-between text-center ${
-              isCompact ? 'px-6 pt-20 pb-20' : 'px-10 pt-16 pb-16'
+              isCompact
+                ? 'px-6 pt-20 pb-20'
+                : 'px-10 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(4.5rem+env(safe-area-inset-bottom))]'
             }`}
           >
             {/* Top floating title nestled in sky / upper arch */}

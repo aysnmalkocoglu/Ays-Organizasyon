@@ -25,7 +25,7 @@ export function TemplateTopBar({
   return (
     <div
       className={`pointer-events-none absolute inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 ${
-        isCompact ? 'pt-9 pb-2' : 'pt-3 pb-2'
+        isCompact ? 'pt-9 pb-2' : 'pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2'
       }`}
     >
       {isGuestView ? (
