@@ -22,6 +22,17 @@ const SHORT_PATH_RE = /^\/d\/([a-z0-9]{6,10})\/?$/i;
 const PHOTO_DATA_URL_RE = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const MAX_PHOTO_DATA_URL_LENGTH = 360_000;
 
+function safeHttpsAudioUrl(val: unknown): string | undefined {
+  if (typeof val !== 'string') return undefined;
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.length > 320) return undefined;
+  try {
+    return new URL(trimmed).protocol === 'https:' ? trimmed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const VALID_TEMPLATE_IDS = new Set<string>(TEMPLATES.map((t) => t.id));
 const VALID_FONT_IDS = new Set<string>(FONT_OPTIONS.map((f) => f.id));
 const VALID_ADDON_IDS = new Set<string>(ADDON_OPTIONS.map((a) => a.id));
@@ -50,6 +61,8 @@ interface SharedPayloadV1 {
   ts?: number;
   tr?: boolean;
   cd?: boolean;
+  mu?: string;
+  mn?: string;
 }
 
 export interface DecodedSharedInvitation {
@@ -120,6 +133,12 @@ function buildPayload(
     ...(typeof data.transitionSpeedScale === 'number' ? { ts: data.transitionSpeedScale } : {}),
     ...(typeof data.transitionReverse === 'boolean' ? { tr: data.transitionReverse } : {}),
     ...(typeof data.showCountdown === 'boolean' ? { cd: data.showCountdown } : {}),
+    ...(data.useCustomMusic !== false && safeHttpsAudioUrl(data.customMusicUrl)
+      ? {
+          mu: safeHttpsAudioUrl(data.customMusicUrl),
+          ...(data.customMusicName ? { mn: data.customMusicName.trim().slice(0, 60) } : {}),
+        }
+      : {}),
   };
 }
 
@@ -205,6 +224,13 @@ function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
       ...(safeTransitionSpeedScale !== undefined ? { transitionSpeedScale: safeTransitionSpeedScale } : {}),
       ...(safeTransitionReverse !== undefined ? { transitionReverse: safeTransitionReverse } : {}),
       ...(typeof parsed.cd === 'boolean' ? { showCountdown: parsed.cd } : {}),
+      ...(safeHttpsAudioUrl(parsed.mu)
+        ? {
+            customMusicUrl: safeHttpsAudioUrl(parsed.mu),
+            customMusicName: clampString(parsed.mn, 'Özel Müzik', 60),
+            useCustomMusic: true,
+          }
+        : {}),
     },
     sideChoice: safeSide,
   };

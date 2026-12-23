@@ -42,6 +42,9 @@ interface StoredShortInvitation {
   ti?: number;
   ts?: number;
   tr?: boolean;
+  cd?: boolean;
+  mu?: string;
+  mn?: string;
 }
 
 function loadShortLinks(): Map<string, StoredShortInvitation> {
@@ -122,6 +125,21 @@ function sanitizeShortPayload(raw: unknown): StoredShortInvitation | null {
       ? Number(Math.max(0.9, Math.min(4.2, input.ts)).toFixed(2))
       : undefined;
   const tr = typeof input.tr === 'boolean' ? input.tr : undefined;
+  const cd = typeof input.cd === 'boolean' ? input.cd : undefined;
+  let mu: string | undefined;
+  if (typeof input.mu === 'string') {
+    const trimmed = input.mu.trim();
+    if (trimmed.length > 0 && trimmed.length <= 320) {
+      try {
+        if (new URL(trimmed).protocol === 'https:') {
+          mu = trimmed;
+        }
+      } catch {
+        mu = undefined;
+      }
+    }
+  }
+  const mn = mu ? safeStr(input.mn, 60) || undefined : undefined;
 
   return {
     v: 1,
@@ -144,6 +162,9 @@ function sanitizeShortPayload(raw: unknown): StoredShortInvitation | null {
     ...(ti !== undefined ? { ti } : {}),
     ...(ts !== undefined ? { ts } : {}),
     ...(tr !== undefined ? { tr } : {}),
+    ...(cd !== undefined ? { cd } : {}),
+    ...(mu ? { mu } : {}),
+    ...(mn ? { mn } : {}),
   };
 }
 

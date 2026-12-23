@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { ChevronRight, Clock, ImagePlus, Loader2, Music, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Type, Upload } from 'lucide-react';
+import { ChevronRight, Clock, ImagePlus, Link2, Loader2, Music, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Trash2, Type, Upload } from 'lucide-react';
 import {
   ADDON_OPTIONS,
   BACKGROUND_SWATCHES,
@@ -10,11 +10,19 @@ import {
   THEME_SWATCHES,
   TRANSITION_OPTIONS,
   type InvitationData,
+  type MusicMood,
   type MusicTrackId,
   type TemplateDefinition,
 } from '../types/invitation';
 import { compressUploadedPhoto } from '../utils/photoUpload';
 import { formatCountdownSummary } from '../utils/countdown';
+
+export interface CustomAudioSummary {
+  source: 'file' | 'url';
+  name: string;
+  detail: string;
+  active: boolean;
+}
 
 interface StudioFormProps {
   template: TemplateDefinition;
@@ -22,8 +30,13 @@ interface StudioFormProps {
   isGenerating: boolean;
   aiError: string | null;
   soundOn: boolean;
+  customAudioInfo?: CustomAudioSummary | null;
   onChange: (patch: Partial<InvitationData>) => void;
   onSelectMusicTrack: (trackId: MusicTrackId) => void;
+  onSelectCustomMusic?: () => void;
+  onUploadCustomAudio?: (file: File) => Promise<void>;
+  onSetCustomAudioUrl?: (url: string) => Promise<void>;
+  onRemoveCustomAudio?: () => Promise<void>;
   onToggleSound: () => void;
   onGenerateCopy: () => void;
   onResetDefaults: () => void;
@@ -31,14 +44,25 @@ interface StudioFormProps {
   onOpenFontPicker?: () => void;
 }
 
+const MUSIC_MOOD_TABS: { id: MusicMood; label: string }[] = [
+  { id: 'romantic', label: 'Romantik' },
+  { id: 'cinematic', label: 'Sinematik' },
+  { id: 'fun', label: 'Eğlenceli' },
+];
+
 export function StudioForm({
   template,
   data,
   isGenerating,
   aiError,
   soundOn,
+  customAudioInfo = null,
   onChange,
   onSelectMusicTrack,
+  onSelectCustomMusic,
+  onUploadCustomAudio,
+  onSetCustomAudioUrl,
+  onRemoveCustomAudio,
   onToggleSound,
   onGenerateCopy,
   onResetDefaults,
@@ -49,10 +73,53 @@ export function StudioForm({
   const [lastClickedHex, setLastClickedHex] = useState<string | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [musicMoodTab, setMusicMoodTab] = useState<MusicMood>(() => {
+    const found = MUSIC_TRACKS.find((t) => t.id === (data.musicTrack ?? 'music-box'));
+    return found?.mood ?? 'romantic';
+  });
+  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const [showAudioUrlInput, setShowAudioUrlInput] = useState(false);
+  const [audioUrlDraft, setAudioUrlDraft] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const audioFileInputRef = useRef<HTMLInputElement | null>(null);
   const activeTrackId = data.musicTrack ?? 'music-box';
-  const romanticTracks = MUSIC_TRACKS.filter((t) => t.mood === 'romantic');
-  const funTracks = MUSIC_TRACKS.filter((t) => t.mood === 'fun');
+  const usingCustomMusic = Boolean(customAudioInfo?.active);
+  const visibleTracks = MUSIC_TRACKS.filter((t) => t.mood === musicMoodTab);
+
+  const handleAudioFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !onUploadCustomAudio) return;
+    setIsUploadingAudio(true);
+    setAudioError(null);
+    try {
+      await onUploadCustomAudio(file);
+    } catch (err) {
+      setAudioError(
+        err instanceof Error ? err.message : 'Ses dosyası yüklenirken bir sorun oluştu.'
+      );
+    } finally {
+      setIsUploadingAudio(false);
+    }
+  };
+
+  const handleSaveAudioUrl = async () => {
+    if (!onSetCustomAudioUrl) return;
+    setIsUploadingAudio(true);
+    setAudioError(null);
+    try {
+      await onSetCustomAudioUrl(audioUrlDraft);
+      setAudioUrlDraft('');
+      setShowAudioUrlInput(false);
+    } catch (err) {
+      setAudioError(
+        err instanceof Error ? err.message : 'Ses bağlantısı eklenemedi.'
+      );
+    } finally {
+      setIsUploadingAudio(false);
+    }
+  };
 
   const allowsCustomPhoto = Boolean(
     template.supportsCustomPhoto && template.categories.includes('Kişiye Özel')
@@ -652,12 +719,15 @@ export function StudioForm({
           </div>
         </div>
 
-        {/* Müzik Seçimi: Romantik & Eğlenceli */}
+        {/* Müzik Seçimi: Romantik, Sinematik, Eğlenceli + Kendi Müziğini Ekle */}
         <div className="border-t border-[#EFEBE3] pt-4">
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A463F]">
               <Music className="h-3.5 w-3.5 text-[#8E7342]" />
               <span>Davetiye Müziği</span>
+              <span className="text-[11px] font-normal text-[#8E8577]">
+                ({MUSIC_TRACKS.length} hazır)
+              </span>
             </span>
 
             <button
@@ -683,70 +753,213 @@ export function StudioForm({
             </button>
           </div>
 
-          <div className="space-y-2.5">
-            <div>
-              <p className="mb-1.5 text-[11px] font-medium text-[#756D62]">Romantik</p>
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-                {romanticTracks.map((track) => {
-                  const active = activeTrackId === track.id;
-                  return (
-                    <button
-                      key={track.id}
-                      type="button"
-                      onClick={() => onSelectMusicTrack(track.id)}
-                      className={`flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors ${
-                        active
-                          ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
-                          : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#171513] hover:border-[#B5AA99]'
-                      }`}
-                    >
-                      <span className="truncate w-full text-[11px] font-medium leading-tight">
-                        {track.label}
-                      </span>
-                      <span
-                        className={`mt-0.5 truncate w-full text-[10px] ${
-                          active ? 'text-[#E7D3A8]' : 'text-[#756D62]'
-                        }`}
-                      >
-                        {track.subtitle}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Mood Tabs */}
+          <div className="mb-2.5 grid grid-cols-3 gap-1 rounded-xl border border-[#E7E1D6] bg-[#F6F2EB] p-1">
+            {MUSIC_MOOD_TABS.map((tab) => {
+              const selected = musicMoodTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMusicMoodTab(tab.id)}
+                  className={`rounded-lg py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                    selected
+                      ? 'bg-white text-[#171513] shadow-xs'
+                      : 'text-[#6D655A] hover:text-[#171513]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tracks for Selected Mood */}
+          <div className="grid grid-cols-2 gap-1.5">
+            {visibleTracks.map((track) => {
+              const active = !usingCustomMusic && activeTrackId === track.id;
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  onClick={() => onSelectMusicTrack(track.id)}
+                  className={`flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors ${
+                    active
+                      ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
+                      : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#171513] hover:border-[#B5AA99]'
+                  }`}
+                >
+                  <span className="w-full truncate text-[11px] font-medium leading-tight">
+                    {track.label}
+                  </span>
+                  <span
+                    className={`mt-0.5 w-full truncate text-[10px] ${
+                      active ? 'text-[#E7D3A8]' : 'text-[#756D62]'
+                    }`}
+                  >
+                    {track.subtitle}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Kendi Müziğini Ekle */}
+          <div className="mt-3 rounded-xl border border-[#E2D8C7] bg-[#FAF7F1] p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171513]">
+                <Upload className="h-3.5 w-3.5 text-[#8E7342]" />
+                <span>Kendi Müziğini Ekle</span>
+              </span>
+              <span className="text-[10px] text-[#7B7266]">MP3 / M4A / WAV</span>
             </div>
 
-            <div>
-              <p className="mb-1.5 text-[11px] font-medium text-[#756D62]">Eğlenceli</p>
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-                {funTracks.map((track) => {
-                  const active = activeTrackId === track.id;
-                  return (
-                    <button
-                      key={track.id}
-                      type="button"
-                      onClick={() => onSelectMusicTrack(track.id)}
-                      className={`flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors ${
-                        active
-                          ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
-                          : 'border-[#E4DFD7] bg-[#FAF8F5] text-[#171513] hover:border-[#B5AA99]'
+            <input
+              ref={audioFileInputRef}
+              type="file"
+              accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.webm"
+              onChange={handleAudioFileChange}
+              className="sr-only"
+              aria-label="Kendi müzik dosyanızı yükleyin"
+            />
+
+            {customAudioInfo ? (
+              <div
+                className={`mb-2 flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 transition-colors ${
+                  customAudioInfo.active
+                    ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
+                    : 'border-[#D9CFC0] bg-white text-[#171513]'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (customAudioInfo.active) {
+                      onToggleSound();
+                    } else {
+                      onSelectCustomMusic?.();
+                    }
+                  }}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                >
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                      customAudioInfo.active
+                        ? 'bg-[#C5A56A] text-[#171513]'
+                        : 'bg-[#F0EAE0] text-[#171513]'
+                    }`}
+                  >
+                    {customAudioInfo.active && soundOn ? (
+                      <Pause className="h-3.5 w-3.5" />
+                    ) : (
+                      <Play className="h-3.5 w-3.5" />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block truncate text-[11px] font-medium leading-tight">
+                      {customAudioInfo.name}
+                    </span>
+                    <span
+                      className={`block truncate text-[10px] ${
+                        customAudioInfo.active ? 'text-[#E7D3A8]' : 'text-[#756D62]'
                       }`}
                     >
-                      <span className="truncate w-full text-[11px] font-medium leading-tight">
-                        {track.label}
-                      </span>
-                      <span
-                        className={`mt-0.5 truncate w-full text-[10px] ${
-                          active ? 'text-[#E7D3A8]' : 'text-[#756D62]'
-                        }`}
-                      >
-                        {track.subtitle}
-                      </span>
-                    </button>
-                  );
-                })}
+                      {customAudioInfo.active ? 'Aktif · ' : 'Seçmek için dokunun · '}
+                      {customAudioInfo.detail}
+                    </span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAudioError(null);
+                    onRemoveCustomAudio?.();
+                  }}
+                  aria-label="Özel müziği kaldır"
+                  title="Özel müziği kaldır"
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    customAudioInfo.active
+                      ? 'text-white/75 hover:bg-white/15 hover:text-white'
+                      : 'text-[#8E4B4B] hover:bg-[#FDF2F2]'
+                  }`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => audioFileInputRef.current?.click()}
+                disabled={isUploadingAudio}
+                className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#CFC5B4] bg-white px-3 py-1.5 text-[11px] font-medium text-[#171513] transition-colors hover:border-[#171513] disabled:opacity-60 whitespace-nowrap"
+              >
+                {isUploadingAudio ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Ekleniyor...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-3.5 w-3.5 text-[#8E7342]" />
+                    <span>{customAudioInfo ? 'Dosyayı Değiştir' : 'Cihazdan Müzik Yükle'}</span>
+                  </>
+                )}
+              </button>
+
+              {onSetCustomAudioUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAudioUrlInput((prev) => !prev);
+                    setAudioError(null);
+                  }}
+                  className={`inline-flex min-h-[38px] items-center justify-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                    showAudioUrlInput
+                      ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
+                      : 'border-[#CFC5B4] bg-white text-[#534B41] hover:border-[#171513] hover:text-[#171513]'
+                  }`}
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                  <span>Link</span>
+                </button>
+              )}
             </div>
+
+            {showAudioUrlInput && (
+              <div className="mt-2 flex items-center gap-1.5">
+                <input
+                  type="url"
+                  value={audioUrlDraft}
+                  onChange={(e) => setAudioUrlDraft(e.target.value)}
+                  placeholder="https://.../muzik.mp3"
+                  className="min-w-0 flex-1 rounded-lg border border-[#D7CEBF] bg-white px-2.5 py-2 text-[11px] text-[#171513] placeholder:text-[#9A9286] focus:border-[#171513] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveAudioUrl}
+                  disabled={isUploadingAudio || !audioUrlDraft.trim()}
+                  className="inline-flex min-h-[34px] shrink-0 items-center justify-center rounded-lg bg-[#171513] px-3 text-[11px] font-medium text-[#FAF7F2] transition-colors hover:bg-[#312C27] disabled:opacity-50"
+                >
+                  Ekle
+                </button>
+              </div>
+            )}
+
+            {audioError && (
+              <p
+                role="alert"
+                className="mt-2 rounded-lg border border-[#E7C2C2] bg-[#FDF5F5] px-2.5 py-1.5 text-[11px] text-[#8E2B2B]"
+              >
+                {audioError}
+              </p>
+            )}
+
+            <p className="mt-2 text-[10px] leading-relaxed text-[#7A7165]">
+              Cihazdan yüklenen dosyalar bu tarayıcıda saklanır (maks. 15 MB). Paylaşılan kısa bağlantılarda doğrudan HTTPS ses linki veya seçili hazır melodi çalar.
+            </p>
           </div>
         </div>
       </div>

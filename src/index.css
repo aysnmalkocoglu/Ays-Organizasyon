@@ -889,6 +889,38 @@
 .tr-overlay-lens-flare { animation: tr-lens-flare-overlay var(--tr-dur, 1.5s) cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .tr-overlay-film-burn { animation: tr-film-burn-overlay var(--tr-dur, 1.5s) ease-out forwards; }
 
+@keyframes showcase-orb-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.18);
+    opacity: 0.92;
+  }
+}
+
+@keyframes showcase-float-gentle {
+  0%, 100% {
+    transform: translate3d(0, -50%, 0);
+  }
+  50% {
+    transform: translate3d(0, calc(-50% - 8px), 0);
+  }
+}
+
+.animate-showcase-orb {
+  animation: showcase-orb-drift 8s ease-in-out infinite;
+}
+
+.animate-showcase-float-slow {
+  animation: showcase-float-gentle 5.8s ease-in-out infinite;
+}
+
+.animate-showcase-float-delayed {
+  animation: showcase-float-gentle 6.4s ease-in-out 0.9s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-butterfly-flutter,
   .animate-wing-flap-left,
@@ -952,7 +984,10 @@
   .tr-overlay-dip,
   .tr-overlay-light-leak,
   .tr-overlay-lens-flare,
-  .tr-overlay-film-burn {
+  .tr-overlay-film-burn,
+  .animate-showcase-orb,
+  .animate-showcase-float-slow,
+  .animate-showcase-float-delayed {
     animation: none !important;
   }
 }

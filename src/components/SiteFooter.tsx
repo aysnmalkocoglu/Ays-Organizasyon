@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
 import {
   ChevronDown,
+  Clock,
   MapPin,
   MessageCircle,
+  Music,
   Phone,
+  Share2,
   Sparkles,
   X,
 } from 'lucide-react';
-import { EVENT_CATEGORIES, type EventCategory } from '../types/invitation';
+import { EVENT_CATEGORIES, type EventCategory, type TemplateId } from '../types/invitation';
+import { TemplateShowcaseCarousel } from './TemplateShowcaseCarousel';
 
 type InfoModalId = 'about' | 'privacy' | 'kvkk' | 'terms';
 
 interface SiteFooterProps {
   onSelectCategory: (cat: EventCategory) => void;
+  onSelectTemplate?: (templateId: TemplateId) => void;
 }
 
 const PHONE_DISPLAY = '+90 541 283 18 74';
@@ -21,6 +26,45 @@ const WHATSAPP_URL =
   'https://wa.me/905412831874?text=' +
   encodeURIComponent('Merhaba Davetname, dijital davetiye hakkında bilgi almak istiyorum.');
 const ADDRESS_DISPLAY = 'Edremit / Balıkesir';
+
+const FEATURES = [
+  {
+    icon: Sparkles,
+    title: 'Sinematik Açılışlar',
+    description:
+      'Mühür erimesi, ipek kurdele çözülmesi, perde ve tül animasyonlarıyla film gibi başlayan davet deneyimi.',
+  },
+  {
+    icon: Clock,
+    title: 'Canlı Geri Sayım',
+    description:
+      'Büyük güne kalan gün, saat, dakika ve saniyeyi misafirlerinizin ekranında anlık olarak gösteren zarif sayaç.',
+  },
+  {
+    icon: MapPin,
+    title: 'Mekân & Yol Tarifi',
+    description:
+      'Google, Apple ve Yandex Haritalar üzerinden tek dokunuşla etkinlik mekânına doğrudan yol tarifi ve adres kopyalama.',
+  },
+  {
+    icon: Music,
+    title: 'Müzik & Geçiş Stüdyosu',
+    description:
+      'Romantik ve eğlenceli fon müzikleri, 18 Türkçe yazı tipi ve özelleştirilebilir hız/yoğunlukta geçiş efektleri.',
+  },
+  {
+    icon: Share2,
+    title: 'Tek Linkle Paylaşım',
+    description:
+      'Uygulama indirmeden WhatsApp üzerinden gönderilebilen kısa bağlantı, indirilebilir görsel (PNG) ve takvim dosyası.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Kişiye Özel Tasarım',
+    description:
+      'Hikaye tarzında dokunarak düzenleme, Kişiye Özel şablonlara fotoğraf yükleme ve isimlerden otomatik monogram mührü.',
+  },
+];
 
 const HOW_IT_WORKS = [
   {
@@ -112,7 +156,7 @@ const INFO_CONTENT: Record<
   },
 };
 
-export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
+export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterProps) {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [activeInfoModal, setActiveInfoModal] = useState<InfoModalId | null>(null);
 
@@ -137,7 +181,54 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
   const modalData = activeInfoModal ? INFO_CONTENT[activeInfoModal] : null;
 
   return (
-    <div className="mt-14 w-full sm:mt-20">
+    <div className="mt-12 w-full sm:mt-16">
+      {/* Section 0: Davetello-Style Öne Çıkan Özellikler Showcase */}
+      <section
+        id="ozellikler"
+        aria-labelledby="ozellikler-baslik"
+        className="border-t border-[#EAE3D8] bg-white"
+      >
+        <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 sm:py-16 lg:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#8E7342] uppercase">
+              Neden Davetname?
+            </p>
+            <h2
+              id="ozellikler-baslik"
+              className="mt-2 font-serif text-3xl font-medium leading-tight text-[#1A1613] sm:text-[40px]"
+            >
+              Kâğıt davetiyenin zarafeti, dijitalin hızıyla
+            </h2>
+            <p className="mt-3 text-xs leading-relaxed text-[#675E53] sm:text-[13.5px]">
+              Sade bir bağlantıdan fazlası: her detayı özenle düşünülmüş, tüm cihazlarda
+              akıcı çalışan modern bir davetiye deneyimi.
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {FEATURES.map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <div
+                  key={feat.title}
+                  className="flex flex-col rounded-2xl border border-[#EFEAE0] bg-[#FAF8F4] p-6 transition-all duration-300 hover:border-[#D4C5AA] hover:bg-white hover:shadow-[0_16px_36px_-26px_rgba(26,22,19,0.22)]"
+                >
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5DAC6] bg-white text-[#8E7342] shadow-xs">
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <h3 className="mt-4 font-serif text-[22px] font-medium leading-snug text-[#1A1613]">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#635A4F] sm:text-[12.5px]">
+                    {feat.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Section 1: Nasıl Çalışır? */}
       <section
         id="nasil-calisir"
@@ -229,22 +320,27 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
         </div>
       </section>
 
-      {/* Section 3: Main Dark-Luxury Editorial Footer */}
+      {/* Section 2.5: Animated 3D Template Showcase (matches warm ivory/champagne palette) */}
+      {onSelectTemplate && (
+        <TemplateShowcaseCarousel onSelectTemplate={onSelectTemplate} />
+      )}
+
+      {/* Section 3: Main Warm Editorial Footer (harmonized with site ivory/linen palette) */}
       <footer
         id="iletisim"
-        className="border-t border-[#2E2821] bg-[#161310] pb-[env(safe-area-inset-bottom)] text-[#F4EEE4]"
+        className="border-t border-[#DCD1C0] bg-[linear-gradient(180deg,#EFE8DD_0%,#E8DED0_100%)] pb-[env(safe-area-inset-bottom)] text-[#1A1613]"
       >
         <div className="mx-auto max-w-[1360px] px-5 pt-14 pb-10 sm:px-6 sm:pt-16 lg:px-10">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
             {/* Brand Column */}
             <div className="lg:col-span-4">
               <div className="inline-flex items-center gap-2">
-                <span className="font-serif text-[32px] font-medium leading-none tracking-[0.04em] text-[#FFFBF4]">
+                <span className="font-serif text-[32px] font-medium leading-none tracking-[0.04em] text-[#171513]">
                   Davetname
                 </span>
               </div>
-              <div className="mt-3 h-px w-12 bg-[#C5A56A]/80" />
-              <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#CFC5B6] sm:text-[13px]">
+              <div className="mt-3 h-px w-12 bg-[#8E7342]/75" />
+              <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#5B5247] sm:text-[13px]">
                 Düğün, nikah, baby shower, doğum günü ve kişiye özel kutlamalar için
                 sinematik, zarif ve akıcı dijital davetiyeler.
               </p>
@@ -253,16 +349,16 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5A56A]/60 bg-[#C5A56A]/14 px-5 py-2.5 text-xs font-medium text-[#F5DFB0] transition-colors hover:bg-[#C5A56A] hover:text-[#161310]"
+                className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#171513] px-5 py-2.5 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#2E2822]"
               >
-                <MessageCircle className="h-4 w-4 shrink-0" />
+                <MessageCircle className="h-4 w-4 shrink-0 text-[#DFC48D]" />
                 <span>WhatsApp&apos;tan Bize Ulaşın</span>
               </a>
             </div>
 
             {/* Categories Column */}
             <div className="lg:col-span-2">
-              <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#D7BA83] uppercase">
+              <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#8E7342] uppercase">
                 Koleksiyonlar
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -271,7 +367,7 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                     <button
                       type="button"
                       onClick={() => onSelectCategory(cat.id)}
-                      className="text-xs text-[#D6CEC2] transition-colors hover:text-[#F5DFB0]"
+                      className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                     >
                       {cat.label}
                     </button>
@@ -282,7 +378,7 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
 
             {/* Quick Links & Legal Column (No e-commerce/sales contracts) */}
             <div className="lg:col-span-3">
-              <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#D7BA83] uppercase">
+              <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#8E7342] uppercase">
                 Bilgi & Kurumsal
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -290,7 +386,7 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                   <button
                     type="button"
                     onClick={() => scrollToSection('nasil-calisir')}
-                    className="text-xs text-[#D6CEC2] transition-colors hover:text-[#F5DFB0]"
+                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
                     Nasıl Çalışır?
                   </button>
@@ -299,7 +395,7 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                   <button
                     type="button"
                     onClick={() => scrollToSection('sss')}
-                    className="text-xs text-[#D6CEC2] transition-colors hover:text-[#F5DFB0]"
+                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
                     Sıkça Sorulan Sorular
                   </button>
@@ -308,7 +404,7 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                   <button
                     type="button"
                     onClick={() => setActiveInfoModal('about')}
-                    className="text-xs text-[#D6CEC2] transition-colors hover:text-[#F5DFB0]"
+                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
                     Hakkımızda
                   </button>
@@ -317,7 +413,7 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                   <button
                     type="button"
                     onClick={() => setActiveInfoModal('kvkk')}
-                    className="text-xs text-[#D6CEC2] transition-colors hover:text-[#F5DFB0]"
+                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
                     KVKK Aydınlatma Metni
                   </button>
@@ -326,7 +422,7 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                   <button
                     type="button"
                     onClick={() => setActiveInfoModal('privacy')}
-                    className="text-xs text-[#D6CEC2] transition-colors hover:text-[#F5DFB0]"
+                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
                     Gizlilik Politikası
                   </button>
@@ -335,7 +431,7 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                   <button
                     type="button"
                     onClick={() => setActiveInfoModal('terms')}
-                    className="text-xs text-[#D6CEC2] transition-colors hover:text-[#F5DFB0]"
+                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
                     Kullanım Koşulları
                   </button>
@@ -345,21 +441,23 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
 
             {/* Contact Column */}
             <div className="lg:col-span-3">
-              <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#D7BA83] uppercase">
+              <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#8E7342] uppercase">
                 İletişim
               </h3>
-              <ul className="mt-4 space-y-3.5 text-xs text-[#D6CEC2]">
+              <ul className="mt-4 space-y-3.5 text-xs text-[#4F463C]">
                 <li>
                   <a
                     href={PHONE_HREF}
-                    className="group flex items-start gap-2.5 transition-colors hover:text-[#F5DFB0]"
+                    className="group flex items-start gap-2.5 transition-colors hover:text-[#171513]"
                   >
-                    <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#C5A56A]" />
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D7C9B4] bg-[#FAF8F4] text-[#8E7342]">
+                      <Phone className="h-3.5 w-3.5" />
+                    </span>
                     <span>
-                      <span className="block font-medium text-[#FAF5EB] group-hover:text-[#F5DFB0] tabular-nums">
+                      <span className="block font-medium text-[#171513] group-hover:text-[#8E7342] tabular-nums">
                         {PHONE_DISPLAY}
                       </span>
-                      <span className="text-[11px] text-[#A89E8E]">Telefon & Destek</span>
+                      <span className="text-[11px] text-[#726759]">Telefon & Destek</span>
                     </span>
                   </a>
                 </li>
@@ -369,31 +467,35 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
                     href={WHATSAPP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-start gap-2.5 transition-colors hover:text-[#F5DFB0]"
+                    className="group flex items-start gap-2.5 transition-colors hover:text-[#171513]"
                   >
-                    <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#C5A56A]" />
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D7C9B4] bg-[#FAF8F4] text-[#8E7342]">
+                      <MessageCircle className="h-3.5 w-3.5" />
+                    </span>
                     <span>
-                      <span className="block font-medium text-[#FAF5EB] group-hover:text-[#F5DFB0] tabular-nums">
+                      <span className="block font-medium text-[#171513] group-hover:text-[#8E7342] tabular-nums">
                         {PHONE_DISPLAY}
                       </span>
-                      <span className="text-[11px] text-[#A89E8E]">WhatsApp Hattı</span>
+                      <span className="text-[11px] text-[#726759]">WhatsApp Hattı</span>
                     </span>
                   </a>
                 </li>
 
                 <li className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C5A56A]" />
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D7C9B4] bg-[#FAF8F4] text-[#8E7342]">
+                    <MapPin className="h-3.5 w-3.5" />
+                  </span>
                   <span>
-                    <span className="block font-medium text-[#FAF5EB]">
+                    <span className="block font-medium text-[#171513]">
                       {ADDRESS_DISPLAY}
                     </span>
-                    <span className="text-[11px] text-[#A89E8E]">Türkiye</span>
+                    <span className="text-[11px] text-[#726759]">Türkiye</span>
                   </span>
                 </li>
               </ul>
 
-              <p className="mt-4 inline-flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-[11px] leading-relaxed text-[#C9C0B2]">
-                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D7BA83]" />
+              <p className="mt-4 inline-flex items-start gap-2 rounded-xl border border-[#D9CDBA] bg-[#FAF8F4]/85 px-3 py-2.5 text-[11px] leading-relaxed text-[#5D5348]">
+                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8E7342]" />
                 <span>
                   Şu an siteden online satış yapılmamaktadır; bilgi ve özel tasarım talepleriniz için WhatsApp&apos;tan yazabilirsiniz.
                 </span>
@@ -402,34 +504,34 @@ export function SiteFooter({ onSelectCategory }: SiteFooterProps) {
           </div>
 
           {/* Bottom Copyright Bar */}
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-[11px] text-[#A69C8D] sm:flex-row">
+          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#D6C9B7] pt-6 text-[11px] text-[#6C6154] sm:flex-row">
             <p>© {new Date().getFullYear()} Davetname · {ADDRESS_DISPLAY}. Tüm hakları saklıdır.</p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={() => setActiveInfoModal('about')}
-                className="transition-colors hover:text-[#F5DFB0]"
+                className="transition-colors hover:text-[#171513]"
               >
                 Hakkımızda
               </button>
               <button
                 type="button"
                 onClick={() => setActiveInfoModal('kvkk')}
-                className="transition-colors hover:text-[#F5DFB0]"
+                className="transition-colors hover:text-[#171513]"
               >
                 KVKK
               </button>
               <button
                 type="button"
                 onClick={() => setActiveInfoModal('privacy')}
-                className="transition-colors hover:text-[#F5DFB0]"
+                className="transition-colors hover:text-[#171513]"
               >
                 Gizlilik
               </button>
               <button
                 type="button"
                 onClick={() => setActiveInfoModal('terms')}
-                className="transition-colors hover:text-[#F5DFB0]"
+                className="transition-colors hover:text-[#171513]"
               >
                 Koşullar
               </button>

@@ -11,6 +11,7 @@ import {
   Sparkles,
   Trash2,
   Type,
+  Upload,
   Volume2,
   VolumeX,
   Wand2,
@@ -35,6 +36,8 @@ import {
 import { TemplateOverlayEffects } from './templates/TemplateOverlayEffects';
 import { CountdownTimer } from './CountdownTimer';
 import { compressUploadedPhoto } from '../utils/photoUpload';
+import type { CustomAudioSummary } from './StudioForm';
+import type { MusicMood } from '../types/invitation';
 
 type EditableField = 'names' | 'subtitle' | 'date' | 'time' | 'venue' | 'eventType';
 type ActiveTool = 'none' | 'font' | 'color' | 'effect' | 'music' | 'eventType';
@@ -44,11 +47,15 @@ interface StoryEditorModalProps {
   template: TemplateDefinition;
   data: InvitationData;
   soundOn: boolean;
+  customAudioInfo?: CustomAudioSummary | null;
   isGenerating: boolean;
   aiError: string | null;
   onClose: () => void;
   onChange: (patch: Partial<InvitationData>) => void;
   onSelectMusicTrack: (trackId: MusicTrackId) => void;
+  onSelectCustomMusic?: () => void;
+  onUploadCustomAudio?: (file: File) => Promise<void>;
+  onRemoveCustomAudio?: () => Promise<void>;
   onToggleSound: () => void;
   onGenerateCopy: () => void;
   onOpenAnimationPanel: () => void;
@@ -96,11 +103,15 @@ export function StoryEditorModal({
   template,
   data,
   soundOn,
+  customAudioInfo = null,
   isGenerating,
   aiError,
   onClose,
   onChange,
   onSelectMusicTrack,
+  onSelectCustomMusic,
+  onUploadCustomAudio,
+  onRemoveCustomAudio,
   onToggleSound,
   onGenerateCopy,
   onOpenAnimationPanel,
@@ -115,10 +126,29 @@ export function StoryEditorModal({
   );
   const [draftValue, setDraftValue] = useState('');
   const [activeTool, setActiveTool] = useState<ActiveTool>('none');
+  const [musicMood, setMusicMood] = useState<MusicMood | 'all'>('all');
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const audioInputRef = useRef<HTMLInputElement | null>(null);
   const textInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+
+  const handleStoryAudioChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !onUploadCustomAudio) return;
+    setIsUploadingAudio(true);
+    try {
+      await onUploadCustomAudio(file);
+    } catch (err) {
+      onNotify(
+        err instanceof Error ? err.message : 'Ses dosyası yüklenemedi.'
+      );
+    } finally {
+      setIsUploadingAudio(false);
+    }
+  };
 
   const canUploadPhoto = Boolean(
     template.supportsCustomPhoto && template.categories.includes('Kişiye Özel')
@@ -731,20 +761,104 @@ export function StoryEditorModal({
 
             {activeTool === 'music' && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-white/80">Fon Müziği</span>
-                  <button
-                    type="button"
-                    onClick={onToggleSound}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium text-white hover:bg-white/25"
-                  >
-                    {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                    <span>{soundOn ? 'Sesi Kapat' : 'Çal'}</span>
-                  </button>
+                <input
+                  ref={audioInputRef}
+                  type="file"
+                  accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.webm"
+                  onChange={handleStoryAudioChange}
+                  className="sr-only"
+                  aria-label="Kendi müziğini yükle"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-white/85">
+                    Fon Müziği ({MUSIC_TRACKS.length} hazır)
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {onUploadCustomAudio && (
+                      <button
+                        type="button"
+                        onClick={() => audioInputRef.current?.click()}
+                        disabled={isUploadingAudio}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#DFC48D]/50 bg-[#DFC48D]/18 px-2.5 py-1 text-[11px] font-medium text-[#F2D9A6] hover:bg-[#DFC48D]/28 disabled:opacity-60"
+                      >
+                        {isUploadingAudio ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Upload className="h-3 w-3" />
+                        )}
+                        <span>Müzik Yükle</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onToggleSound}
+                      className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/25"
+                    >
+                      {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                      <span>{soundOn ? 'Kapat' : 'Çal'}</span>
+                    </button>
+                  </div>
                 </div>
+
+                {/* Mood Filter Chips */}
+                <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+                  {(
+                    [
+                      { id: 'all', label: 'Tümü' },
+                      { id: 'romantic', label: 'Romantik' },
+                      { id: 'cinematic', label: 'Sinematik' },
+                      { id: 'fun', label: 'Eğlenceli' },
+                    ] as const
+                  ).map((tab) => {
+                    const active = musicMood === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setMusicMood(tab.id)}
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium transition-colors ${
+                          active
+                            ? 'bg-[#DFC48D] text-[#171513]'
+                            : 'bg-white/10 text-white/75 hover:bg-white/20'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-                  {MUSIC_TRACKS.map((track) => {
-                    const active = (data.musicTrack ?? 'music-box') === track.id;
+                  {customAudioInfo && (
+                    <div
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1 text-xs font-medium transition-colors ${
+                        customAudioInfo.active
+                          ? 'bg-white text-[#171513]'
+                          : 'bg-white/16 text-[#F2D9A6] hover:bg-white/25'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onSelectCustomMusic?.()}
+                        className="max-w-[140px] truncate"
+                      >
+                        {customAudioInfo.name}
+                      </button>
+                      {onRemoveCustomAudio && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveCustomAudio()}
+                          aria-label="Özel müziği kaldır"
+                          className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-black/15"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {MUSIC_TRACKS.filter((t) => musicMood === 'all' || t.mood === musicMood).map((track) => {
+                    const active = !customAudioInfo?.active && (data.musicTrack ?? 'music-box') === track.id;
                     return (
                       <button
                         key={track.id}

@@ -134,6 +134,9 @@ export interface InvitationData {
   fontFamily: InvitationFontId;
   animationAddon: AnimationAddonId;
   musicTrack?: MusicTrackId;
+  customMusicName?: string;
+  customMusicUrl?: string;
+  useCustomMusic?: boolean;
   showSideChoiceIntro?: boolean;
   showCountdown?: boolean;
   customPhoto?: string;
@@ -225,6 +228,7 @@ export const ASSETS = {
 } as const;
 
 export const MUSIC_TRACKS: MusicTrackOption[] = [
+  // Romantik
   {
     id: 'music-box',
     mood: 'romantic',
@@ -244,6 +248,44 @@ export const MUSIC_TRACKS: MusicTrackOption[] = [
     subtitle: 'Yumuşak arpejler',
   },
   {
+    id: 'violin-romance',
+    mood: 'romantic',
+    label: 'Keman Romansı',
+    subtitle: 'Duygusal yaylı ezgi',
+  },
+  {
+    id: 'sunset-guitar',
+    mood: 'romantic',
+    label: 'Akustik Gitar',
+    subtitle: 'Sıcak gün batımı',
+  },
+  // Sinematik
+  {
+    id: 'canon-strings',
+    mood: 'cinematic',
+    label: 'Nikah Yaylıları',
+    subtitle: 'Görkemli tören akışı',
+  },
+  {
+    id: 'cinema-chimes',
+    mood: 'cinematic',
+    label: 'Sinema Çanları',
+    subtitle: 'Işıltılı açılış',
+  },
+  {
+    id: 'moonlight-celesta',
+    mood: 'cinematic',
+    label: 'Ay Işığı Celesta',
+    subtitle: 'Büyülü gece tınısı',
+  },
+  {
+    id: 'royal-organ',
+    mood: 'cinematic',
+    label: 'Klasik Tören',
+    subtitle: 'Asil armoni',
+  },
+  // Eğlenceli
+  {
     id: 'garden-ukulele',
     mood: 'fun',
     label: 'Bahçe Neşesi',
@@ -260,6 +302,18 @@ export const MUSIC_TRACKS: MusicTrackOption[] = [
     mood: 'fun',
     label: 'Neşeli Kutlama',
     subtitle: 'Köpüklü parti tınısı',
+  },
+  {
+    id: 'breeze-kalimba',
+    mood: 'fun',
+    label: 'Tatlı Kalimba',
+    subtitle: 'Hafif ve neşeli',
+  },
+  {
+    id: 'bossa-garden',
+    mood: 'fun',
+    label: 'Bahçe Bossa',
+    subtitle: 'Zarif yaz ritmi',
   },
 ];
 

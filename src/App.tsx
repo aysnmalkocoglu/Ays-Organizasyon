@@ -68,6 +68,14 @@ import {
   type DecodedSharedInvitation,
 } from './utils/share';
 import { melodyPlayer } from './utils/audio';
+import {
+  deleteCustomAudio,
+  deriveNameFromAudioUrl,
+  formatAudioSize,
+  isValidCustomAudioUrl,
+  loadCustomAudio,
+  saveCustomAudio,
+} from './utils/customAudio';
 
 const STORAGE_DRAFTS_KEY = 'davetname_drafts_v3';
 const STORAGE_SELECTED_KEY = 'davetname_selected_template_v3';
@@ -135,6 +143,13 @@ export default function App() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [localCustomAudio, setLocalCustomAudio] = useState<{
+    templateId: TemplateId;
+    url: string;
+    name: string;
+    sizeLabel: string;
+  } | null>(null);
+  const localAudioUrlRef = useRef<string | null>(null);
 
   const activeTemplate = useMemo(
     () => TEMPLATES.find((t) => t.id === activeTemplateId) ?? TEMPLATES[0],
@@ -193,12 +208,60 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    loadCustomAudio(activeTemplateId).then((record) => {
+      if (cancelled) return;
+      if (localAudioUrlRef.current) {
+        URL.revokeObjectURL(localAudioUrlRef.current);
+        localAudioUrlRef.current = null;
+      }
+      if (record) {
+        const objectUrl = URL.createObjectURL(record.blob);
+        localAudioUrlRef.current = objectUrl;
+        setLocalCustomAudio({
+          templateId: activeTemplateId,
+          url: objectUrl,
+          name: record.name,
+          sizeLabel: formatAudioSize(record.size),
+        });
+      } else {
+        setLocalCustomAudio(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTemplateId]);
+
+  const savedLocalAudioForActive =
+    localCustomAudio && localCustomAudio.templateId === activeTemplateId
+      ? localCustomAudio
+      : null;
+
+  const availableCustomAudioSrc = savedLocalAudioForActive
+    ? savedLocalAudioForActive.url
+    : activeData.customMusicUrl && isValidCustomAudioUrl(activeData.customMusicUrl)
+      ? activeData.customMusicUrl
+      : null;
+
+  const effectiveCustomAudioSrc = sharedGuest
+    ? sharedGuest.data.useCustomMusic !== false &&
+      sharedGuest.data.customMusicUrl &&
+      isValidCustomAudioUrl(sharedGuest.data.customMusicUrl)
+      ? sharedGuest.data.customMusicUrl
+      : null
+    : activeData.useCustomMusic !== false
+      ? availableCustomAudioSrc
+      : null;
+
+  useEffect(() => {
     setAiError(null);
     const track = sharedGuest
       ? sharedGuest.data.musicTrack ?? 'music-box'
       : activeData.musicTrack ?? 'music-box';
     melodyPlayer.setTrack(track);
-  }, [activeTemplateId, activeData.musicTrack, sharedGuest]);
+    melodyPlayer.setCustomAudio(effectiveCustomAudioSrc);
+  }, [activeTemplateId, activeData.musicTrack, effectiveCustomAudioSrc, sharedGuest]);
 
   useEffect(() => {
     if (!isFullScreenPreview) return;
@@ -219,6 +282,10 @@ export default function App() {
   useEffect(() => {
     return () => {
       melodyPlayer.dispose();
+      if (localAudioUrlRef.current) {
+        URL.revokeObjectURL(localAudioUrlRef.current);
+        localAudioUrlRef.current = null;
+      }
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
@@ -230,15 +297,83 @@ export default function App() {
       melodyPlayer.stop();
       setSoundOn(false);
     } else {
-      melodyPlayer.start(activeData.musicTrack ?? 'music-box');
+      melodyPlayer.start(activeData.musicTrack ?? 'music-box', effectiveCustomAudioSrc);
       setSoundOn(true);
     }
   };
 
   const handleSelectMusicTrack = (trackId: MusicTrackId) => {
-    handleFieldChange({ musicTrack: trackId });
-    melodyPlayer.start(trackId);
+    handleFieldChange({ musicTrack: trackId, useCustomMusic: false });
+    melodyPlayer.start(trackId, null);
     setSoundOn(true);
+  };
+
+  const handleSelectCustomMusic = () => {
+    if (!availableCustomAudioSrc) return;
+    handleFieldChange({ useCustomMusic: true });
+    melodyPlayer.start(activeData.musicTrack ?? 'music-box', availableCustomAudioSrc);
+    setSoundOn(true);
+  };
+
+  const handleUploadCustomAudio = async (file: File) => {
+    const record = await saveCustomAudio(activeTemplateId, file);
+    if (localAudioUrlRef.current) {
+      URL.revokeObjectURL(localAudioUrlRef.current);
+    }
+    const objectUrl = URL.createObjectURL(record.blob);
+    localAudioUrlRef.current = objectUrl;
+    setLocalCustomAudio({
+      templateId: activeTemplateId,
+      url: objectUrl,
+      name: record.name,
+      sizeLabel: formatAudioSize(record.size),
+    });
+    handleFieldChange({
+      customMusicName: record.name,
+      customMusicUrl: undefined,
+      useCustomMusic: true,
+    });
+    melodyPlayer.start(activeData.musicTrack ?? 'music-box', objectUrl);
+    setSoundOn(true);
+    showToast(`"${record.name}" müziği eklendi ve çalınıyor.`);
+  };
+
+  const handleSetCustomAudioUrl = async (rawUrl: string) => {
+    const trimmed = rawUrl.trim();
+    if (!isValidCustomAudioUrl(trimmed)) {
+      throw new Error('Lütfen https:// ile başlayan geçerli bir ses bağlantısı girin.');
+    }
+    await deleteCustomAudio(activeTemplateId);
+    if (localAudioUrlRef.current) {
+      URL.revokeObjectURL(localAudioUrlRef.current);
+      localAudioUrlRef.current = null;
+    }
+    setLocalCustomAudio(null);
+    const displayName = deriveNameFromAudioUrl(trimmed);
+    handleFieldChange({
+      customMusicUrl: trimmed,
+      customMusicName: displayName,
+      useCustomMusic: true,
+    });
+    melodyPlayer.start(activeData.musicTrack ?? 'music-box', trimmed);
+    setSoundOn(true);
+    showToast('Ses bağlantısı eklendi.');
+  };
+
+  const handleRemoveCustomAudio = async () => {
+    await deleteCustomAudio(activeTemplateId);
+    if (localAudioUrlRef.current) {
+      URL.revokeObjectURL(localAudioUrlRef.current);
+      localAudioUrlRef.current = null;
+    }
+    setLocalCustomAudio(null);
+    handleFieldChange({
+      customMusicName: undefined,
+      customMusicUrl: undefined,
+      useCustomMusic: false,
+    });
+    melodyPlayer.setCustomAudio(null);
+    showToast('Özel müzik kaldırıldı.');
   };
 
   const handleFieldChange = (patch: Partial<InvitationData>) => {
@@ -426,7 +561,15 @@ export default function App() {
           melodyPlayer.stop();
           setSoundOn(false);
         } else {
-          melodyPlayer.start(tplData.musicTrack ?? 'music-box');
+          const customSrc =
+            tplData.useCustomMusic !== false
+              ? sharedGuest
+                ? tplData.customMusicUrl && isValidCustomAudioUrl(tplData.customMusicUrl)
+                  ? tplData.customMusicUrl
+                  : null
+                : availableCustomAudioSrc
+              : null;
+          melodyPlayer.start(tplData.musicTrack ?? 'music-box', customSrc);
           setSoundOn(true);
         }
       },
@@ -560,12 +703,12 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen w-full overflow-x-hidden bg-[#F7F5F2] text-[#171513] ${
+      className={`min-h-screen w-full overflow-x-hidden bg-[#FAF8F4] text-[#1A1613] ${
         activeView === 'editor' ? 'pb-24' : ''
       }`}
     >
       {/* Centered Brand Header with Left 3-Line Menu Trigger */}
-      <header className="sticky top-0 z-40 border-b border-[#E4DFD7]/90 bg-[#F7F5F2]/92 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#EAE3D8]/90 bg-[#FAF8F4]/92 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
         <div className="mx-auto grid h-16 max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 lg:px-10">
           {/* Left Zone: 3-line category drawer button */}
           <div className="flex items-center justify-start">
@@ -623,7 +766,10 @@ export default function App() {
               onSelectCategory={handleSelectCategory}
               onSelectTemplate={handleTemplateSwitch}
             />
-            <SiteFooter onSelectCategory={handleSelectCategory} />
+            <SiteFooter
+              onSelectCategory={handleSelectCategory}
+              onSelectTemplate={handleTemplateSwitch}
+            />
           </>
         ) : (
           /* Isolated Editor View — zero other templates visible above or below */
@@ -826,8 +972,29 @@ export default function App() {
                   isGenerating={isGenerating}
                   aiError={aiError}
                   soundOn={soundOn}
+                  customAudioInfo={
+                    savedLocalAudioForActive
+                      ? {
+                          source: 'file',
+                          name: savedLocalAudioForActive.name,
+                          detail: savedLocalAudioForActive.sizeLabel,
+                          active: activeData.useCustomMusic !== false,
+                        }
+                      : activeData.customMusicUrl && isValidCustomAudioUrl(activeData.customMusicUrl)
+                        ? {
+                            source: 'url',
+                            name: activeData.customMusicName || 'Özel Müzik Bağlantısı',
+                            detail: 'Paylaşılabilir bağlantı',
+                            active: activeData.useCustomMusic !== false,
+                          }
+                        : null
+                  }
                   onChange={handleFieldChange}
                   onSelectMusicTrack={handleSelectMusicTrack}
+                  onSelectCustomMusic={handleSelectCustomMusic}
+                  onUploadCustomAudio={handleUploadCustomAudio}
+                  onSetCustomAudioUrl={handleSetCustomAudioUrl}
+                  onRemoveCustomAudio={handleRemoveCustomAudio}
                   onToggleSound={handleToggleSound}
                   onGenerateCopy={handleGenerateCopy}
                   onResetDefaults={handleResetDefaults}
@@ -966,11 +1133,31 @@ export default function App() {
         template={activeTemplate}
         data={activeData}
         soundOn={soundOn}
+        customAudioInfo={
+          savedLocalAudioForActive
+            ? {
+                source: 'file',
+                name: savedLocalAudioForActive.name,
+                detail: savedLocalAudioForActive.sizeLabel,
+                active: activeData.useCustomMusic !== false,
+              }
+            : activeData.customMusicUrl && isValidCustomAudioUrl(activeData.customMusicUrl)
+              ? {
+                  source: 'url',
+                  name: activeData.customMusicName || 'Özel Müzik Bağlantısı',
+                  detail: 'Paylaşılabilir bağlantı',
+                  active: activeData.useCustomMusic !== false,
+                }
+              : null
+        }
         isGenerating={isGenerating}
         aiError={aiError}
         onClose={() => setIsStoryEditorOpen(false)}
         onChange={handleFieldChange}
         onSelectMusicTrack={handleSelectMusicTrack}
+        onSelectCustomMusic={handleSelectCustomMusic}
+        onUploadCustomAudio={handleUploadCustomAudio}
+        onRemoveCustomAudio={handleRemoveCustomAudio}
         onToggleSound={handleToggleSound}
         onGenerateCopy={handleGenerateCopy}
         onOpenAnimationPanel={() => setIsAnimationPanelOpen(true)}
