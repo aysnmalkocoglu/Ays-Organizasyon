@@ -1,0 +1,44 @@
+{
+  "api": {
+    "tooManyRequests": "Es wurden zu viele Anfragen gesendet. Bitte versuchen Sie es in Kürze erneut.",
+    "serverUnreachable": "Der Server konnte nicht erreicht werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "generic": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+  },
+  "share": {
+    "shortLinkExpired": "Dieser Kurzlink wurde nicht gefunden oder ist abgelaufen.",
+    "calendarInvalidDate": "Das Datumsformat konnte nicht gelesen werden; bitte geben Sie Tag, Monat und Jahr ein.",
+    "calendarMissingTimezone": "Bitte wählen Sie eine Zeitzone für die Veranstaltung aus, um eine Kalenderdatei (.ics) zu erstellen.",
+    "calendarDstError": "Die Kalenderdatei konnte nicht erstellt werden, da die gewählte Uhrzeit in eine Zeitumstellung fällt.",
+    "calendarFailed": "Die Kalenderdatei konnte nicht erstellt werden."
+  },
+  "audio": {
+    "invalidUrl": "Bitte geben Sie einen gültigen Audio-Link ein, der mit https:// beginnt.",
+    "storageUnsupported": "Dieser Browser unterstützt keine lokale Audiospeicherung.",
+    "dbOpenFailed": "Die Audiodatenbank konnte nicht geöffnet werden.",
+    "fileRequired": "Bitte wählen Sie eine Audiodatei aus.",
+    "unsupportedFormat": "Unterstützte Audioformate: MP3, M4A, WAV, OGG, AAC oder WebM.",
+    "emptyFile": "Die ausgewählte Datei scheint leer zu sein.",
+    "fileTooLarge": "Die Audiodatei darf höchstens 15 MB groß sein.",
+    "saveFailed": "Die Audiodatei konnte nicht im Browser gespeichert werden.",
+    "uploadFailed": "Beim Hochladen der Audiodatei ist ein Problem aufgetreten.",
+    "uploadShortFailed": "Audiodatei konnte nicht hochgeladen werden.",
+    "linkFailed": "Audio-Link konnte nicht hinzugefügt werden."
+  },
+  "photo": {
+    "unsupportedFormat": "Bitte wählen Sie ein Foto im Format JPG, PNG oder WebP aus.",
+    "fileTooLarge": "Das Foto ist zu groß (maximal 18 MB).",
+    "loadFailed": "Das Foto konnte nicht gelesen werden. Bitte versuchen Sie ein anderes Bild.",
+    "canvasUnsupported": "Ihr Browser unterstützt keine Bildverarbeitung.",
+    "uploadFailed": "Beim Hochladen des Fotos ist ein Problem aufgetreten.",
+    "uploadShortFailed": "Foto konnte nicht hochgeladen werden."
+  },
+  "export": {
+    "pngFailed": "Das Bild konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "canvasUnsupported": "Das Bild konnte nicht erstellt werden.",
+    "pngEncodeFailed": "Die PNG-Datei konnte nicht erstellt werden.",
+    "previewFailed": "Die Bildvorschau konnte nicht erstellt werden.",
+    "downloadFailed": "Das Bild konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.",
+    "downloadShortFailed": "Das Bild konnte nicht heruntergeladen werden.",
+    "shareFailed": "Das Bild konnte nicht geteilt werden."
+  }
+}

@@ -1,0 +1,522 @@
+{
+  "form": {
+    "panelAriaLabel": "Einladungs-Personalisierungsbereich",
+    "eyebrow": "Personalisieren",
+    "resetTitle": "Beispieldaten dieser Vorlage wiederherstellen",
+    "names": "Namen",
+    "namesPlaceholder": "z. B. Elif & Mert",
+    "monogramGenerated": "Umschlagsiegel automatisch erstellt:",
+    "eventType": "Veranstaltungsart",
+    "subtitle": "Einladungstext",
+    "subtitleLabel": "Unterzeile (Einladungstext)",
+    "subtitlePlaceholder": "Ihre kurze und herzliche Einladungsnachricht...",
+    "date": "Datum",
+    "datePlaceholder": "z. B. 12. Juni 2027",
+    "time": "Uhrzeit",
+    "timePlaceholder": "z. B. Samstag, 19:00 Uhr",
+    "venue": "Ort / Adresse",
+    "venueLabel": "Veranstaltungsort",
+    "venuePlaceholder": "z. B. Yalı Bahçesi - Istanbul",
+    "themeColor": "Themenfarbe",
+    "customThemeColor": "Eigene Themenfarbe wählen",
+    "backgroundColor": "Hintergrundfarbe",
+    "backgroundColorAria": "Hintergrund: {{label}}",
+    "customBackgroundColor": "Eigene Hintergrundfarbe wählen",
+    "showCountdown": "Live-Countdown",
+    "countdownLabel": "Countdown-Zähler",
+    "countdownAutoHint": "Wird nach Eingabe eines Datums automatisch berechnet",
+    "countdown": {
+      "today": "Die Veranstaltung ist heute!",
+      "past": "Dieses Datum liegt in der Vergangenheit",
+      "hoursLeft": "Noch {{hours}} Std. {{minutes}} Min. bis zur Veranstaltung",
+      "daysLeft": "Noch {{days}} T. {{hours}} Std. bis zur Veranstaltung"
+    },
+    "showSideChoiceIntro": "Seitenwahl-Vorhang",
+    "sideChoiceLabel": "Auswahl Braut- / Bräutigamseite bei der Eröffnung",
+    "sideChoiceHint": "Startet mit einer animierten Vorhangöffnung",
+    "photoUpload": "Foto hochladen",
+    "photoSectionTitle": "Einladungsfoto",
+    "photoSectionHint": "Erscheint auf der letzten Seite",
+    "photoInputAria": "Einladungsfoto hochladen",
+    "photoAlt": "Hochgeladenes Foto",
+    "photoPreparing": "Wird vorbereitet...",
+    "photoPreparingFull": "Foto wird vorbereitet...",
+    "photoChange": "Foto ändern",
+    "photoRemove": "Foto entfernen",
+    "photoDropHint": "Wählen Sie ein Foto aus Ihrer Galerie (erscheint auf der letzten Seite)",
+    "fontSectionLabel": "Schriftart",
+    "fontOptionsCount": "{{count}} Optionen",
+    "fontOptionsCount_one": "{{count}} Option",
+    "fontOptionsCount_other": "{{count}} Optionen",
+    "fontDiscoverHint": "{{label}} · Alle Schriftarten entdecken",
+    "fontChange": "Ändern",
+    "transitionCardTitle": "Übergangseffekt & Geschwindigkeit",
+    "transitionIntensitySummary": "Intensität {{value}} %",
+    "select": "Auswählen",
+    "addonLabel": "Animations-Effekt",
+    "footerLiveNote": "Alle Änderungen werden live auf der Einladungskarte aktualisiert und in Ihrem Browser gespeichert.",
+    "resetDefaults": "Auf Standard zurücksetzen",
+    "invitationLanguageLabel": "Sprache der Einladung",
+    "invitationLanguageHint": "Gilt nur für die Einladung",
+    "sampleRefresh": {
+      "triggerButton": "Beispieltexte in dieser Sprache laden",
+      "confirmTitle": "Beispieltexte auf {{language}} laden?",
+      "confirmBodyEdited": "Ihre bearbeiteten Felder für Namen, Einladungstext, Datum, Uhrzeit und Ort werden durch Beispieltexte in dieser Sprache ersetzt.",
+      "confirmBodyClean": "Die Felder für Namen, Einladungstext, Datum, Uhrzeit und Ort werden mit den Beispieltexten in dieser Sprache ausgefüllt.",
+      "preserveNotice": "Foto, Musik, Schriftart, Farben, Animationen und Zeitzone bleiben erhalten.",
+      "confirmAction": "Beispieltexte aktualisieren",
+      "cancelAction": "Abbrechen",
+      "toastSuccess": "Beispieltexte der Einladung wurden in der gewählten Sprache aktualisiert."
+    },
+    "timeZoneLabel": "Zeitzone der Veranstaltung (IANA)",
+    "timeZoneHint": "Weltweiter Countdown",
+    "timeZonePlaceholder": "Zeitzone auswählen (optional)",
+    "scheduleValidation": {
+      "missing-date": "Geben Sie ein Veranstaltungsdatum für den Countdown ein.",
+      "invalid-date": "Das eingegebene Datum ist kein gültiger Kalendertag.",
+      "ambiguous-date": "Mehrdeutiges Datumsformat (z. B. 05/06/2027). Schreiben Sie den Monatsnamen oder JJJJ-MM-TT.",
+      "missing-time": "Geben Sie eine Startzeit für den Countdown ein (z. B. 19:00).",
+      "invalid-time": "Die eingegebene Uhrzeit ist ungültig (00:00–23:59).",
+      "ambiguous-time": "Mehrere Uhrzeiten erkannt; geben Sie eine einzelne Startzeit an.",
+      "missing-timezone": "Wählen Sie eine Zeitzone für einen exakten Countdown aus.",
+      "invalid-timezone": "Die ausgewählte Zeitzone ist keine gültige IANA-Kennung.",
+      "dst-non-existent": "Diese Ortszeit existiert wegen der Sommerzeitumstellung nicht.",
+      "dst-ambiguous": "Diese Ortszeit ist wegen der Zeitumstellung zweideutig.",
+      "missing-timezone-hint": "Wählen Sie eine Zeitzone, damit Gäste weltweit denselben exakten Countdown sehen."
+    },
+    "messageOptions": {
+      "groupAria": "Optionen für den Einladungstext",
+      "hint": "Wählen Sie einen fertigen Text oder schreiben Sie Ihre eigene Nachricht.",
+      "tones": {
+        "classic": "Klassisch",
+        "emotional": "Emotional",
+        "warm": "Herzlich"
+      },
+      "customTitle": "Ich möchte meinen eigenen Text schreiben",
+      "customDescription": "Verfassen Sie Ihren eigenen Einladungstext oder bearbeiten Sie die Auswahl.",
+      "storyPickerLabel": "Fertige Texte oder eigene Nachricht"
+    }
+  },
+  "eventTypes": {
+    "Düğün": "Hochzeit",
+    "Nikah": "Standesamtliche Trauung",
+    "Nişan": "Verlobung",
+    "Söz": "Verlobungsversprechen",
+    "Kına": "Henna-Abend",
+    "Baby Shower": "Babyparty",
+    "Doğum Günü": "Geburtstag",
+    "Özel Kutlama": "Besondere Feier"
+  },
+  "swatches": {
+    "theme": {
+      "champagne": "Champagner",
+      "eucalyptus": "Eukalyptus",
+      "olive": "Olivengarten",
+      "sky": "Himmelblau",
+      "blush": "Zartrosa",
+      "burgundy": "Bordeaux",
+      "slate": "Nachtblau"
+    },
+    "background": {
+      "cream": "Cremepapier",
+      "ivory": "Elfenbein",
+      "mist": "Nebelgrau",
+      "sage": "Salbei",
+      "powder": "Puder",
+      "ice": "Eisblau",
+      "night": "Nacht"
+    }
+  },
+  "music": {
+    "title": "Hintergrundmusik",
+    "panelTitle": "Einladungsmusik",
+    "presetCount": "({{count}} Melodien)",
+    "presetCount_one": "({{count}} Melodie)",
+    "presetCount_other": "({{count}} Melodien)",
+    "listen": "Anhören",
+    "stop": "Stopp",
+    "allMood": "Alle",
+    "moods": {
+      "romantic": "Romantisch",
+      "cinematic": "Kinoreif",
+      "fun": "Verspielt"
+    },
+    "tracks": {
+      "music-box": {
+        "label": "Spieluhr",
+        "subtitle": "Zart und nostalgisch"
+      },
+      "piano-waltz": {
+        "label": "Klavierwalzer",
+        "subtitle": "Warmer 3/4-Takt"
+      },
+      "harp-serenade": {
+        "label": "Nachtharfe",
+        "subtitle": "Sanfte Arpeggien"
+      },
+      "violin-romance": {
+        "label": "Violinromanze",
+        "subtitle": "Gefühlvolle Streichermelodie"
+      },
+      "sunset-guitar": {
+        "label": "Akustikgitarre",
+        "subtitle": "Warme Abendstimmung"
+      },
+      "canon-strings": {
+        "label": "Trauungsstreicher",
+        "subtitle": "Feierlicher Einzug"
+      },
+      "cinema-chimes": {
+        "label": "Kinoglocken",
+        "subtitle": "Glitzernde Eröffnung"
+      },
+      "moonlight-celesta": {
+        "label": "Mondlicht-Celesta",
+        "subtitle": "Zauberhafter Nachtklang"
+      },
+      "royal-organ": {
+        "label": "Klassische Zeremonie",
+        "subtitle": "Edle Harmonie"
+      },
+      "garden-ukulele": {
+        "label": "Gartenfreude",
+        "subtitle": "Lebendiger Akustikrhythmus"
+      },
+      "party-marimba": {
+        "label": "Feier-Marimba",
+        "subtitle": "Fröhlich und schwungvoll"
+      },
+      "confetti-swing": {
+        "label": "Fröhliche Feier",
+        "subtitle": "Spritziger Partyklang"
+      },
+      "breeze-kalimba": {
+        "label": "Zarte Kalimba",
+        "subtitle": "Leicht und heiter"
+      },
+      "bossa-garden": {
+        "label": "Garten-Bossa",
+        "subtitle": "Eleganter Sommerrhythmus"
+      }
+    },
+    "custom": {
+      "sectionTitle": "Eigene Musik hinzufügen",
+      "formatsHint": "MP3 / M4A / WAV",
+      "inputAria": "Eigene Musikdatei hochladen",
+      "uploadButton": "Datei hochladen",
+      "uploadFromDevice": "Musik vom Gerät hochladen",
+      "replaceFile": "Datei ersetzen",
+      "uploading": "Wird hinzugefügt...",
+      "linkButton": "Link",
+      "addButton": "Hinzufügen",
+      "urlPlaceholder": "https://... Audiodatei-Link",
+      "urlInputPlaceholder": "https://.../musik.mp3",
+      "activePrefix": "Aktiv · ",
+      "tapToSelectPrefix": "Zum Auswählen tippen · ",
+      "remove": "Entfernen",
+      "removeAria": "Eigene Musik entfernen",
+      "defaultLinkName": "Eigener Musik-Link",
+      "shareableLinkDetail": "Teilbarer Link",
+      "storageNote": "Vom Gerät hochgeladene Dateien werden in diesem Browser gespeichert (max. 15 MB). Bei geteilten Kurzlinks wird ein direkter HTTPS-Audio-Link oder die gewählte Melodie abgespielt."
+    }
+  },
+  "fonts": {
+    "title": "Schriftart",
+    "presetsTitle": "Stilvorschläge",
+    "dialogAria": "Schriftart und Textstile",
+    "closePanelAria": "Schriftarten-Panel schließen",
+    "tabs": {
+      "fonts": "Schriftart",
+      "styles": "Textstile"
+    },
+    "searchPlaceholder": "z. B. „Kalligrafie“, „Playfair“ oder „Modern“ suchen",
+    "livePreview": "Live-Vorschau · {{family}}",
+    "activeHeading": "Ausgewählte Schriftart",
+    "recommendedHeading": "Empfohlene Schriftarten",
+    "allHeading": "Alle Schriftarten",
+    "emptyTitle": "Keine Schriftarten gefunden, die Ihrer Suche entsprechen.",
+    "showAll": "Alle anzeigen",
+    "stylesHint": "Wenden Sie mit einem Fingertipp eine stimmige Schriftart- und Farbkombination auf Ihre Einladung an.",
+    "done": "Fertig",
+    "categories": {
+      "all": "Alle",
+      "serif": "Serifen",
+      "script": "Kalligrafie",
+      "sans": "Modern",
+      "display": "Klassisch"
+    },
+    "items": {
+      "cormorant": "Elegante Serife",
+      "playfair": "Klassisch Editorial",
+      "lora": "Weiche Serife",
+      "eb-garamond": "Edle Buchschrift",
+      "bodoni-moda": "Modemagazin",
+      "libre-baskerville": "Zeitlos",
+      "great-vibes": "Feine Schreibschrift",
+      "alex-brush": "Pinselkalligrafie",
+      "parisienne": "Romantische Signatur",
+      "allura": "Fließende Schrift",
+      "sacramento": "Minimale Signatur",
+      "jakarta": "Modern & Schlicht",
+      "dm-sans": "Klar & Minimal",
+      "montserrat": "Geometrisch Elegant",
+      "outfit": "Zeitgemäß",
+      "cinzel": "Palast-Überschrift",
+      "marcellus": "Klassisch Monumental",
+      "poiret-one": "Art Deco"
+    },
+    "presets": {
+      "palace": {
+        "label": "Schlosshochzeit",
+        "subtitle": "Cinzel · Champagnergold"
+      },
+      "romance": {
+        "label": "Pariser Kalligrafie",
+        "subtitle": "Great Vibes · Puder"
+      },
+      "editorial": {
+        "label": "Vogue Editorial",
+        "subtitle": "Bodoni Moda · Bordeaux"
+      },
+      "botanical": {
+        "label": "Botanische Eleganz",
+        "subtitle": "Cormorant Garamond · Eukalyptus"
+      },
+      "gala": {
+        "label": "Art-Deco-Gala",
+        "subtitle": "Poiret One · Nachtblau"
+      },
+      "modern-nikah": {
+        "label": "Minimale Trauung",
+        "subtitle": "DM Sans · Olive"
+      }
+    }
+  },
+  "animations": {
+    "title": "Animation & Übergänge",
+    "panelTitle": "Übergangseffekte",
+    "dialogAria": "Einstellungen für Übergangseffekte",
+    "closePanelAria": "Animations-Panel schließen",
+    "replayAria": "Übergangseffekt erneut abspielen",
+    "replayLabel": "Erneut abspielen",
+    "effect": "Übergangseffekt",
+    "direction": "Richtung",
+    "intensity": "Intensität",
+    "intensityAria": "Übergangsintensität",
+    "intensityPresets": {
+      "light": "Leicht",
+      "medium": "Mittel",
+      "strong": "Stark"
+    },
+    "speed": "Geschwindigkeit",
+    "speedCustomToggle": "Eigene",
+    "speedPresetToggle": "Vorgabe",
+    "speedMultiplierLabel": "Faktor für Übergangsdauer",
+    "speedMultiplierValue": "{{value}}× (langsam)",
+    "speedSliderAria": "Eigene Übergangsgeschwindigkeit",
+    "speedFastEnd": "Schnell",
+    "speedVerySlowEnd": "Sehr langsam",
+    "speedOptions": {
+      "slow": "Langsam",
+      "normal": "Normal",
+      "normalMedium": "Mittel",
+      "fast": "Schnell"
+    },
+    "directions": {
+      "left": "Links",
+      "right": "Rechts",
+      "up": "Oben",
+      "down": "Unten"
+    },
+    "reverse": "Rückwärts abspielen",
+    "reverseLabel": "Übergangsrichtung umkehren",
+    "fullScreenPreview": "Vollbild-Vorschau",
+    "resetAnimation": "Animation zurücksetzen",
+    "addons": "Overlay-Effekte",
+    "addonItems": {
+      "none": "Keine",
+      "sparkles": "Funken",
+      "petals": "Blütenblätter",
+      "butterflies": "Schmetterlinge",
+      "confetti": "Konfetti"
+    },
+    "groups": {
+      "basic": "Basis & Professionell",
+      "motion": "Bewegung",
+      "cinematic": "Kinoreif",
+      "creative": "Kreativ & Modern"
+    },
+    "transitions": {
+      "smooth-dissolve": {
+        "label": "Sanfte Überblendung",
+        "description": "Fließende und samtige Überblendung"
+      },
+      "fade": {
+        "label": "Ausblenden",
+        "description": "Weiches Ein- und Ausblenden"
+      },
+      "dip-black": {
+        "label": "Auf Schwarz blenden",
+        "description": "Kinoreifer Übergang über Schwarz"
+      },
+      "dip-white": {
+        "label": "Auf Weiß blenden",
+        "description": "Strahlender Übergang über Weiß"
+      },
+      "cut": {
+        "label": "Schnitt",
+        "description": "Direkter Sofortübergang"
+      },
+      "slide": {
+        "label": "Schieben",
+        "description": "Gerichteter Schiebe-Übergang"
+      },
+      "swipe": {
+        "label": "Wischen",
+        "description": "Feiner Vorhang-Wisch"
+      },
+      "zoom-in": {
+        "label": "Einzoomen",
+        "description": "Sanfter Einstieg durch Heranzoomen"
+      },
+      "zoom-out": {
+        "label": "Auszoomen",
+        "description": "Weite Bewegung zur Mitte"
+      },
+      "whip-pan": {
+        "label": "Schneller Schwenk",
+        "description": "Dynamischer Kameraschwenk"
+      },
+      "spin": {
+        "label": "Drehung",
+        "description": "Elegantes Einrasten mit Drehung"
+      },
+      "glide": {
+        "label": "Gleiten",
+        "description": "Seidig weiches Gleiten"
+      },
+      "blur": {
+        "label": "Unschärfe",
+        "description": "Optischer Schärfe-Übergang"
+      },
+      "light-leak": {
+        "label": "Lichteinfall",
+        "description": "Warmer goldener Lichtschleier"
+      },
+      "lens-flare": {
+        "label": "Blendenfleck",
+        "description": "Kinotypischer Objektivglanz"
+      },
+      "film-burn": {
+        "label": "Filmbrand",
+        "description": "Nostalgisch warmer Filmübergang"
+      },
+      "circular-wipe": {
+        "label": "Kreisöffnung",
+        "description": "Kreisförmige Öffnung aus der Mitte"
+      },
+      "shape-wipe": {
+        "label": "Geometrische Maske",
+        "description": "Rauten-/Formmasken-Übergang"
+      },
+      "morph": {
+        "label": "Morph",
+        "description": "Weiche Form- und Fokusverwandlung"
+      },
+      "parallax": {
+        "label": "Tiefe",
+        "description": "Geschichteter Perspektiven-Übergang"
+      }
+    }
+  },
+  "editor": {
+    "sectionAria": "Live-Vorschau und Bearbeitungsstudio",
+    "storyEdit": "Story-Editor",
+    "storyEditTitle": "Im Story-Modus per Fingertipp bearbeiten",
+    "fullScreenPreview": "Vollbild-Vorschau",
+    "fullScreenPreviewTitle": "Vollbild-Vorschau auf dem Smartphone",
+    "speedGroupAria": "Geschwindigkeit der Übergangseffekte",
+    "animationButton": "Animation",
+    "deviceTabsAria": "Bildschirmgröße der Vorschau",
+    "fullScreenOpenPlaceholder": "Vollbild-Vorschau ist geöffnet",
+    "downloadShare": "Exportieren / Teilen",
+    "chooseTemplate": "Diese Vorlage wählen",
+    "fullScreenDialogAria": "Vollbild-Vorschau für {{name}}",
+    "backToEditing": "Zurück zur Bearbeitung"
+  },
+  "storyEditor": {
+    "title": "Per Fingertipp bearbeiten",
+    "dialogAria": "Story-Editor",
+    "closeAria": "Editor schließen",
+    "tapHint": "Tippen und bearbeiten",
+    "done": "Fertig",
+    "cancel": "Abbrechen",
+    "confirm": "OK",
+    "replay": "Erneut abspielen",
+    "musicButton": "Musik hochladen",
+    "musicInputAria": "Eigene Musik hochladen",
+    "musicPanelTitle": "Hintergrundmusik ({{count}} Melodien)",
+    "musicPanelTitle_one": "Hintergrundmusik ({{count}} Melodie)",
+    "musicPanelTitle_other": "Hintergrundmusik ({{count}} Melodien)",
+    "soundOff": "Ton aus",
+    "soundOn": "Abspielen",
+    "seeAllCount": "Alle anzeigen ({{count}})",
+    "allCount": "Alle ({{count}})",
+    "accentColor": "Akzentfarbe",
+    "backgroundColor": "Hintergrundfarbe",
+    "previewAnimation": "Animation ansehen",
+    "downloadShare": "Exportieren / Teilen",
+    "addCountdown": "+ Countdown hinzufügen",
+    "showCountdownTitle": "Countdown anzeigen",
+    "hideCountdownTitle": "Countdown ausblenden",
+    "countdownShown": "Countdown aktiviert.",
+    "countdownHidden": "Countdown ausgeblendet.",
+    "photoAdded": "Ihr Foto wurde zur Einladung hinzugefügt.",
+    "photoRemoved": "Foto wurde entfernt.",
+    "emptyHints": {
+      "names": "Namen eingeben",
+      "subtitle": "Tippen, um Ihren Einladungstext hinzuzufügen...",
+      "date": "Datum hinzufügen",
+      "time": "Uhrzeit hinzufügen",
+      "venue": "Ort und Adresse hinzufügen"
+    },
+    "fields": {
+      "names": {
+        "label": "Namen",
+        "placeholder": "Elif & Mert"
+      },
+      "subtitle": {
+        "label": "Einladungstext",
+        "placeholder": "Schreiben Sie Ihre Einladungsnachricht..."
+      },
+      "date": {
+        "label": "Datum",
+        "placeholder": "19. Juni 2027"
+      },
+      "time": {
+        "label": "Tag & Uhrzeit",
+        "placeholder": "Samstag, 19:30 Uhr"
+      },
+      "venue": {
+        "label": "Ort & Adresse",
+        "placeholder": "Veranstaltungsort - Stadt"
+      }
+    },
+    "tools": {
+      "fontAria": "Schriftart wählen",
+      "fontTitle": "Schriftart",
+      "colorAria": "Farbe wählen",
+      "colorTitle": "Farben",
+      "effectAria": "Effekt wählen",
+      "effectTitle": "Effekte",
+      "musicAria": "Musik wählen",
+      "musicTitle": "Musik",
+      "animationAria": "Übergangseffekte",
+      "animationTitle": "Animation",
+      "photoAria": "Foto hochladen",
+      "photoTitle": "Foto hochladen",
+      "removePhotoAria": "Foto entfernen",
+      "removePhotoTitle": "Foto entfernen"
+    }
+  }
+}

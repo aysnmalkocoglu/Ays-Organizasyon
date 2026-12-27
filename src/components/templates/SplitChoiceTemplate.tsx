@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   splitNamesPair,
   type DeviceMode,
   type InvitationData,
   type SplitSideChoice,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -114,11 +121,23 @@ export function SplitChoiceTemplate({
   const [isOpening, setIsOpening] = useState(false);
   const timerRef = useRef<number | null>(null);
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
   const isBaby = variant === 'baby-shower';
   const isCompact = deviceMode === 'mobile';
-  const [firstName, secondName] = splitNamesPair(data.names);
-  const heading = getInvitationHeading(data.eventType);
-  const fontCss = getFontCss(data.fontFamily);
+  const [rawFirstName, secondName] = splitNamesPair(data.names);
+  const firstName = data.names.trim() ? rawFirstName : copy.common.guestFallbackName;
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = data.eventType
+    ? getLocalizedInvitationEventType(data.eventType, locale)
+    : isBaby
+      ? copy.sideChoice.babyShower.fallbackEyebrow
+      : copy.sideChoice.wedding.fallbackEyebrow;
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
 
   const clearTimer = () => {
     if (timerRef.current !== null) {
@@ -178,18 +197,39 @@ export function SplitChoiceTemplate({
   const rightWidth =
     hoveredSide === 'right' ? '58%' : hoveredSide === 'left' ? '42%' : '50%';
 
-  const { day: dayNumber, rest: monthYear } = parseDisplayDate(data.date);
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
+  const rawTimeTokens = data.time.trim() ? data.time.trim().split(/\s+/) : [];
+  const hasUserTimePrefix =
+    displayTime.source === 'user-custom-text' && rawTimeTokens.length > 1;
+  const leftTimeLabel = hasUserTimePrefix
+    ? rawTimeTokens[0]
+    : copy.common.eventFallbackBadge;
+  const rightTimeLabel =
+    displayTime.source === 'system-formatted'
+      ? displayTime.text
+      : rawTimeTokens.slice(-1)[0] ?? displayTime.text;
 
   const barLabel =
     sideChoice === null
-      ? 'Taraf Seçimi'
+      ? copy.sideChoice.stagePrompt
       : isBaby
         ? sideChoice === 'left'
-          ? 'Erkek · Mavi Takım'
-          : 'Kız · Pembe Takım'
+          ? copy.sideChoice.babyShower.leftStageBadge
+          : copy.sideChoice.babyShower.rightStageBadge
         : sideChoice === 'left'
-          ? 'Erkek Tarafı'
-          : 'Kız Tarafı';
+          ? copy.sideChoice.wedding.leftLabel
+          : copy.sideChoice.wedding.rightLabel;
 
   return (
     <div
@@ -208,6 +248,7 @@ export function SplitChoiceTemplate({
         isCompact={isCompact}
         isDark={Boolean(sideChoice && dark)}
         showReplay={sideChoice !== null}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={revealedAccent} />
@@ -225,9 +266,11 @@ export function SplitChoiceTemplate({
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
               style={{ color: revealedAccent }}
             >
-              {isBaby
-                ? 'LEYLEK YOLDA! BEBEK KUTLAMAMIZA DAVETLİSİNİZ'
-                : heading}
+              <InvitationText
+                text={isBaby ? copy.sideChoice.babyShower.revealedEyebrow : heading}
+                invitationLocale={locale}
+                dirMode="locale"
+              />
             </p>
 
             <div className="mt-4 flex flex-col items-center">
@@ -237,7 +280,7 @@ export function SplitChoiceTemplate({
                 } font-medium tracking-tight`}
                 style={{ fontFamily: fontCss }}
               >
-                {firstName}
+                <InvitationText text={firstName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
               {secondName && (
                 <>
@@ -253,32 +296,42 @@ export function SplitChoiceTemplate({
                     } font-medium tracking-tight`}
                     style={{ fontFamily: fontCss }}
                   >
-                    {secondName}
+                    <InvitationText text={secondName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                   </h2>
                 </>
               )}
             </div>
 
             <p className="mx-auto mt-4 max-w-[265px] text-xs leading-relaxed opacity-80 sm:text-sm">
-              {data.subtitle}
+              <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
 
             <div className="mx-auto mt-6 grid max-w-[265px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y border-current/12 py-3.5">
               <div className="text-left text-[11px] font-medium tracking-wider opacity-75 uppercase">
-                {data.time.split(/\s+/).length > 1 ? data.time.split(/\s+/)[0] : 'DAVET'}
+                <InvitationText
+                  text={leftTimeLabel}
+                  invitationLocale={locale}
+                  dirMode={hasUserTimePrefix ? 'auto' : 'locale'}
+                  isolateLtrTokens
+                />
               </div>
 
               <div className="flex flex-col items-center">
-                {dayNumber ? (
+                {displayDate.day ? (
                   <>
                     <span
                       className="text-4xl leading-none font-medium tabular-nums"
                       style={{ fontFamily: fontCss, color: revealedAccent }}
                     >
-                      {dayNumber}
+                      <InvitationLtrToken>{displayDate.day}</InvitationLtrToken>
                     </span>
                     <span className="mt-1 text-[10px] font-medium tracking-widest opacity-65 uppercase">
-                      {monthYear}
+                      <InvitationText
+                        text={displayDate.monthYear}
+                        invitationLocale={locale}
+                        dirMode={dateDirMode}
+                        isolateLtrTokens
+                      />
                     </span>
                   </>
                 ) : (
@@ -286,18 +339,28 @@ export function SplitChoiceTemplate({
                     className="text-xs font-semibold tabular-nums"
                     style={{ color: revealedAccent }}
                   >
-                    {data.date}
+                    <InvitationText
+                      text={displayDate.text}
+                      invitationLocale={locale}
+                      dirMode={dateDirMode}
+                      isolateLtrTokens
+                    />
                   </span>
                 )}
               </div>
 
               <div className="text-right text-xs font-semibold tabular-nums">
-                {data.time.split(/\s+/).slice(-1)[0]}
+                <InvitationText
+                  text={rightTimeLabel}
+                  invitationLocale={locale}
+                  dirMode={timeDirMode}
+                  isolateLtrTokens
+                />
               </div>
             </div>
 
             <p className="mt-3 text-[11px] font-medium tracking-[0.12em] opacity-80 uppercase">
-              {data.venue}
+              <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
 
             {sideChoice && (
@@ -327,7 +390,11 @@ export function SplitChoiceTemplate({
                       : undefined
                   }
                 >
-                  {isBaby ? 'Erkek' : 'Erkek Tarafı'}
+                  <InvitationText
+                    text={isBaby ? copy.sideChoice.babyShower.leftLabel : copy.sideChoice.wedding.leftLabel}
+                    invitationLocale={locale}
+                    dirMode="locale"
+                  />
                 </button>
                 <button
                   type="button"
@@ -348,7 +415,11 @@ export function SplitChoiceTemplate({
                       : undefined
                   }
                 >
-                  {isBaby ? 'Kız' : 'Kız Tarafı'}
+                  <InvitationText
+                    text={isBaby ? copy.sideChoice.babyShower.rightLabel : copy.sideChoice.wedding.rightLabel}
+                    invitationLocale={locale}
+                    dirMode="locale"
+                  />
                 </button>
               </div>
             )}
@@ -365,8 +436,8 @@ export function SplitChoiceTemplate({
               }
               alt={
                 isBaby
-                  ? 'İstanbul sokak kafe illüstrasyonu'
-                  : 'Çiçek kemeri altında çift illüstrasyonu'
+                  ? copy.templates.splitChoice.babyIllustrationAlt
+                  : copy.templates.splitChoice.weddingIllustrationAlt
               }
               referrerPolicy="no-referrer"
               className={`h-full w-full ${
@@ -412,10 +483,18 @@ export function SplitChoiceTemplate({
                 <GroomEmblem hovered={hoveredSide === 'left'} />
               )}
               <span className="mt-2 font-serif text-xl font-medium tracking-wide drop-shadow-sm">
-                {isBaby ? 'Erkek' : 'Erkek Tarafı'}
+                <InvitationText
+                  text={isBaby ? copy.sideChoice.babyShower.leftLabel : copy.sideChoice.wedding.leftLabel}
+                  invitationLocale={locale}
+                  dirMode="locale"
+                />
               </span>
               <span className="mt-0.5 text-[10px] font-medium tracking-[0.16em] text-white/88 uppercase">
-                {isBaby ? 'MAVİ TAKIM' : 'DAMAT AİLESİ'}
+                <InvitationText
+                  text={isBaby ? copy.sideChoice.babyShower.leftTeam : copy.sideChoice.wedding.leftSubtitle}
+                  invitationLocale={locale}
+                  dirMode="locale"
+                />
               </span>
             </div>
           </button>
@@ -450,10 +529,18 @@ export function SplitChoiceTemplate({
                 <BrideEmblem hovered={hoveredSide === 'right'} />
               )}
               <span className="mt-2 font-serif text-xl font-medium tracking-wide drop-shadow-sm">
-                {isBaby ? 'Kız' : 'Kız Tarafı'}
+                <InvitationText
+                  text={isBaby ? copy.sideChoice.babyShower.rightLabel : copy.sideChoice.wedding.rightLabel}
+                  invitationLocale={locale}
+                  dirMode="locale"
+                />
               </span>
               <span className="mt-0.5 text-[10px] font-medium tracking-[0.16em] text-white/88 uppercase">
-                {isBaby ? 'PEMBE TAKIM' : 'GELİN AİLESİ'}
+                <InvitationText
+                  text={isBaby ? copy.sideChoice.babyShower.rightTeam : copy.sideChoice.wedding.rightSubtitle}
+                  invitationLocale={locale}
+                  dirMode="locale"
+                />
               </span>
             </div>
           </button>
@@ -466,14 +553,14 @@ export function SplitChoiceTemplate({
             }`}
           >
             <span className="rounded-full bg-white/22 px-3.5 py-1 text-[10px] font-semibold tracking-[0.2em] uppercase backdrop-blur-sm">
-              {data.eventType || (isBaby ? 'BABY SHOWER' : 'DÜĞÜN')}
+              <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
             </span>
 
             <h2
               className="mt-4 text-4xl leading-none font-normal drop-shadow-sm sm:text-5xl"
               style={{ fontFamily: fontCss }}
             >
-              {firstName}
+              <InvitationText text={firstName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
             {secondName && (
               <>
@@ -482,17 +569,25 @@ export function SplitChoiceTemplate({
                   className="text-4xl leading-none font-normal drop-shadow-sm sm:text-5xl"
                   style={{ fontFamily: fontCss }}
                 >
-                  {secondName}
+                  <InvitationText text={secondName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                 </h2>
               </>
             )}
 
             <p className="mt-4 font-serif text-2xl italic tracking-wide drop-shadow-sm">
-              {isBaby ? 'Kız mı, erkek mi?' : 'Hangi taraftansınız?'}
+              <InvitationText
+                text={isBaby ? copy.sideChoice.babyShower.question : copy.sideChoice.wedding.question}
+                invitationLocale={locale}
+                dirMode="locale"
+              />
             </p>
 
             <span className="mt-3 rounded-full bg-black/20 px-4 py-1.5 text-[11px] font-medium tracking-wide text-white backdrop-blur-sm">
-              Tarafınızı seçin, davetiye açılsın
+              <InvitationText
+                text={copy.sideChoice.selectPromptSubtitle}
+                invitationLocale={locale}
+                dirMode="locale"
+              />
             </span>
           </div>
 
@@ -503,7 +598,11 @@ export function SplitChoiceTemplate({
               isOpening ? 'opacity-0' : 'opacity-100'
             }`}
           >
-            Doğrudan aç
+            <InvitationText
+              text={copy.common.openDirectly}
+              invitationLocale={locale}
+              dirMode="locale"
+            />
           </button>
         </div>
       )}

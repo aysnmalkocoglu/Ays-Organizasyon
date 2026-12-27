@@ -1,0 +1,219 @@
+{
+  "hero": {
+    "ariaLabel": "Aysiva.com featured showcase",
+    "eyebrow": "Cinematic Digital Invitations",
+    "headline": "Animated Digital Invitations",
+    "description": "Your big day is just a tap away. Personalize refined designs that open like a film scene in seconds, and share them with loved ones using a single link with music and a live countdown.",
+    "primaryCta": "Browse Designs",
+    "secondaryCta": "How It Works?",
+    "highlights": {
+      "designs": "{{count}} Original Designs",
+      "designs_one": "{{count}} Original Design",
+      "designs_other": "{{count}} Original Designs",
+      "fonts": "{{count}} Turkish-Ready Fonts",
+      "fonts_one": "{{count}} Turkish-Ready Font",
+      "fonts_other": "{{count}} Turkish-Ready Fonts",
+      "countdownAndMaps": "Live Countdown & Directions"
+    },
+    "phoneAriaLabel": "Open and edit the {{name}} design",
+    "invitationBadge": "{{eventType}} Invitation",
+    "experienceOpening": "Experience the Opening"
+  },
+  "categories": {
+    "Düğün": "Wedding",
+    "Nikah": "Civil Wedding",
+    "Baby Shower": "Baby Shower",
+    "Doğum Günü": "Birthday",
+    "Kişiye Özel": "Personalized"
+  },
+  "drawer": {
+    "dialogAriaLabel": "Category menu",
+    "navAriaLabel": "Invitation categories",
+    "title": "Collections",
+    "subtitle": "Choose the collection that suits your event",
+    "designCount": "{{count}} designs",
+    "designCount_one": "{{count}} design",
+    "designCount_other": "{{count}} designs",
+    "footerNote": "Select any collection to explore animated digital invitations."
+  },
+  "gallery": {
+    "sectionAriaLabel": "Digital invitation catalog by event category",
+    "eyebrow": "Collections",
+    "heading": "{{category}} Designs",
+    "templateCount": "{{count}} original animated templates",
+    "templateCount_one": "{{count}} original animated template",
+    "templateCount_other": "{{count}} original animated templates",
+    "tabsAriaLabel": "Event categories",
+    "selectedBadge": "Selected",
+    "openDesign": "Open Design",
+    "useTemplate": "Customize",
+    "previewTemplate": "Preview"
+  },
+  "showcase": {
+    "eyebrow": "Live Design Showcase",
+    "title": "Animated designs tailored for every celebration",
+    "description": "Tap any invitation you like and start editing instantly with your own details and music.",
+    "previous": "Previous design",
+    "next": "Next design",
+    "editCardAria": "Edit the {{name}} template",
+    "focusCardAria": "Bring the {{name}} design forward",
+    "showSlideAria": "Show the {{name}} design",
+    "editCta": "Edit {{name}}",
+    "badgeLeft": {
+      "eyebrow": "Personalized",
+      "photo": "Photo",
+      "photoStatus": "Supported",
+      "music": "Your Music",
+      "musicStatus": "Ready",
+      "monogram": "Monogram Seal",
+      "monogramStatus": "Automatic"
+    },
+    "badgeRight": {
+      "title": "Live Countdown",
+      "description": "Guests see the remaining time on the invitation.",
+      "days": "DAYS",
+      "hours": "HRS",
+      "minutes": "MIN"
+    }
+  },
+  "templates": {
+    "bosphorus-cinema-wedding": {
+      "name": "Bosphorus Sunset",
+      "shortLabel": "Bosphorus Cinema",
+      "categoryLabel": "Wedding · Cinematic Film Opening",
+      "description": "A refined invitation that opens with silk curtains and a cinematic zoom over a golden-hour Bosphorus view."
+    },
+    "villa-candlelight-wedding": {
+      "name": "Candlelight Gala",
+      "shortLabel": "Candlelight",
+      "categoryLabel": "Wedding · Evening Cinema Gala",
+      "description": "An elegant wedding invitation opening with a slow cinematic transition beneath candlelit stone arches."
+    },
+    "cream-butterfly": {
+      "name": "Cream Seal & Butterfly",
+      "shortLabel": "Cream Seal",
+      "categoryLabel": "Wedding · 4-Flap Envelope",
+      "description": "The wax seal shimmers open, four cream flaps fold outward, and a butterfly rises to reveal the card."
+    },
+    "silk-ribbon-letter": {
+      "name": "Silk Ribbon Letter",
+      "shortLabel": "Ribbon Letter",
+      "categoryLabel": "Wedding · Folding Letter",
+      "description": "A silk ribbon unties and a tri-fold letter opens to reveal an invitation adorned with delicate olive branches."
+    },
+    "polaroid-wedding": {
+      "name": "Keepsake Polaroid Wedding",
+      "shortLabel": "Polaroid Keepsake",
+      "categoryLabel": "Wedding · Memory Card",
+      "description": "The top flap slides away as a Bosphorus keepsake photo slowly sharpens into focus to reveal the card."
+    },
+    "starry-lantern-wedding": {
+      "name": "Lantern Night Wedding",
+      "shortLabel": "Lantern Night",
+      "categoryLabel": "Night · Wish Lantern",
+      "description": "A golden wish lantern rises into a starry sky as a luminous evening invitation card appears."
+    },
+    "destination-passport": {
+      "name": "Destination Passport",
+      "shortLabel": "Passport",
+      "categoryLabel": "Wedding · Boarding Pass",
+      "description": "A stamped passport cover swings open to unveil a boarding-pass invitation inside."
+    },
+    "side-choice-wedding": {
+      "name": "Bride’s Side / Groom’s Side",
+      "shortLabel": "Side Choice",
+      "categoryLabel": "Wedding · Interactive Curtain",
+      "description": "Interactive Bride’s Side and Groom’s Side curtains expand on hover and part according to the guest’s choice."
+    },
+    "eucalyptus-envelope": {
+      "name": "Eucalyptus Envelope & Couple",
+      "shortLabel": "Eucalyptus",
+      "categoryLabel": "Wedding · Botanical Envelope",
+      "description": "The envelope flap lifts and the card glides upward to reveal an illustrated couple invitation."
+    },
+    "wrought-iron-arch": {
+      "name": "Wrought-Iron Gate & Arch",
+      "shortLabel": "Wrought-Iron Gate",
+      "categoryLabel": "Wedding · Double Gate",
+      "description": "A floral wrought-iron gate parts outward, leading into a blossom-arch card amid drifting petals."
+    },
+    "stage-curtain": {
+      "name": "Velvet Curtain & Shimmer",
+      "shortLabel": "Velvet Curtain",
+      "categoryLabel": "Wedding · Stage Opening",
+      "description": "Colored velvet curtains sweep open to reveal the invitation card under a soft stage spotlight."
+    },
+    "frosted-veil": {
+      "name": "Frosted Veil Opening",
+      "shortLabel": "Frosted Veil",
+      "categoryLabel": "Civil Wedding · Modern Transition",
+      "description": "A translucent veil layer dissolves like mist to uncover a clean, minimalist invitation card."
+    },
+    "nikah-eucalyptus": {
+      "name": "Simple Civil Wedding Envelope",
+      "shortLabel": "Simple Civil Wedding",
+      "categoryLabel": "Civil Wedding · Eucalyptus Envelope",
+      "description": "An understated opening animation featuring clean typography and eucalyptus branches for civil ceremonies."
+    },
+    "nikah-seal": {
+      "name": "Sealed Civil Wedding Card",
+      "shortLabel": "Sealed Ceremony",
+      "categoryLabel": "Civil Wedding · Cream Seal",
+      "description": "A graceful civil wedding invitation with a butterfly emerging from a textured cream sealed envelope."
+    },
+    "baby-shower": {
+      "name": "Choice Baby Shower",
+      "shortLabel": "Baby Shower",
+      "categoryLabel": "Baby Shower · Boy or Girl?",
+      "description": "Guests choose “Boy” or “Girl” at the opening as the curtain parts to reveal a charming street illustration."
+    },
+    "cloud-baby-shower": {
+      "name": "Moon & Cloud Fairy Tale",
+      "shortLabel": "Moon & Cloud",
+      "categoryLabel": "Baby Shower · Cloud Opening",
+      "description": "Soft clouds drift apart to reveal a dreamy card glowing with a crescent moon and stars."
+    },
+    "gift-box-baby": {
+      "name": "Ribboned Gift Box",
+      "shortLabel": "Gift Box",
+      "categoryLabel": "Celebration · Box Opening",
+      "description": "A ribboned gift box lid lifts open, sending confetti into the air as the surprise invitation rises."
+    },
+    "birthday-garden": {
+      "name": "Garden Gate Birthday",
+      "shortLabel": "Garden Celebration",
+      "categoryLabel": "Birthday · Wrought-Iron Gate",
+      "description": "A floral garden gate opens to reveal a cheerful birthday invitation card."
+    },
+    "polaroid-birthday": {
+      "name": "Polaroid Birthday",
+      "shortLabel": "Polaroid Party",
+      "categoryLabel": "Birthday · Garden Table",
+      "description": "The Polaroid cover slides aside as a glowing garden dinner photo comes into focus behind the card."
+    },
+    "puppy-chick-birthday": {
+      "name": "Puppy & Chick Party",
+      "shortLabel": "Puppy & Chick",
+      "categoryLabel": "Birthday · Animated Animal Friends",
+      "description": "A whimsical surprise opening starring a tail-wagging puppy, a playful kitten, and a hopping chick."
+    },
+    "cinema-gala-birthday": {
+      "name": "Golden Curtain Gala",
+      "shortLabel": "Cinematic Gala",
+      "categoryLabel": "Birthday · Cinema Countdown",
+      "description": "Following a 3-2-1 cinema countdown, velvet curtains part to reveal a gala card beneath golden projector lights."
+    },
+    "custom-cinema-shimmer": {
+      "name": "Cinematic Shimmer & Photo",
+      "shortLabel": "Cinematic Shimmer",
+      "categoryLabel": "Personalized · Photo Cinema Opening",
+      "description": "Opens with a shimmering cinema reveal; your uploaded photo shines on the final invitation page."
+    },
+    "custom-monogram-envelope": {
+      "name": "Monogram Envelope & Photo",
+      "shortLabel": "Monogram Envelope",
+      "categoryLabel": "Personalized · Auto-Initial Seal",
+      "description": "A luxury envelope sealed with your initials unfolds to display your uploaded photo on the inner card."
+    }
+  }
+}

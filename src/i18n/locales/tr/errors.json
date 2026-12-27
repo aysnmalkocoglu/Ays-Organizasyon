@@ -1,0 +1,44 @@
+{
+  "api": {
+    "tooManyRequests": "Çok fazla istek gönderildi. Lütfen kısa süre sonra tekrar deneyin.",
+    "serverUnreachable": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
+  },
+  "share": {
+    "shortLinkExpired": "Bu kısa bağlantı bulunamadı veya süresi dolmuş.",
+    "calendarInvalidDate": "Tarih formatı okunamadı; lütfen gün, ay ve yıl girin.",
+    "calendarMissingTimezone": "Takvim dosyası (.ics) oluşturmak için etkinlik saat dilimi seçilmelidir.",
+    "calendarDstError": "Seçilen saat yaz/kış saati geçişine denk geldiği için takvim dosyası oluşturulamadı.",
+    "calendarFailed": "Takvim dosyası hazırlanamadı."
+  },
+  "audio": {
+    "invalidUrl": "Lütfen https:// ile başlayan geçerli bir ses bağlantısı girin.",
+    "storageUnsupported": "Bu tarayıcı yerel ses depolamayı desteklemiyor.",
+    "dbOpenFailed": "Ses veritabanı açılamadı.",
+    "fileRequired": "Lütfen bir ses dosyası seçin.",
+    "unsupportedFormat": "Desteklenen ses biçimleri: MP3, M4A, WAV, OGG, AAC veya WebM.",
+    "emptyFile": "Seçilen dosya boş görünüyor.",
+    "fileTooLarge": "Ses dosyası en fazla 15 MB olabilir.",
+    "saveFailed": "Ses dosyası tarayıcıya kaydedilemedi.",
+    "uploadFailed": "Ses dosyası yüklenirken bir sorun oluştu.",
+    "uploadShortFailed": "Ses dosyası yüklenemedi.",
+    "linkFailed": "Ses bağlantısı eklenemedi."
+  },
+  "photo": {
+    "unsupportedFormat": "Lütfen JPG, PNG veya WebP formatında bir fotoğraf seçin.",
+    "fileTooLarge": "Fotoğraf boyutu çok büyük (en fazla 18 MB).",
+    "loadFailed": "Fotoğraf okunamadı. Lütfen farklı bir görsel deneyin.",
+    "canvasUnsupported": "Tarayıcınız görsel işlemeyi desteklemiyor.",
+    "uploadFailed": "Fotoğraf yüklenirken bir sorun oluştu.",
+    "uploadShortFailed": "Fotoğraf yüklenemedi."
+  },
+  "export": {
+    "pngFailed": "Görsel oluşturulamadı. Lütfen tekrar deneyin.",
+    "canvasUnsupported": "Görsel oluşturulamadı.",
+    "pngEncodeFailed": "PNG dosyası oluşturulamadı.",
+    "previewFailed": "Görsel önizleme oluşturulamadı.",
+    "downloadFailed": "Görsel indirilemedi. Lütfen tekrar deneyin.",
+    "downloadShortFailed": "Görsel indirilemedi.",
+    "shareFailed": "Görsel paylaşılamadı."
+  }
+}

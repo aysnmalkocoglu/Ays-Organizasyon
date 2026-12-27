@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Check,
   ImagePlus,
@@ -14,7 +15,6 @@ import {
   Upload,
   Volume2,
   VolumeX,
-  Wand2,
   X,
 } from 'lucide-react';
 import {
@@ -25,7 +25,6 @@ import {
   MUSIC_TRACKS,
   THEME_SWATCHES,
   extractMonogram,
-  getFontCss,
   getInvitationHeading,
   isDarkColor,
   parseDisplayDate,
@@ -35,7 +34,33 @@ import {
 } from '../types/invitation';
 import { TemplateOverlayEffects } from './templates/TemplateOverlayEffects';
 import { CountdownTimer } from './CountdownTimer';
-import { compressUploadedPhoto } from '../utils/photoUpload';
+import { InvitationCanvasBoundary, InvitationText } from './InvitationCanvasBoundary';
+import {
+  getInvitationDir,
+  getInvitationPresetMessages,
+  resolveInvitationBaseFonts,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  shouldApplyArabicTypographyProtection,
+  type PresetMessageTone,
+} from '../i18n/invitation';
+import {
+  buildEditCustomSubtitlePatch,
+  buildSelectCustomSubtitlePatch,
+  buildSelectPresetSubtitlePatch,
+  resolveActiveSubtitleOption,
+} from '../utils/subtitleSelection';
+import { getLocalizedTemplateMeta } from '../i18n/catalogLabels';
+import {
+  getLocalizedAddonLabel,
+  getLocalizedBackgroundSwatchLabel,
+  getLocalizedEventTypeLabel,
+  getLocalizedMusicMoodLabel,
+  getLocalizedMusicTrackMeta,
+  getLocalizedThemeSwatchLabel,
+} from '../i18n/studioLabels';
+import { CustomAudioError } from '../utils/customAudio';
+import { compressUploadedPhoto, PhotoUploadError } from '../utils/photoUpload';
 import type { CustomAudioSummary } from './StudioForm';
 import type { MusicMood } from '../types/invitation';
 
@@ -48,8 +73,6 @@ interface StoryEditorModalProps {
   data: InvitationData;
   soundOn: boolean;
   customAudioInfo?: CustomAudioSummary | null;
-  isGenerating: boolean;
-  aiError: string | null;
   onClose: () => void;
   onChange: (patch: Partial<InvitationData>) => void;
   onSelectMusicTrack: (trackId: MusicTrackId) => void;
@@ -57,7 +80,6 @@ interface StoryEditorModalProps {
   onUploadCustomAudio?: (file: File) => Promise<void>;
   onRemoveCustomAudio?: () => Promise<void>;
   onToggleSound: () => void;
-  onGenerateCopy: () => void;
   onOpenAnimationPanel: () => void;
   onOpenFontPicker: () => void;
   onOpenPreview: () => void;
@@ -66,36 +88,15 @@ interface StoryEditorModalProps {
   suspendEscape?: boolean;
 }
 
-const FIELD_META: Record<
+const FIELD_CONFIG: Record<
   Exclude<EditableField, 'eventType'>,
-  { label: string; placeholder: string; multiline?: boolean; maxLength: number }
+  { multiline?: boolean; maxLength: number }
 > = {
-  names: {
-    label: 'İsimler',
-    placeholder: 'Elif & Mert',
-    maxLength: 60,
-  },
-  subtitle: {
-    label: 'Davet Mesajı',
-    placeholder: 'Davet mesajınızı yazın...',
-    multiline: true,
-    maxLength: 200,
-  },
-  date: {
-    label: 'Tarih',
-    placeholder: '19 Haziran 2027',
-    maxLength: 40,
-  },
-  time: {
-    label: 'Gün & Saat',
-    placeholder: 'Cumartesi 19.30',
-    maxLength: 40,
-  },
-  venue: {
-    label: 'Mekân & Adres',
-    placeholder: 'Mekân adı - Şehir',
-    maxLength: 100,
-  },
+  names: { maxLength: 60 },
+  subtitle: { multiline: true, maxLength: 200 },
+  date: { maxLength: 40 },
+  time: { maxLength: 40 },
+  venue: { maxLength: 100 },
 };
 
 export function StoryEditorModal({
@@ -104,8 +105,6 @@ export function StoryEditorModal({
   data,
   soundOn,
   customAudioInfo = null,
-  isGenerating,
-  aiError,
   onClose,
   onChange,
   onSelectMusicTrack,
@@ -113,7 +112,6 @@ export function StoryEditorModal({
   onUploadCustomAudio,
   onRemoveCustomAudio,
   onToggleSound,
-  onGenerateCopy,
   onOpenAnimationPanel,
   onOpenFontPicker,
   onOpenPreview,
@@ -121,6 +119,9 @@ export function StoryEditorModal({
   onNotify,
   suspendEscape = false,
 }: StoryEditorModalProps) {
+  const { t } = useTranslation('studio');
+  const { t: tCatalog } = useTranslation('catalog');
+  const { t: tErrors } = useTranslation('errors');
   const [editingField, setEditingField] = useState<Exclude<EditableField, 'eventType'> | null>(
     null
   );
@@ -143,7 +144,9 @@ export function StoryEditorModal({
       await onUploadCustomAudio(file);
     } catch (err) {
       onNotify(
-        err instanceof Error ? err.message : 'Ses dosyası yüklenemedi.'
+        err instanceof CustomAudioError
+          ? tErrors(`audio.${err.code}`)
+          : tErrors('audio.uploadShortFailed')
       );
     } finally {
       setIsUploadingAudio(false);
@@ -191,7 +194,12 @@ export function StoryEditorModal({
 
   if (!open) return null;
 
-  const fontCss = getFontCss(data.fontFamily);
+  const storyTextSample = `${data.names} ${data.subtitle} ${data.date} ${data.time} ${data.venue}`;
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale: data.invitationLocale,
+    text: storyTextSample,
+    includeAllScriptFallbacks: true,
+  });
   const darkBg = isDarkColor(data.backgroundColor || '#FAF6EE');
   const hasPhotoBackdrop = Boolean(data.customPhoto || template.thumbnail);
   const isMonogramTemplate = template.id === 'custom-monogram-envelope';
@@ -213,6 +221,17 @@ export function StoryEditorModal({
 
   const commitFieldEditor = () => {
     if (!editingField) return;
+    if (editingField === 'subtitle') {
+      const trimmed = draftValue.trim();
+      const currentActive = resolveActiveSubtitleOption(data);
+      if (currentActive !== 'custom' && trimmed === data.subtitle.trim()) {
+        setEditingField(null);
+        return;
+      }
+      onChange(buildEditCustomSubtitlePatch(trimmed));
+      setEditingField(null);
+      return;
+    }
     onChange({ [editingField]: draftValue.trim() });
     setEditingField(null);
   };
@@ -230,21 +249,26 @@ export function StoryEditorModal({
     try {
       const dataUrl = await compressUploadedPhoto(file);
       onChange({ customPhoto: dataUrl });
-      onNotify('Fotoğrafınız davetiyeye eklendi.');
+      onNotify(t('storyEditor.photoAdded'));
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Fotoğraf yüklenemedi.');
+      onNotify(
+        err instanceof PhotoUploadError
+          ? tErrors(`photo.${err.code}`)
+          : tErrors('photo.uploadShortFailed')
+      );
     } finally {
       setIsUploading(false);
     }
   };
 
   const backdropSrc = data.customPhoto || template.thumbnail;
+  const templateMeta = getLocalizedTemplateMeta(tCatalog, template);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Hikaye tarzı davetiye düzenleyici"
+      aria-label={t('storyEditor.dialogAria')}
       className="fixed inset-0 z-[55] flex items-center justify-center bg-[#0D0B09]"
     >
       {/* Blurred outer atmosphere on larger screens */}
@@ -305,7 +329,7 @@ export function StoryEditorModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Düzenleyiciyi kapat"
+            aria-label={t('storyEditor.closeAria')}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-black/38 text-white backdrop-blur-md transition-colors hover:bg-black/60"
           >
             <X className="h-5 w-5" />
@@ -313,9 +337,9 @@ export function StoryEditorModal({
 
           <div className="min-w-0 flex-1 text-center">
             <p className="truncate text-[11px] font-medium tracking-[0.14em] text-white/90 drop-shadow-sm">
-              {template.shortLabel}
+              {templateMeta.shortLabel}
             </p>
-            <p className="text-[10px] text-white/65">Dokun ve düzenle</p>
+            <p className="text-[10px] text-white/65">{t('storyEditor.tapHint')}</p>
           </div>
 
           <button
@@ -324,7 +348,7 @@ export function StoryEditorModal({
             className="inline-flex min-h-[38px] items-center gap-1 rounded-full bg-white px-4 text-xs font-semibold text-[#171513] shadow-md transition-transform active:scale-95"
           >
             <Check className="h-3.5 w-3.5" />
-            <span>Bitti</span>
+            <span>{t('storyEditor.done')}</span>
           </button>
         </div>
 
@@ -335,7 +359,12 @@ export function StoryEditorModal({
             if (e.target === e.currentTarget) setActiveTool('none');
           }}
         >
-          <div className="flex w-full max-w-[290px] flex-col items-center gap-4">
+          <InvitationCanvasBoundary
+            className="flex w-full max-w-[290px] flex-col items-center gap-4"
+            invitationLocale={data.invitationLocale}
+            fontFamily={data.fontFamily}
+            textSample={storyTextSample}
+          >
             {/* Auto Monogram Crest for Monogram Envelope */}
             {isMonogramTemplate && (
               <div
@@ -377,7 +406,11 @@ export function StoryEditorModal({
                   textShadow: useLightText ? '0 2px 18px rgba(0,0,0,0.55)' : undefined,
                 }}
               >
-                {data.names || 'İsimleri Yazın'}
+                {data.names ? (
+                  <InvitationText text={data.names} invitationLocale={data.invitationLocale} />
+                ) : (
+                  t('storyEditor.emptyHints.names')
+                )}
               </span>
             </button>
 
@@ -387,7 +420,7 @@ export function StoryEditorModal({
               style={{ backgroundColor: accentColor }}
             />
 
-            {/* Subtitle Message (Tap to edit + AI option inside) */}
+            {/* Subtitle Message (Tap to choose preset or write custom) */}
             <button
               type="button"
               onClick={() => openFieldEditor('subtitle')}
@@ -401,7 +434,15 @@ export function StoryEditorModal({
                   textShadow: useLightText ? '0 1px 12px rgba(0,0,0,0.65)' : undefined,
                 }}
               >
-                {data.subtitle || 'Davet mesajınızı dokunarak ekleyin...'}
+                {data.subtitle ? (
+                  <InvitationText
+                    text={data.subtitle}
+                    invitationLocale={data.invitationLocale}
+                    isolateLtrTokens
+                  />
+                ) : (
+                  t('storyEditor.emptyHints.subtitle')
+                )}
               </span>
             </button>
 
@@ -415,6 +456,7 @@ export function StoryEditorModal({
                 {day ? (
                   <>
                     <span
+                      dir="ltr"
                       className="text-[24px] font-medium leading-none tabular-nums"
                       style={{
                         fontFamily: fontCss,
@@ -425,15 +467,26 @@ export function StoryEditorModal({
                       {day}
                     </span>
                     <span
-                      className="mt-0.5 text-[10px] uppercase tracking-[0.14em]"
+                      className={`mt-0.5 text-[10px] ${
+                        shouldApplyArabicTypographyProtection({
+                          locale: data.invitationLocale,
+                          text: rest,
+                        })
+                          ? 'invitation-arabic-typography'
+                          : 'uppercase tracking-[0.14em]'
+                      }`}
                       style={{ color: subTextColor }}
                     >
-                      {rest}
+                      <InvitationText text={rest} invitationLocale={data.invitationLocale} />
                     </span>
                   </>
                 ) : (
                   <span className="text-xs" style={{ color: textColor }}>
-                    {data.date || 'Tarih Ekle'}
+                    {data.date ? (
+                      <InvitationText text={data.date} invitationLocale={data.invitationLocale} />
+                    ) : (
+                      t('storyEditor.emptyHints.date')
+                    )}
                   </span>
                 )}
               </button>
@@ -452,7 +505,15 @@ export function StoryEditorModal({
                     textShadow: useLightText ? '0 1px 10px rgba(0,0,0,0.6)' : undefined,
                   }}
                 >
-                  {data.time || 'Saat Ekle'}
+                  {data.time ? (
+                    <InvitationText
+                      text={data.time}
+                      invitationLocale={data.invitationLocale}
+                      isolateLtrTokens
+                    />
+                  ) : (
+                    t('storyEditor.emptyHints.time')
+                  )}
                 </span>
               </button>
             </div>
@@ -470,7 +531,15 @@ export function StoryEditorModal({
                   textShadow: useLightText ? '0 1px 12px rgba(0,0,0,0.68)' : undefined,
                 }}
               >
-                {data.venue || 'Mekân ve Adres Ekle'}
+                {data.venue ? (
+                  <InvitationText
+                    text={data.venue}
+                    invitationLocale={data.invitationLocale}
+                    isolateLtrTokens
+                  />
+                ) : (
+                  t('storyEditor.emptyHints.venue')
+                )}
               </span>
             </button>
 
@@ -480,34 +549,45 @@ export function StoryEditorModal({
               onClick={() => {
                 const next = data.showCountdown === false;
                 onChange({ showCountdown: next });
-                onNotify(next ? 'Geri sayım açıldı.' : 'Geri sayım gizlendi.');
+                onNotify(
+                  next ? t('storyEditor.countdownShown') : t('storyEditor.countdownHidden')
+                );
               }}
               className="mt-1 rounded-full transition-transform active:scale-95"
-              title={data.showCountdown === false ? 'Geri sayımı göster' : 'Geri sayımı gizle'}
+              title={
+                data.showCountdown === false
+                  ? t('storyEditor.showCountdownTitle')
+                  : t('storyEditor.hideCountdownTitle')
+              }
             >
               {data.showCountdown !== false ? (
                 <CountdownTimer
                   date={data.date}
                   time={data.time}
+                  invitationLocale={data.invitationLocale}
+                  eventDateIso={data.eventDateIso}
+                  eventTime24={data.eventTime24}
+                  eventTimeZone={data.eventTimeZone}
+                  draftSchemaVersion={data.draftSchemaVersion}
                   accentColor={accentColor}
                   isDark={useLightText}
                 />
               ) : (
                 <span className="inline-flex items-center rounded-full border border-dashed border-white/35 px-3 py-1 text-[10.5px] font-medium text-white/75 hover:border-white/70 hover:text-white">
-                  + Geri Sayım Ekle
+                  {t('storyEditor.addCountdown')}
                 </span>
               )}
             </button>
-          </div>
+          </InvitationCanvasBoundary>
         </div>
 
-        {/* Right Floating IG Story Tool Rail */}
-        <div className="pointer-events-auto absolute right-3 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">
+        {/* Floating IG Story Tool Rail */}
+        <div className="pointer-events-auto absolute end-3 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">
           <button
             type="button"
             onClick={() => toggleTool('font')}
-            aria-label="Yazı tipi seç"
-            title="Yazı Tipi"
+            aria-label={t('storyEditor.tools.fontAria')}
+            title={t('storyEditor.tools.fontTitle')}
             className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all active:scale-95 ${
               activeTool === 'font'
                 ? 'border-white bg-white text-[#171513] shadow-lg'
@@ -520,8 +600,8 @@ export function StoryEditorModal({
           <button
             type="button"
             onClick={() => toggleTool('color')}
-            aria-label="Renk seç"
-            title="Renkler"
+            aria-label={t('storyEditor.tools.colorAria')}
+            title={t('storyEditor.tools.colorTitle')}
             className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all active:scale-95 ${
               activeTool === 'color'
                 ? 'border-white bg-white text-[#171513] shadow-lg'
@@ -534,8 +614,8 @@ export function StoryEditorModal({
           <button
             type="button"
             onClick={() => toggleTool('effect')}
-            aria-label="Efekt seç"
-            title="Efektler"
+            aria-label={t('storyEditor.tools.effectAria')}
+            title={t('storyEditor.tools.effectTitle')}
             className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all active:scale-95 ${
               activeTool === 'effect'
                 ? 'border-white bg-white text-[#171513] shadow-lg'
@@ -548,8 +628,8 @@ export function StoryEditorModal({
           <button
             type="button"
             onClick={() => toggleTool('music')}
-            aria-label="Müzik seç"
-            title="Müzik"
+            aria-label={t('storyEditor.tools.musicAria')}
+            title={t('storyEditor.tools.musicTitle')}
             className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all active:scale-95 ${
               activeTool === 'music'
                 ? 'border-white bg-white text-[#171513] shadow-lg'
@@ -565,8 +645,8 @@ export function StoryEditorModal({
               setActiveTool('none');
               onOpenAnimationPanel();
             }}
-            aria-label="Geçiş animasyonları"
-            title="Animasyon"
+            aria-label={t('storyEditor.tools.animationAria')}
+            title={t('storyEditor.tools.animationTitle')}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/40 text-[#EED5A3] backdrop-blur-md transition-all hover:bg-black/60 active:scale-95"
           >
             <SlidersHorizontal className="h-[18px] w-[18px]" />
@@ -586,8 +666,8 @@ export function StoryEditorModal({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading}
-                aria-label="Fotoğraf yükle"
-                title="Fotoğraf Yükle"
+                aria-label={t('storyEditor.tools.photoAria')}
+                title={t('storyEditor.tools.photoTitle')}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#C5A56A]/85 text-[#171513] shadow-md backdrop-blur-md transition-all hover:bg-[#DFC48D] active:scale-95"
               >
                 {isUploading ? (
@@ -602,10 +682,10 @@ export function StoryEditorModal({
                   type="button"
                   onClick={() => {
                     onChange({ customPhoto: undefined });
-                    onNotify('Fotoğraf kaldırıldı.');
+                    onNotify(t('storyEditor.photoRemoved'));
                   }}
-                  aria-label="Fotoğrafı kaldır"
-                  title="Fotoğrafı Kaldır"
+                  aria-label={t('storyEditor.tools.removePhotoAria')}
+                  title={t('storyEditor.tools.removePhotoTitle')}
                   className="flex h-9 w-9 self-center items-center justify-center rounded-full border border-white/20 bg-black/55 text-rose-200 backdrop-blur-md transition-all hover:bg-rose-900/70 active:scale-95"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -636,7 +716,7 @@ export function StoryEditorModal({
                           : 'bg-white/12 text-white/90 hover:bg-white/22'
                       }`}
                     >
-                      {type}
+                      {getLocalizedEventTypeLabel(t, type)}
                     </button>
                   );
                 })}
@@ -646,13 +726,15 @@ export function StoryEditorModal({
             {activeTool === 'font' && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-white/80">Yazı Tipi</span>
+                  <span className="text-[11px] font-medium text-white/80">
+                    {t('storyEditor.tools.fontTitle')}
+                  </span>
                   <button
                     type="button"
                     onClick={onOpenFontPicker}
                     className="rounded-full bg-[#DFC48D]/25 px-3 py-1 text-[11px] font-medium text-[#F5E4BE] transition-colors hover:bg-[#DFC48D]/40"
                   >
-                    Tümünü Gör ({FONT_OPTIONS.length})
+                    {t('storyEditor.seeAllCount', { count: FONT_OPTIONS.length })}
                   </button>
                 </div>
                 <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]">
@@ -670,13 +752,14 @@ export function StoryEditorModal({
                         }`}
                       >
                         <span
+                          dir="ltr"
                           className={`block leading-none ${font.isScript ? 'text-[19px]' : 'text-sm'}`}
                           style={{ fontFamily: font.cssFamily }}
                         >
                           Aa
                         </span>
                         <span className="mt-1 block text-[10px] opacity-80 whitespace-nowrap">
-                          {font.familyName.split(' ')[0]}
+                          <bdi dir="ltr">{font.familyName.split(' ')[0]}</bdi>
                         </span>
                       </button>
                     );
@@ -689,17 +772,18 @@ export function StoryEditorModal({
               <div className="space-y-2.5">
                 <div>
                   <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-white/70">
-                    Vurgu Rengi
+                    {t('storyEditor.accentColor')}
                   </span>
                   <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]">
                     {THEME_SWATCHES.map((swatch) => {
                       const active = data.themeColor.toLowerCase() === swatch.hex.toLowerCase();
+                      const swatchLabel = getLocalizedThemeSwatchLabel(t, swatch);
                       return (
                         <button
                           key={swatch.id}
                           type="button"
-                          title={swatch.label}
-                          aria-label={swatch.label}
+                          title={swatchLabel}
+                          aria-label={swatchLabel}
                           onClick={() => onChange({ themeColor: swatch.hex })}
                           className={`h-8 w-8 shrink-0 rounded-full border-2 transition-transform ${
                             active ? 'scale-110 border-white shadow-md' : 'border-white/30'
@@ -712,18 +796,19 @@ export function StoryEditorModal({
                 </div>
                 <div>
                   <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-white/70">
-                    Zemin Rengi
+                    {t('storyEditor.backgroundColor')}
                   </span>
                   <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none]">
                     {BACKGROUND_SWATCHES.map((swatch) => {
                       const active =
                         data.backgroundColor.toLowerCase() === swatch.hex.toLowerCase();
+                      const swatchLabel = getLocalizedBackgroundSwatchLabel(t, swatch);
                       return (
                         <button
                           key={swatch.id}
                           type="button"
-                          title={swatch.label}
-                          aria-label={swatch.label}
+                          title={swatchLabel}
+                          aria-label={swatchLabel}
                           onClick={() => onChange({ backgroundColor: swatch.hex })}
                           className={`h-8 w-8 shrink-0 rounded-full border-2 transition-transform ${
                             active ? 'scale-110 border-white shadow-md' : 'border-white/35'
@@ -752,7 +837,7 @@ export function StoryEditorModal({
                           : 'bg-white/12 text-white/90 hover:bg-white/22'
                       }`}
                     >
-                      {addon.label}
+                      {getLocalizedAddonLabel(t, addon)}
                     </button>
                   );
                 })}
@@ -767,11 +852,11 @@ export function StoryEditorModal({
                   accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.webm"
                   onChange={handleStoryAudioChange}
                   className="sr-only"
-                  aria-label="Kendi müziğini yükle"
+                  aria-label={t('storyEditor.musicInputAria')}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-medium text-white/85">
-                    Fon Müziği ({MUSIC_TRACKS.length} hazır)
+                    {t('storyEditor.musicPanelTitle', { count: MUSIC_TRACKS.length })}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {onUploadCustomAudio && (
@@ -786,7 +871,7 @@ export function StoryEditorModal({
                         ) : (
                           <Upload className="h-3 w-3" />
                         )}
-                        <span>Müzik Yükle</span>
+                        <span>{t('storyEditor.musicButton')}</span>
                       </button>
                     )}
                     <button
@@ -795,34 +880,31 @@ export function StoryEditorModal({
                       className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/25"
                     >
                       {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                      <span>{soundOn ? 'Kapat' : 'Çal'}</span>
+                      <span>{soundOn ? t('storyEditor.soundOff') : t('storyEditor.soundOn')}</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Mood Filter Chips */}
                 <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
-                  {(
-                    [
-                      { id: 'all', label: 'Tümü' },
-                      { id: 'romantic', label: 'Romantik' },
-                      { id: 'cinematic', label: 'Sinematik' },
-                      { id: 'fun', label: 'Eğlenceli' },
-                    ] as const
-                  ).map((tab) => {
-                    const active = musicMood === tab.id;
+                  {(['all', 'romantic', 'cinematic', 'fun'] as const).map((moodId) => {
+                    const active = musicMood === moodId;
+                    const label =
+                      moodId === 'all'
+                        ? t('music.allMood')
+                        : getLocalizedMusicMoodLabel(t, moodId);
                     return (
                       <button
-                        key={tab.id}
+                        key={moodId}
                         type="button"
-                        onClick={() => setMusicMood(tab.id)}
+                        onClick={() => setMusicMood(moodId)}
                         className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium transition-colors ${
                           active
                             ? 'bg-[#DFC48D] text-[#171513]'
                             : 'bg-white/10 text-white/75 hover:bg-white/20'
                         }`}
                       >
-                        {tab.label}
+                        {label}
                       </button>
                     );
                   })}
@@ -831,7 +913,7 @@ export function StoryEditorModal({
                 <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
                   {customAudioInfo && (
                     <div
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1 text-xs font-medium transition-colors ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full ps-3 pe-1.5 py-1 text-xs font-medium transition-colors ${
                         customAudioInfo.active
                           ? 'bg-white text-[#171513]'
                           : 'bg-white/16 text-[#F2D9A6] hover:bg-white/25'
@@ -842,13 +924,13 @@ export function StoryEditorModal({
                         onClick={() => onSelectCustomMusic?.()}
                         className="max-w-[140px] truncate"
                       >
-                        {customAudioInfo.name}
+                        <bdi dir="auto">{customAudioInfo.name}</bdi>
                       </button>
                       {onRemoveCustomAudio && (
                         <button
                           type="button"
                           onClick={() => onRemoveCustomAudio()}
-                          aria-label="Özel müziği kaldır"
+                          aria-label={t('music.custom.removeAria')}
                           className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-black/15"
                         >
                           <Trash2 className="h-3 w-3" />
@@ -857,7 +939,7 @@ export function StoryEditorModal({
                     </div>
                   )}
 
-                  {MUSIC_TRACKS.filter((t) => musicMood === 'all' || t.mood === musicMood).map((track) => {
+                  {MUSIC_TRACKS.filter((track) => musicMood === 'all' || track.mood === musicMood).map((track) => {
                     const active = !customAudioInfo?.active && (data.musicTrack ?? 'music-box') === track.id;
                     return (
                       <button
@@ -870,7 +952,7 @@ export function StoryEditorModal({
                             : 'bg-white/12 text-white/90 hover:bg-white/22'
                         }`}
                       >
-                        {track.label}
+                        {getLocalizedMusicTrackMeta(t, track).label}
                       </button>
                     );
                   })}
@@ -888,7 +970,7 @@ export function StoryEditorModal({
             className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-black/48 px-4 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-black/70 whitespace-nowrap"
           >
             <Play className="h-3.5 w-3.5 text-[#DFC48D]" />
-            <span>Animasyonu Önizle</span>
+            <span>{t('storyEditor.previewAnimation')}</span>
           </button>
 
           <button
@@ -897,7 +979,7 @@ export function StoryEditorModal({
             className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-[#171513] shadow-lg transition-colors hover:bg-[#F5EFE4] whitespace-nowrap"
           >
             <Share2 className="h-3.5 w-3.5" />
-            <span>İndir / Paylaş</span>
+            <span>{t('storyEditor.downloadShare')}</span>
           </button>
         </div>
 
@@ -916,43 +998,50 @@ export function StoryEditorModal({
                 onClick={() => setEditingField(null)}
                 className="rounded-full px-3 py-1.5 text-xs font-medium text-white/80 hover:text-white"
               >
-                Vazgeç
+                {t('storyEditor.cancel')}
               </button>
               <span className="text-xs font-medium text-white/70">
-                {FIELD_META[editingField].label}
+                {t(`storyEditor.fields.${editingField}.label`)}
               </span>
               <button
                 type="button"
                 onClick={commitFieldEditor}
                 className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#171513]"
               >
-                Tamam
+                {t('storyEditor.confirm')}
               </button>
             </div>
 
-            <div className="my-auto flex flex-col items-center gap-4">
-              {FIELD_META[editingField].multiline ? (
+            <div className="my-auto flex max-h-[68%] flex-col items-center gap-3 overflow-y-auto py-2">
+              {FIELD_CONFIG[editingField].multiline ? (
                 <textarea
                   ref={textInputRef as React.RefObject<HTMLTextAreaElement>}
+                  dir="auto"
                   value={draftValue}
-                  onChange={(e) => setDraftValue(e.target.value)}
-                  maxLength={FIELD_META[editingField].maxLength}
-                  rows={4}
-                  placeholder={FIELD_META[editingField].placeholder}
-                  className="w-full max-w-[320px] resize-none bg-transparent text-center text-[21px] leading-snug text-white placeholder:text-white/35 focus:outline-none"
+                  onChange={(e) => {
+                    setDraftValue(e.target.value);
+                    if (editingField === 'subtitle') {
+                      onChange(buildEditCustomSubtitlePatch(e.target.value));
+                    }
+                  }}
+                  maxLength={FIELD_CONFIG[editingField].maxLength}
+                  rows={3}
+                  placeholder={t(`storyEditor.fields.${editingField}.placeholder`)}
+                  className="w-full max-w-[320px] shrink-0 resize-none bg-transparent text-center text-[19px] leading-snug text-white placeholder:text-white/35 focus:outline-none"
                   style={{ fontFamily: fontCss }}
                 />
               ) : (
                 <input
                   ref={textInputRef as React.RefObject<HTMLInputElement>}
                   type="text"
+                  dir="auto"
                   value={draftValue}
                   onChange={(e) => setDraftValue(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') commitFieldEditor();
                   }}
-                  maxLength={FIELD_META[editingField].maxLength}
-                  placeholder={FIELD_META[editingField].placeholder}
+                  maxLength={FIELD_CONFIG[editingField].maxLength}
+                  placeholder={t(`storyEditor.fields.${editingField}.placeholder`)}
                   className={`w-full max-w-[320px] bg-transparent text-center text-white placeholder:text-white/35 focus:outline-none ${
                     editingField === 'names' ? 'text-[36px] leading-tight' : 'text-[24px]'
                   }`}
@@ -960,28 +1049,98 @@ export function StoryEditorModal({
                 />
               )}
 
-              {editingField === 'subtitle' && (
-                <div className="flex flex-col items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={onGenerateCopy}
-                    disabled={isGenerating}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC48D]/45 bg-[#DFC48D]/15 px-4 py-1.5 text-xs font-medium text-[#F3DFB4] transition-colors hover:bg-[#DFC48D]/25 disabled:opacity-60"
+              {editingField === 'subtitle' && (() => {
+                const invLocale = resolveInvitationLocale(data.invitationLocale);
+                const invDir = getInvitationDir(invLocale);
+                const baseFonts = resolveInvitationBaseFonts({
+                  locale: invLocale,
+                  includeAllScriptFallbacks: true,
+                });
+                const presets = getInvitationPresetMessages(data.eventType, invLocale);
+                const activeOption = resolveActiveSubtitleOption(data);
+
+                const handlePickPreset = (tone: PresetMessageTone) => {
+                  const patch = buildSelectPresetSubtitlePatch(data, tone);
+                  onChange(patch);
+                  if (typeof patch.subtitle === 'string') {
+                    setDraftValue(patch.subtitle);
+                  }
+                };
+
+                const handlePickCustom = () => {
+                  const patch = buildSelectCustomSubtitlePatch(data);
+                  onChange(patch);
+                  if (typeof patch.subtitle === 'string') {
+                    setDraftValue(patch.subtitle);
+                  }
+                  window.setTimeout(() => {
+                    textInputRef.current?.focus();
+                  }, 20);
+                };
+
+                return (
+                  <div
+                    role="radiogroup"
+                    aria-label={t('form.messageOptions.groupAria')}
+                    className="w-full max-w-[330px] space-y-1.5 pt-1"
                   >
-                    {isGenerating ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Wand2 className="h-3.5 w-3.5" />
-                    )}
-                    <span>{isGenerating ? 'Yazılıyor...' : 'Otomatik Metin Öner'}</span>
-                  </button>
-                  {aiError && (
-                    <p className="max-w-[280px] text-center text-[11px] text-rose-300">
-                      {aiError}
+                    <p className="text-center text-[10.5px] font-medium text-white/65">
+                      {t('form.messageOptions.storyPickerLabel')}
                     </p>
-                  )}
-                </div>
-              )}
+                    {presets.map((option) => {
+                      const selected = activeOption === option.tone;
+                      const isArabic = shouldApplyArabicTypographyProtection({
+                        locale: invLocale,
+                        text: option.text,
+                      });
+                      return (
+                        <button
+                          key={option.tone}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => handlePickPreset(option.tone)}
+                          className={`flex w-full flex-col gap-1 rounded-xl border px-3 py-2 text-start transition-colors ${
+                            selected
+                              ? 'border-[#DFC48D] bg-[#DFC48D]/20 text-white'
+                              : 'border-white/20 bg-white/8 text-white/85 hover:bg-white/15'
+                          }`}
+                        >
+                          <span className="flex w-full items-center justify-between gap-2 text-[10.5px] font-semibold text-[#F3DFB4]">
+                            <span>{t(`form.messageOptions.tones.${option.tone}`)}</span>
+                            {selected && <Check className="h-3 w-3 shrink-0" />}
+                          </span>
+                          <span
+                            dir={invDir}
+                            lang={invLocale}
+                            className={`block w-full text-[11.5px] leading-snug text-white/90 ${
+                              invDir === 'rtl' ? 'text-right' : 'text-left'
+                            } ${isArabic ? 'invitation-arabic-typography' : ''}`}
+                            style={{ fontFamily: baseFonts.sans }}
+                          >
+                            {option.text}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={activeOption === 'custom'}
+                      onClick={handlePickCustom}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-start text-[11px] font-semibold transition-colors ${
+                        activeOption === 'custom'
+                          ? 'border-[#DFC48D] bg-[#DFC48D]/20 text-[#F5E4BE]'
+                          : 'border-white/20 bg-white/8 text-white/85 hover:bg-white/15'
+                      }`}
+                    >
+                      <span>{t('form.messageOptions.customTitle')}</span>
+                      {activeOption === 'custom' && <Check className="h-3.5 w-3.5 shrink-0" />}
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Bottom Font + Color Quick Strips inside Typing Overlay */}
@@ -992,7 +1151,7 @@ export function StoryEditorModal({
                   onClick={onOpenFontPicker}
                   className="shrink-0 rounded-full border border-[#DFC48D]/55 bg-[#DFC48D]/20 px-3 py-1.5 text-[11px] font-medium text-[#F5E4BE]"
                 >
-                  Tümü ({FONT_OPTIONS.length})
+                  {t('storyEditor.allCount', { count: FONT_OPTIONS.length })}
                 </button>
                 {FONT_OPTIONS.filter((f) => f.recommended).map((font) => {
                   const active = data.fontFamily === font.id;
@@ -1008,7 +1167,7 @@ export function StoryEditorModal({
                       }`}
                       style={{ fontFamily: font.cssFamily }}
                     >
-                      {font.familyName.split(' ')[0]}
+                      <bdi dir="ltr">{font.familyName.split(' ')[0]}</bdi>
                     </button>
                   );
                 })}
@@ -1021,7 +1180,7 @@ export function StoryEditorModal({
                     <button
                       key={swatch.id}
                       type="button"
-                      aria-label={swatch.label}
+                      aria-label={getLocalizedThemeSwatchLabel(t, swatch)}
                       onClick={() => onChange({ themeColor: swatch.hex })}
                       className={`h-7 w-7 rounded-full border-2 transition-transform ${
                         active ? 'scale-110 border-white' : 'border-white/30'

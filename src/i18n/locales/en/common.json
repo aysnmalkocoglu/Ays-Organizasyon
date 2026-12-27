@@ -1,0 +1,84 @@
+{
+  "brand": "Aysiva.com",
+  "header": {
+    "openCategories": "Open categories",
+    "closeMenu": "Close menu",
+    "backToTemplates": "Templates",
+    "languageSwitcherLabel": "Language selection: {{language}}",
+    "languageOptionsLabel": "Interface language options",
+    "selectLanguage": "Select interface language",
+    "selected": "Selected"
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español",
+    "it": "Italiano",
+    "ar": "العربية",
+    "ru": "Русский"
+  },
+  "actions": {
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "reset": "Reset",
+    "apply": "Apply",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "share": "Share",
+    "preview": "Preview",
+    "fullScreen": "Full Screen",
+    "edit": "Edit",
+    "backHome": "Back to Home",
+    "understood": "Got It"
+  },
+  "status": {
+    "openingInvitation": "Opening invitation...",
+    "offline": "Offline mode — showing your saved drafts.",
+    "pwaInstall": "Install App"
+  },
+  "pwa": {
+    "install": "Install App",
+    "addToHomeScreen": "Add to Home Screen",
+    "iosTitle": "Install on iPhone / iPad",
+    "iosStep1Before": "Tap the",
+    "iosStep1Action": "Share",
+    "iosStep1After": "icon in the bottom bar of Safari.",
+    "iosStep2Before": "Scroll down the menu and tap",
+    "iosStep2Action": "Add to Home Screen",
+    "iosStep2After": ".",
+    "iosStep3Before": "Tap",
+    "iosStep3Action": "Add",
+    "iosStep3After": "in the top-right corner to launch the app."
+  },
+  "devices": {
+    "mobile": "Phone",
+    "tablet": "Tablet",
+    "desktop": "Desktop",
+    "web": "Web"
+  },
+  "speeds": {
+    "slow": "Slow",
+    "normal": "Normal",
+    "fast": "Fast"
+  },
+  "notFound": {
+    "eyebrow": "404 · Page Not Found",
+    "title": "The page you’re looking for couldn’t be found",
+    "description": "The link may be mistyped or moved. Return to the home page to browse all invitation templates.",
+    "invalidLocale": "“/{{code}}” is not a valid language path. You can return to the Turkish home page using the link below.",
+    "invalidResource": "{{label}} could not be found or may have been removed. Return to the template catalog to continue.",
+    "invalidCategoryLabel": "The “{{slug}}” category",
+    "invalidTemplateLabel": "The “{{id}}” template",
+    "requestedTemplateLabel": "Requested template",
+    "backButton": "Back to Home ({{path}})"
+  },
+  "toast": {
+    "fullScreenOpened": "Opening “{{name}}” in full screen.",
+    "customAudioAdded": "Custom music “{{name}}” added and playing.",
+    "customAudioUrlAdded": "Audio link added.",
+    "customAudioRemoved": "Custom music removed."
+  }
+}

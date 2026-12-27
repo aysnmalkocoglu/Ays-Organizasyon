@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'Davetname',
-          short_name: 'Davetname',
+          name: 'Aysiva.com',
+          short_name: 'Aysiva.com',
           description: 'Animasyonlu dijital davetiye kataloğu ve canlı kişiselleştirme stüdyosu.',
           theme_color: '#F4F3EF',
           background_color: '#FAF6EE',
@@ -109,7 +109,7 @@ export default defineConfig(() => {
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
+      include: ['react', 'react-dom', 'react-dom/client', 'react-router', 'i18next', 'react-i18next', 'lucide-react'],
     },
     resolve: {
       dedupe: ['react', 'react-dom'],

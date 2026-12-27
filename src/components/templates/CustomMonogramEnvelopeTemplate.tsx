@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  formatInvitationMessage,
+  getInvitationCopy,
+  getInvitationDir,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   extractMonogram,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
   isScriptFont,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -64,15 +73,46 @@ export function CustomMonogramEnvelopeTemplate({
     setStage('closed');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.customMonogramEnvelope;
+  const textDir = getInvitationDir(locale);
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#F6F2EA';
   const darkBg = isDarkColor(bg);
   const accent = data.themeColor || '#A5875A';
   const readableAccent = getReadableAccent(accent, bg);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
-  const monogram = extractMonogram(data.names);
+  const monogram = extractMonogram(data.names, {
+    locale,
+    fallback: copy.common.monogramFallback,
+  });
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue} ${monogram}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = data.eventType
+    ? getLocalizedInvitationEventType(data.eventType, locale)
+    : copy.common.invitationTitleFallback;
+  const envelopeEyebrow = formatInvitationMessage(tplCopy.envelopeEyebrow, {
+    eventType: localizedEventType,
+  });
+  const openAria = formatInvitationMessage(tplCopy.openAria, { monogram });
+  const [sealInitialsPrefix, sealInitialsSuffix = ''] =
+    tplCopy.sealInitialsTitle.split('{{monogram}}');
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
   const finalPhoto = data.customPhoto || ASSETS.customMonogramEnvelope;
   const flapOpen = stage === 'opening' || stage === 'card';
   const ink = darkBg ? '#FAF5EB' : '#241F1A';
@@ -90,10 +130,10 @@ export function CustomMonogramEnvelopeTemplate({
       <TemplateTopBar
         label={
           stage === 'closed'
-            ? 'Monogramlı Zarf'
+            ? tplCopy.stageClosed
             : stage === 'opening'
-              ? 'Açılıyor'
-              : 'Davetiye'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -101,6 +141,7 @@ export function CustomMonogramEnvelopeTemplate({
         isCompact={isCompact}
         isDark={darkBg}
         showReplay={stage !== 'closed'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -129,14 +170,14 @@ export function CustomMonogramEnvelopeTemplate({
             className="mb-6 text-[10px] font-semibold tracking-[0.26em] uppercase"
             style={{ color: readableAccent }}
           >
-            {data.eventType} Davetiyesi
+            <InvitationText text={envelopeEyebrow} invitationLocale={locale} dirMode="locale" />
           </p>
 
           {/* 3D Interactive Envelope */}
           <button
             type="button"
             onClick={() => handleOpen(false)}
-            aria-label={`${monogram} mühürlü davetiyeyi aç`}
+            aria-label={openAria}
             className="perspective-1200 group relative w-full max-w-[300px] aspect-[4/3] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#171513]"
           >
             {/* Envelope Base Body & Soft Elevation Shadow */}
@@ -167,13 +208,13 @@ export function CustomMonogramEnvelopeTemplate({
                 }}
               >
                 <span className="text-[9px] font-semibold tracking-[0.22em] text-[#8E7342] uppercase">
-                  {data.eventType}
+                  <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
                 </span>
                 <span
                   className="mt-1 text-2xl font-normal text-[#1E1A16]"
                   style={{ fontFamily: fontCss }}
                 >
-                  {monogram}
+                  <InvitationText text={monogram} invitationLocale={locale} dirMode="auto" />
                 </span>
               </div>
 
@@ -266,7 +307,7 @@ export function CustomMonogramEnvelopeTemplate({
                     } font-semibold tracking-[0.06em] text-[#FFFBF0] drop-shadow-xs`}
                     style={{ fontFamily: fontCss }}
                   >
-                    {monogram}
+                    <InvitationText text={monogram} invitationLocale={locale} dirMode="auto" />
                   </span>
                 </div>
               </div>
@@ -280,11 +321,17 @@ export function CustomMonogramEnvelopeTemplate({
             }`}
             style={{ fontFamily: fontCss, color: ink }}
           >
-            {data.names}
+            <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
           </h2>
 
-          <p className="mt-2 text-xs" style={{ color: subtleInk }}>
-            Mühür baş harfleri: <strong style={{ color: readableAccent }}>{monogram}</strong>
+          <p className="mt-2 text-xs" style={{ color: subtleInk }} dir={textDir}>
+            <InvitationText text={sealInitialsPrefix} invitationLocale={locale} dirMode="locale" />
+            <strong style={{ color: readableAccent }}>
+              <InvitationText text={monogram} invitationLocale={locale} dirMode="auto" />
+            </strong>
+            {sealInitialsSuffix && (
+              <InvitationText text={sealInitialsSuffix} invitationLocale={locale} dirMode="locale" />
+            )}
           </p>
 
           <button
@@ -297,7 +344,7 @@ export function CustomMonogramEnvelopeTemplate({
               color: darkBg ? '#171513' : '#FAF7F2',
             }}
           >
-            Zarfı Aç
+            <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
           </button>
         </div>
       )}
@@ -337,14 +384,14 @@ export function CustomMonogramEnvelopeTemplate({
                   fontFamily: fontCss,
                 }}
               >
-                {monogram}
+                <InvitationText text={monogram} invitationLocale={locale} dirMode="auto" />
               </div>
 
               <p
                 className="mt-2 text-[9.5px] font-semibold tracking-[0.22em] uppercase sm:text-[10px]"
                 style={{ color: readableAccent }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
 
               <h2
@@ -355,7 +402,7 @@ export function CustomMonogramEnvelopeTemplate({
                 }`}
                 style={{ fontFamily: fontCss, color: ink }}
               >
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
 
               {/* Uploaded Photo Portrait Frame (fits cleanly in single screen) */}
@@ -369,7 +416,7 @@ export function CustomMonogramEnvelopeTemplate({
                 <div className="relative aspect-[4/4.5] max-h-[30dvh] w-full overflow-hidden rounded-lg bg-[#ECE7DF] sm:aspect-[3/3.6] sm:max-h-[36dvh]">
                   <img
                     src={finalPhoto}
-                    alt={data.names}
+                    alt={data.names.trim() || copy.common.invitationTitleFallback}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover object-[center_24%]"
                   />
@@ -380,7 +427,7 @@ export function CustomMonogramEnvelopeTemplate({
                 className="mx-auto mt-3 max-w-[256px] text-[12px] leading-snug sm:mt-4 sm:max-w-[280px] sm:text-[13px] sm:leading-relaxed"
                 style={{ color: subtleInk }}
               >
-                {data.subtitle}
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
 
               {/* Hairline Date Band */}
@@ -391,16 +438,26 @@ export function CustomMonogramEnvelopeTemplate({
                 }}
               >
                 <span className="min-w-0 break-words text-left font-medium leading-tight uppercase" style={{ color: subtleInk }}>
-                  {monthYear || data.date}
+                  <InvitationText
+                    text={displayDate.monthYear || displayDate.text}
+                    invitationLocale={locale}
+                    dirMode={dateDirMode}
+                    isolateLtrTokens
+                  />
                 </span>
                 <span
                   className="px-1 text-[26px] leading-none font-medium sm:text-3xl"
                   style={{ fontFamily: fontCss, color: readableAccent }}
                 >
-                  {day || '•'}
+                  <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
                 </span>
                 <span className="min-w-0 break-words text-right font-semibold leading-tight" style={{ color: ink }}>
-                  {data.time}
+                  <InvitationText
+                    text={displayTime.text}
+                    invitationLocale={locale}
+                    dirMode={timeDirMode}
+                    isolateLtrTokens
+                  />
                 </span>
               </div>
 
@@ -408,7 +465,7 @@ export function CustomMonogramEnvelopeTemplate({
                 className="mt-2.5 break-words text-[11.5px] font-medium tracking-[0.04em] sm:mt-3 sm:text-xs"
                 style={{ color: ink }}
               >
-                {data.venue}
+                <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
             </div>
           </div>

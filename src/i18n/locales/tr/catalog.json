@@ -1,0 +1,211 @@
+{
+  "hero": {
+    "ariaLabel": "Aysiva.com öne çıkan tanıtım",
+    "eyebrow": "Sinematik Dijital Davetiyeler",
+    "headline": "Animasyonlu Dijital Davetiyeler",
+    "description": "Büyük gününüz bir dokunuş uzakta. Film sahnesi gibi açılan zarif tasarımları saniyeler içinde kişiselleştirin, müzik ve geri sayım eşliğinde tek bağlantıyla sevdiklerinizle paylaşın.",
+    "primaryCta": "Tasarımları İncele",
+    "secondaryCta": "Nasıl Çalışır?",
+    "highlights": {
+      "designs": "{{count}} Özgün Tasarım",
+      "fonts": "{{count}} Türkçe Yazı Tipi",
+      "countdownAndMaps": "Canlı Geri Sayım & Yol Tarifi"
+    },
+    "phoneAriaLabel": "{{name}} tasarımını aç ve düzenle",
+    "invitationBadge": "{{eventType}} Davetiyesi",
+    "experienceOpening": "Açılışı Deneyimle"
+  },
+  "categories": {
+    "Düğün": "Düğün",
+    "Nikah": "Nikah",
+    "Baby Shower": "Baby Shower",
+    "Doğum Günü": "Doğum Günü",
+    "Kişiye Özel": "Kişiye Özel"
+  },
+  "drawer": {
+    "dialogAriaLabel": "Kategori menüsü",
+    "navAriaLabel": "Davetiye kategorileri",
+    "title": "Koleksiyonlar",
+    "subtitle": "Etkinliğinize uygun koleksiyonu seçin",
+    "designCount": "{{count}} tasarım",
+    "footerNote": "Dilediğiniz koleksiyonu seçerek animasyonlu davetiyeleri keşfedin."
+  },
+  "gallery": {
+    "sectionAriaLabel": "Etkinlik kategorisine göre dijital davetiye kataloğu",
+    "eyebrow": "Koleksiyonlar",
+    "heading": "{{category}} Tasarımları",
+    "templateCount": "{{count}} özgün animasyonlu şablon",
+    "tabsAriaLabel": "Etkinlik kategorileri",
+    "selectedBadge": "Seçili",
+    "openDesign": "Tasarımı Aç",
+    "useTemplate": "Tasarla",
+    "previewTemplate": "Önizle"
+  },
+  "showcase": {
+    "eyebrow": "Canlı Tasarım Vitrini",
+    "title": "Her davete özel, hareketli tasarımlar",
+    "description": "Beğendiğiniz davetiyenin üzerine dokunun, kendi bilgileriniz ve müziğinizle anında düzenlemeye başlayın.",
+    "previous": "Önceki tasarım",
+    "next": "Sonraki tasarım",
+    "editCardAria": "{{name}} şablonunu düzenle",
+    "focusCardAria": "{{name}} tasarımını öne getir",
+    "showSlideAria": "{{name}} tasarımını göster",
+    "editCta": "{{name}} Tasarımını Düzenle",
+    "badgeLeft": {
+      "eyebrow": "Kişiye Özel",
+      "photo": "Fotoğraf",
+      "photoStatus": "Destekli",
+      "music": "Kendi Müziğiniz",
+      "musicStatus": "Hazır",
+      "monogram": "Monogram Mühür",
+      "monogramStatus": "Otomatik"
+    },
+    "badgeRight": {
+      "title": "Canlı Geri Sayım",
+      "description": "Misafirleriniz kalan zamanı davetiyede görür.",
+      "days": "GÜN",
+      "hours": "SAAT",
+      "minutes": "DK"
+    }
+  },
+  "templates": {
+    "bosphorus-cinema-wedding": {
+      "name": "Boğaz’da Gün Batımı",
+      "shortLabel": "Boğaz Sinema",
+      "categoryLabel": "Düğün · Sinematik Film Açılışı",
+      "description": "Altın saat Boğaz manzarasında ipek perdeler ve sinematik yakınlaşmayla açılan premium davet."
+    },
+    "villa-candlelight-wedding": {
+      "name": "Mum Işığında Gala",
+      "shortLabel": "Mum Işığında",
+      "categoryLabel": "Düğün · Gece Sinema Galası",
+      "description": "Yüzlerce mumla aydınlanan taş kemerler altında ağır sinematik geçişle açılan seçkin düğün daveti."
+    },
+    "cream-butterfly": {
+      "name": "Krem Mühür & Kelebek",
+      "shortLabel": "Krem Mühür",
+      "categoryLabel": "Düğün · 4 Kanatlı Zarf",
+      "description": "Mühür parlayarak açılır, dört krem kanat dışa katlanır, kelebek yükselip kartı gösterir."
+    },
+    "silk-ribbon-letter": {
+      "name": "İpek Kurdeleli Mektup",
+      "shortLabel": "Kurdeleli Mektup",
+      "categoryLabel": "Düğün · Katlanan Mektup",
+      "description": "İpek kurdele çözülür, üç kanatlı mektup açılıp zarif zeytin dallı kartı gösterir."
+    },
+    "polaroid-wedding": {
+      "name": "Anı Polaroid Düğün",
+      "shortLabel": "Polaroid Anı",
+      "categoryLabel": "Düğün · Anı Kartı",
+      "description": "Üstteki kapak kayar, Boğaz manzaralı anı fotoğrafı yavaşça netleşerek kartı açar."
+    },
+    "starry-lantern-wedding": {
+      "name": "Fenerli Gece Düğünü",
+      "shortLabel": "Fenerli Gece",
+      "categoryLabel": "Gece · Dilek Feneri",
+      "description": "Altın dilek feneri yıldızlı gökyüzüne yükselir, ışıltılı gece davet kartı belirir."
+    },
+    "destination-passport": {
+      "name": "Destinasyon Pasaportu",
+      "shortLabel": "Pasaport",
+      "categoryLabel": "Düğün · Biniş Kartı",
+      "description": "Mühürlü pasaport kapağı yana açılır, damgalı biniş kartı daveti ortaya çıkar."
+    },
+    "side-choice-wedding": {
+      "name": "Kız Tarafı / Erkek Tarafı",
+      "shortLabel": "Taraf Seçimli",
+      "categoryLabel": "Düğün · Hareketli Perde",
+      "description": "Üzerine gelince genişleyen Kız Tarafı ve Erkek Tarafı perdeleri seçime göre açılır."
+    },
+    "eucalyptus-envelope": {
+      "name": "Okaliptüs Zarf & Çift",
+      "shortLabel": "Okaliptüs",
+      "categoryLabel": "Düğün · Botanik Zarf",
+      "description": "Zarf kapağı kalkar, kart yükselerek çift illüstrasyonlu davetiyeyi açar."
+    },
+    "wrought-iron-arch": {
+      "name": "Ferforje Kapı & Kemer",
+      "shortLabel": "Ferforje",
+      "categoryLabel": "Düğün · Çift Kapı",
+      "description": "Çiçekli ferforje kapı iki yana açılır, uçuşan yapraklarla çiçek kemeri kartına geçer."
+    },
+    "stage-curtain": {
+      "name": "Kadife Perde & Işıltı",
+      "shortLabel": "Kadife Perde",
+      "categoryLabel": "Düğün · Sahne Açılışı",
+      "description": "İki yana açılan renkli kadife perde ve spot ışığı altında davet kartını sergiler."
+    },
+    "frosted-veil": {
+      "name": "Cam Tül & Sisli Açılış",
+      "shortLabel": "Cam Tül",
+      "categoryLabel": "Nikah · Modern Geçiş",
+      "description": "Yarı saydam tül katmanı buğu gibi çözülerek sade davet kartını ortaya çıkarır."
+    },
+    "nikah-eucalyptus": {
+      "name": "Sade Nikah Zarfı",
+      "shortLabel": "Sade Nikah",
+      "categoryLabel": "Nikah · Okaliptüs Zarf",
+      "description": "Nikah merasimine özel yalın tipografi ve okaliptüs dallı açılış animasyonu."
+    },
+    "nikah-seal": {
+      "name": "Mühürlü Nikah Kartı",
+      "shortLabel": "Mühürlü Nikah",
+      "categoryLabel": "Nikah · Krem Mühür",
+      "description": "Krem dokulu mühürlü zarftan çıkan kelebekli zarif nikah davetiyesi."
+    },
+    "baby-shower": {
+      "name": "Seçimli Baby Shower",
+      "shortLabel": "Baby Shower",
+      "categoryLabel": "Baby Shower · Kız mı, Erkek mi?",
+      "description": "Açılışta “Erkek” veya “Kız” seçilir, perde açılıp sokak illüstrasyonu gelir."
+    },
+    "cloud-baby-shower": {
+      "name": "Ay & Bulut Masalı",
+      "shortLabel": "Ay & Bulut",
+      "categoryLabel": "Baby Shower · Bulut Açılışı",
+      "description": "Yumuşak bulutlar iki yana aralanır, hilal ve yıldızlı masal kartı ortaya çıkar."
+    },
+    "gift-box-baby": {
+      "name": "Kurdeleli Hediye Kutusu",
+      "shortLabel": "Hediye Kutusu",
+      "categoryLabel": "Kutlama · Kutu Açılışı",
+      "description": "Kurdeleli kutu kapağı açılır, konfeti eşliğinde sürpriz davet kartı yükselir."
+    },
+    "birthday-garden": {
+      "name": "Bahçe Kapısı Doğum Günü",
+      "shortLabel": "Bahçe Kutlaması",
+      "categoryLabel": "Doğum Günü · Ferforje Kapı",
+      "description": "Çiçekli bahçe kapısı açılır, neşeli doğum günü davet kartı belirir."
+    },
+    "polaroid-birthday": {
+      "name": "Polaroid Doğum Günü",
+      "shortLabel": "Polaroid Parti",
+      "categoryLabel": "Doğum Günü · Bahçe Sofrası",
+      "description": "Polaroid kapak yana kayar, ışıklı bahçe sofrası fotoğrafı netleşerek kartı açar."
+    },
+    "puppy-chick-birthday": {
+      "name": "Pati & Civciv Şöleni",
+      "shortLabel": "Pati & Civciv",
+      "categoryLabel": "Doğum Günü · Hareketli Hayvan Dostları",
+      "description": "Kuyruk sallayan yavru köpek, sevimli kedi ve zıplayan civciv eşliğinde masalsı sürpriz açılış."
+    },
+    "cinema-gala-birthday": {
+      "name": "Altın Perde Galası",
+      "shortLabel": "Sinematik Gala",
+      "categoryLabel": "Doğum Günü · Sinematik Geri Sayım",
+      "description": "Sinema geri sayımıyla (3-2-1) kadife perdeler aralanır, altın projektör ışığı altında gala kartı açılır."
+    },
+    "custom-cinema-shimmer": {
+      "name": "Sinematik Işıltı & Fotoğraf",
+      "shortLabel": "Sinematik Işıltı",
+      "categoryLabel": "Kişiye Özel · Fotoğraflı Sinema Açılışı",
+      "description": "Işıltılı sinema açılışıyla açılır; yüklediğiniz fotoğraf davetiye bilgileriyle son sayfada parlar."
+    },
+    "custom-monogram-envelope": {
+      "name": "Monogramlı Zarf & Fotoğraf",
+      "shortLabel": "Monogramlı Zarf",
+      "categoryLabel": "Kişiye Özel · Otomatik Baş Harf Mührü",
+      "description": "İsimlerin baş harflerinden oluşan mühürlü lüks zarf açılır, yüklediğiniz fotoğraf iç kartta belirir."
+    }
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "hero": {
+    "ariaLabel": "Aysiva.com hervorgehobene Präsentation",
+    "eyebrow": "Kinoreife digitale Einladungen",
+    "headline": "Animierte digitale Einladungen",
+    "description": "Ihr großer Tag ist nur einen Fingertipp entfernt. Personalisieren Sie elegante Designs, die sich wie eine Filmszene öffnen, in Sekunden und teilen Sie sie mit Musik und Live-Countdown über einen einzigen Link mit Ihren Liebsten.",
+    "primaryCta": "Designs entdecken",
+    "secondaryCta": "Wie funktioniert es?",
+    "highlights": {
+      "designs": "{{count}} originelle Designs",
+      "designs_one": "{{count}} originelles Design",
+      "designs_other": "{{count}} originelle Designs",
+      "fonts": "{{count}} türkisch kompatible Schriftarten",
+      "fonts_one": "{{count}} türkisch kompatible Schriftart",
+      "fonts_other": "{{count}} türkisch kompatible Schriftarten",
+      "countdownAndMaps": "Live-Countdown & Wegbeschreibung"
+    },
+    "phoneAriaLabel": "Design {{name}} öffnen und bearbeiten",
+    "invitationBadge": "Einladung: {{eventType}}",
+    "experienceOpening": "Eröffnung erleben"
+  },
+  "categories": {
+    "Düğün": "Hochzeit",
+    "Nikah": "Standesamtliche Trauung",
+    "Baby Shower": "Babyparty",
+    "Doğum Günü": "Geburtstag",
+    "Kişiye Özel": "Personalisiert"
+  },
+  "drawer": {
+    "dialogAriaLabel": "Kategoriemenü",
+    "navAriaLabel": "Einladungskategorien",
+    "title": "Kollektionen",
+    "subtitle": "Wählen Sie die passende Kollektion für Ihren Anlass",
+    "designCount": "{{count}} Designs",
+    "designCount_one": "{{count}} Design",
+    "designCount_other": "{{count}} Designs",
+    "footerNote": "Wählen Sie eine Kollektion, um animierte digitale Einladungen zu entdecken."
+  },
+  "gallery": {
+    "sectionAriaLabel": "Katalog digitaler Einladungen nach Anlass",
+    "eyebrow": "Kollektionen",
+    "heading": "{{category}}-Designs",
+    "templateCount": "{{count}} animierte Originalvorlagen",
+    "templateCount_one": "{{count}} animierte Originalvorlage",
+    "templateCount_other": "{{count}} animierte Originalvorlagen",
+    "tabsAriaLabel": "Veranstaltungskategorien",
+    "selectedBadge": "Ausgewählt",
+    "openDesign": "Design öffnen",
+    "useTemplate": "Gestalten",
+    "previewTemplate": "Vorschau"
+  },
+  "showcase": {
+    "eyebrow": "Live-Design-Showcase",
+    "title": "Animierte Designs für jeden besonderen Anlass",
+    "description": "Tippen Sie auf die gewünschte Einladung und bearbeiten Sie sie sofort mit Ihren eigenen Angaben und Ihrer Musik.",
+    "previous": "Vorheriges Design",
+    "next": "Nächstes Design",
+    "editCardAria": "Vorlage {{name}} bearbeiten",
+    "focusCardAria": "Design {{name}} in den Vordergrund holen",
+    "showSlideAria": "Design {{name}} anzeigen",
+    "editCta": "{{name}} bearbeiten",
+    "badgeLeft": {
+      "eyebrow": "Personalisiert",
+      "photo": "Foto",
+      "photoStatus": "Unterstützt",
+      "music": "Eigene Musik",
+      "musicStatus": "Bereit",
+      "monogram": "Monogramm-Siegel",
+      "monogramStatus": "Automatisch"
+    },
+    "badgeRight": {
+      "title": "Live-Countdown",
+      "description": "Ihre Gäste sehen die verbleibende Zeit direkt in der Einladung.",
+      "days": "TAGE",
+      "hours": "STD.",
+      "minutes": "MIN."
+    }
+  },
+  "templates": {
+    "bosphorus-cinema-wedding": {
+      "name": "Sonnenuntergang am Bosporus",
+      "shortLabel": "Bosporus-Kino",
+      "categoryLabel": "Hochzeit · Kinoreife Filmeröffnung",
+      "description": "Eine edle Einladung, die sich mit Seidenvorhängen und einem cineastischen Zoom vor dem Bosporus zur goldenen Stunde öffnet."
+    },
+    "villa-candlelight-wedding": {
+      "name": "Gala im Kerzenschein",
+      "shortLabel": "Kerzenschein",
+      "categoryLabel": "Hochzeit · Abendliche Kinogala",
+      "description": "Eine erlesene Hochzeitseinladung, die sich unter kerzenbeleuchteten Steinbögen mit einem ruhigen Kino-Übergang entfaltet."
+    },
+    "cream-butterfly": {
+      "name": "Cremefarbenes Siegel & Schmetterling",
+      "shortLabel": "Cremesiegel",
+      "categoryLabel": "Hochzeit · 4-Klappen-Umschlag",
+      "description": "Das Siegel schimmert auf, vier cremefarbene Klappen falten sich nach außen und ein Schmetterling erhebt sich über die Karte."
+    },
+    "silk-ribbon-letter": {
+      "name": "Brief mit Seidenband",
+      "shortLabel": "Seidenband-Brief",
+      "categoryLabel": "Hochzeit · Faltbrief",
+      "description": "Das Seidenband löst sich, der dreiteilige Brief öffnet sich und gibt eine zart mit Olivenzweigen verzierte Karte frei."
+    },
+    "polaroid-wedding": {
+      "name": "Erinnerungs-Polaroid zur Hochzeit",
+      "shortLabel": "Polaroid-Erinnerung",
+      "categoryLabel": "Hochzeit · Erinnerungskarte",
+      "description": "Die obere Klappe gleitet zur Seite und ein Erinnerungsfoto mit Bosporus-Blick wird langsam scharf."
+    },
+    "starry-lantern-wedding": {
+      "name": "Laternennacht-Hochzeit",
+      "shortLabel": "Laternennacht",
+      "categoryLabel": "Nacht · Wunschlaterne",
+      "description": "Eine goldene Wunschlaterne steigt in den Sternenhimmel empor und eine strahlende Abendkarte erscheint."
+    },
+    "destination-passport": {
+      "name": "Reisepass zur Destination-Hochzeit",
+      "shortLabel": "Reisepass",
+      "categoryLabel": "Hochzeit · Bordkarte",
+      "description": "Der gesiegelte Reisepass-Umschlag öffnet sich zur Seite und enthüllt eine gestempelte Bordkarten-Einladung."
+    },
+    "side-choice-wedding": {
+      "name": "Brautseite / Bräutigamseite",
+      "shortLabel": "Seitenwahl",
+      "categoryLabel": "Hochzeit · Beweglicher Vorhang",
+      "description": "Interaktive Vorhänge für Braut- und Bräutigamseite weiten sich beim Berühren und öffnen sich je nach Auswahl."
+    },
+    "eucalyptus-envelope": {
+      "name": "Eukalyptus-Umschlag & Paar",
+      "shortLabel": "Eukalyptus",
+      "categoryLabel": "Hochzeit · Botanischer Umschlag",
+      "description": "Die Umschlagklappe hebt sich und die Karte gleitet empor, um die Einladung mit Paar-Illustration zu zeigen."
+    },
+    "wrought-iron-arch": {
+      "name": "Schmiedeeisernes Tor & Blumenbogen",
+      "shortLabel": "Schmiedeeisen",
+      "categoryLabel": "Hochzeit · Doppeltor",
+      "description": "Ein blumengeschmücktes schmiedeeisernes Tor öffnet sich zu beiden Seiten und führt mit fallenden Blütenblättern zur Karte."
+    },
+    "stage-curtain": {
+      "name": "Samtvorhang & Glanz",
+      "shortLabel": "Samtvorhang",
+      "categoryLabel": "Hochzeit · Bühneneröffnung",
+      "description": "Ein farbiger Samtvorhang teilt sich und präsentiert die Einladungskarte im warmen Scheinwerferlicht."
+    },
+    "frosted-veil": {
+      "name": "Milchiger Tüll & Nebelöffnung",
+      "shortLabel": "Glastüll",
+      "categoryLabel": "Standesamtliche Trauung · Moderner Übergang",
+      "description": "Eine halbtransparente Tüllschicht löst sich wie sanfter Nebel auf und enthüllt eine schlichte Einladungskarte."
+    },
+    "nikah-eucalyptus": {
+      "name": "Schlichter Trauungs-Umschlag",
+      "shortLabel": "Schlichte Trauung",
+      "categoryLabel": "Standesamtliche Trauung · Eukalyptus-Umschlag",
+      "description": "Eine ruhige Eröffnungsanimation mit klarer Typografie und Eukalyptuszweigen für die standesamtliche Trauung."
+    },
+    "nikah-seal": {
+      "name": "Versiegelte Trauungskarte",
+      "shortLabel": "Siegel-Trauung",
+      "categoryLabel": "Standesamtliche Trauung · Cremesiegel",
+      "description": "Eine elegante standesamtliche Einladung mit einem Schmetterling aus einem strukturierten cremefarbenen Umschlag."
+    },
+    "baby-shower": {
+      "name": "Babyparty mit Auswahl",
+      "shortLabel": "Babyparty",
+      "categoryLabel": "Babyparty · Junge oder Mädchen?",
+      "description": "Zur Eröffnung wird „Junge“ oder „Mädchen“ gewählt; der Vorhang öffnet sich und zeigt eine liebevolle Straßenillustration."
+    },
+    "cloud-baby-shower": {
+      "name": "Mond- & Wolkenmärchen",
+      "shortLabel": "Mond & Wolke",
+      "categoryLabel": "Babyparty · Wolkenöffnung",
+      "description": "Weiche Wolken teilen sich zur Seite und geben eine märchenhafte Karte mit Mondsichel und Sternen frei."
+    },
+    "gift-box-baby": {
+      "name": "Geschenkbox mit Schleife",
+      "shortLabel": "Geschenkbox",
+      "categoryLabel": "Feier · Boxöffnung",
+      "description": "Der Deckel der mit einem Band verzierten Geschenkbox hebt sich und die Überraschungskarte steigt mit Konfetti empor."
+    },
+    "birthday-garden": {
+      "name": "Gartentor-Geburtstag",
+      "shortLabel": "Gartenfeier",
+      "categoryLabel": "Geburtstag · Schmiedeeisernes Tor",
+      "description": "Ein blumiges Gartentor öffnet sich und enthüllt eine fröhliche Geburtstagseinladung."
+    },
+    "polaroid-birthday": {
+      "name": "Polaroid-Geburtstag",
+      "shortLabel": "Polaroid-Party",
+      "categoryLabel": "Geburtstag · Gartentafel",
+      "description": "Die Polaroid-Klappe gleitet zur Seite und eine stimmungsvolle Gartentafel wird hinter der Karte scharf."
+    },
+    "puppy-chick-birthday": {
+      "name": "Welpen- & Kükenfest",
+      "shortLabel": "Welpe & Küken",
+      "categoryLabel": "Geburtstag · Animierte Tierfreunde",
+      "description": "Eine zauberhafte Überraschungseröffnung mit einem schwanzwedelnden Welpen, einem Kätzchen und einem hüpfenden Küken."
+    },
+    "cinema-gala-birthday": {
+      "name": "Goldene Vorhang-Gala",
+      "shortLabel": "Kino-Gala",
+      "categoryLabel": "Geburtstag · Kino-Countdown",
+      "description": "Nach einem Kino-Countdown (3-2-1) öffnen sich Samtvorhänge und zeigen die Galakarte im goldenen Projektorlicht."
+    },
+    "custom-cinema-shimmer": {
+      "name": "Kino-Schimmer & Foto",
+      "shortLabel": "Kino-Schimmer",
+      "categoryLabel": "Personalisiert · Kinoöffnung mit Foto",
+      "description": "Öffnet sich mit einem schimmernden Kinoeffekt; Ihr hochgeladenes Foto erstrahlt auf der finalen Einladungsseite."
+    },
+    "custom-monogram-envelope": {
+      "name": "Monogramm-Umschlag & Foto",
+      "shortLabel": "Monogramm-Umschlag",
+      "categoryLabel": "Personalisiert · Automatisches Initialensiegel",
+      "description": "Ein luxuriöser Umschlag mit dem Siegel Ihrer Initialen öffnet sich und zeigt Ihr hochgeladenes Foto auf der Innenkarte."
+    }
+  }
+}

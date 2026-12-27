@@ -1,0 +1,84 @@
+{
+  "brand": "Aysiva.com",
+  "header": {
+    "openCategories": "Abrir categorías",
+    "closeMenu": "Cerrar menú",
+    "backToTemplates": "Plantillas",
+    "languageSwitcherLabel": "Selección de idioma: {{language}}",
+    "languageOptionsLabel": "Opciones de idioma de la interfaz",
+    "selectLanguage": "Selecciona el idioma de la interfaz",
+    "selected": "Seleccionado"
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español",
+    "it": "Italiano",
+    "ar": "العربية",
+    "ru": "Русский"
+  },
+  "actions": {
+    "close": "Cerrar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "reset": "Restablecer",
+    "apply": "Aplicar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "download": "Descargar",
+    "share": "Compartir",
+    "preview": "Vista previa",
+    "fullScreen": "Pantalla completa",
+    "edit": "Editar",
+    "backHome": "Volver al inicio",
+    "understood": "Entendido"
+  },
+  "status": {
+    "openingInvitation": "Abriendo invitación...",
+    "offline": "Modo sin conexión — mostrando tus borradores guardados.",
+    "pwaInstall": "Instalar aplicación"
+  },
+  "pwa": {
+    "install": "Instalar aplicación",
+    "addToHomeScreen": "Añadir a pantalla de inicio",
+    "iosTitle": "Instalar en iPhone / iPad",
+    "iosStep1Before": "Toca el icono",
+    "iosStep1Action": "Compartir",
+    "iosStep1After": "en la barra inferior de Safari.",
+    "iosStep2Before": "Desplázate por la lista y toca",
+    "iosStep2Action": "Añadir a pantalla de inicio",
+    "iosStep2After": ".",
+    "iosStep3Before": "Toca",
+    "iosStep3Action": "Añadir",
+    "iosStep3After": "en la esquina superior derecha para iniciar la aplicación."
+  },
+  "devices": {
+    "mobile": "Teléfono",
+    "tablet": "Tableta",
+    "desktop": "Escritorio",
+    "web": "Web"
+  },
+  "speeds": {
+    "slow": "Lenta",
+    "normal": "Normal",
+    "fast": "Rápida"
+  },
+  "notFound": {
+    "eyebrow": "404 · Página no encontrada",
+    "title": "No encontramos la página que buscas",
+    "description": "Es posible que el enlace esté mal escrito o se haya movido. Vuelve al inicio para explorar todas las plantillas de invitación.",
+    "invalidLocale": "«/{{code}}» no es una dirección de idioma válida. Puedes volver a la página principal en turco con el siguiente enlace.",
+    "invalidResource": "No se pudo encontrar {{label}} o puede haber sido eliminado. Vuelve al catálogo de plantillas para continuar.",
+    "invalidCategoryLabel": "la categoría «{{slug}}»",
+    "invalidTemplateLabel": "la plantilla «{{id}}»",
+    "requestedTemplateLabel": "Plantilla solicitada",
+    "backButton": "Volver al inicio ({{path}})"
+  },
+  "toast": {
+    "fullScreenOpened": "Abriendo «{{name}}» en pantalla completa.",
+    "customAudioAdded": "Se añadió y está sonando la música «{{name}}».",
+    "customAudioUrlAdded": "Enlace de audio añadido.",
+    "customAudioRemoved": "Música personalizada eliminada."
+  }
+}

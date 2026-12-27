@@ -4,6 +4,8 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import {
   ArrowLeft,
   Check,
@@ -19,7 +21,6 @@ import {
 } from 'lucide-react';
 import {
   formatCardSummary,
-  getInitialDrafts,
   getSpeedScale,
   isDarkColor,
   SPEED_OPTIONS,
@@ -37,6 +38,7 @@ import { AnimationPanel } from './components/AnimationPanel';
 import { FontPickerPanel } from './components/FontPickerPanel';
 import { StoryEditorModal } from './components/StoryEditorModal';
 import { TransitionStage } from './components/TransitionStage';
+import { InvitationCanvasBoundary } from './components/InvitationCanvasBoundary';
 import { TemplateCatalogStrip } from './components/TemplateCatalogStrip';
 import { SiteFooter } from './components/SiteFooter';
 import { StudioForm } from './components/StudioForm';
@@ -60,7 +62,25 @@ import { CustomMonogramEnvelopeTemplate } from './components/templates/CustomMon
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ShareExportModal } from './components/ShareExportModal';
 import { GuestInvitationView } from './components/GuestInvitationView';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
+import { NotFoundPage, type InvalidResourceInfo } from './components/NotFoundPage';
 import { CountdownTimer } from './components/CountdownTimer';
+import { getLocalizedCategoryLabel, getLocalizedTemplateMeta } from './i18n/catalogLabels';
+import { getLocalizedSpeedLabel } from './i18n/studioLabels';
+import { useI18nSync } from './i18n/useI18nSync';
+import {
+  DEFAULT_LOCALE,
+  getCategoryNameFromSlug,
+  type UiLocale,
+} from './routing/locales';
+import { useLocaleContext } from './routing/LocaleContext';
+import {
+  buildCategoryPath,
+  buildLocalePath,
+  buildStudioPath,
+  parseLocaleFromPathname,
+  SHORT_INVITATION_PATH_RE,
+} from './routing/paths';
 import {
   decodeInvitationFromUrl,
   fetchSharedInvitationByCode,
@@ -69,6 +89,7 @@ import {
 } from './utils/share';
 import { melodyPlayer } from './utils/audio';
 import {
+  CustomAudioError,
   deleteCustomAudio,
   deriveNameFromAudioUrl,
   formatAudioSize,
@@ -76,30 +97,16 @@ import {
   loadCustomAudio,
   saveCustomAudio,
 } from './utils/customAudio';
-
-const STORAGE_DRAFTS_KEY = 'davetname_drafts_v3';
-const STORAGE_SELECTED_KEY = 'davetname_selected_template_v3';
-
-function loadSavedDrafts(): Record<TemplateId, InvitationData> {
-  const fallback = getInitialDrafts();
-  try {
-    const raw = window.localStorage.getItem(STORAGE_DRAFTS_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<Record<TemplateId, Partial<InvitationData>>>;
-    return TEMPLATES.reduce(
-      (acc, tpl) => {
-        acc[tpl.id] = {
-          ...tpl.defaults,
-          ...(parsed[tpl.id] ?? {}),
-        };
-        return acc;
-      },
-      {} as Record<TemplateId, InvitationData>
-    );
-  } catch {
-    return fallback;
-  }
-}
+import { resolveInvitationLocale } from './i18n/invitation';
+import {
+  applyDraftPatch,
+  applyLocalizedSampleContent,
+  createFreshDraft,
+  loadCommittedTemplateIdsFromStorage,
+  loadDraftsFromStorage,
+  saveCommittedDraftsToStorage,
+  STORAGE_SELECTED_KEY,
+} from './utils/drafts';
 
 function loadSelectedTemplate(): TemplateId | null {
   try {
@@ -113,24 +120,172 @@ function loadSelectedTemplate(): TemplateId | null {
   }
 }
 
+const VALID_TEMPLATE_ID_SET = new Set<string>(TEMPLATES.map((t) => t.id));
+
+type ResolvedRoute =
+  | { kind: 'root' }
+  | { kind: 'short-link'; code: string }
+  | { kind: 'catalog'; locale: UiLocale }
+  | { kind: 'category'; locale: UiLocale; category: EventCategory }
+  | { kind: 'template-preview'; locale: UiLocale; templateId: TemplateId }
+  | { kind: 'studio'; locale: UiLocale; templateId: TemplateId }
+  | {
+      kind: 'not-found';
+      locale: UiLocale | null;
+      invalidLocaleCode: string | null;
+      invalidResource: InvalidResourceInfo | null;
+    };
+
+function resolveAppRoute(pathname: string): ResolvedRoute {
+  if (pathname === '/' || pathname === '') {
+    return { kind: 'root' };
+  }
+  const shortMatch = pathname.match(SHORT_INVITATION_PATH_RE);
+  if (shortMatch) {
+    return { kind: 'short-link', code: shortMatch[1].toLowerCase() };
+  }
+
+  const parsed = parseLocaleFromPathname(pathname);
+  if (!parsed.locale) {
+    return {
+      kind: 'not-found',
+      locale: null,
+      invalidLocaleCode: parsed.rawFirstSegment,
+      invalidResource: null,
+    };
+  }
+
+  const { locale, restSegments } = parsed;
+  if (restSegments.length === 0) {
+    return { kind: 'catalog', locale };
+  }
+  if (restSegments.length === 1 && restSegments[0] === 'templates') {
+    return { kind: 'catalog', locale };
+  }
+  if (restSegments.length === 2 && restSegments[0] === 'category') {
+    const category = getCategoryNameFromSlug(restSegments[1]);
+    if (category) {
+      return { kind: 'category', locale, category };
+    }
+    return {
+      kind: 'not-found',
+      locale,
+      invalidLocaleCode: null,
+      invalidResource: { kind: 'category', slug: restSegments[1] },
+    };
+  }
+  if (
+    restSegments.length === 2 &&
+    (restSegments[0] === 'templates' || restSegments[0] === 'studio')
+  ) {
+    let decodedId = restSegments[1];
+    try {
+      decodedId = decodeURIComponent(restSegments[1]);
+    } catch {
+      return {
+        kind: 'not-found',
+        locale,
+        invalidLocaleCode: null,
+        invalidResource: { kind: 'template-generic' },
+      };
+    }
+    if (VALID_TEMPLATE_ID_SET.has(decodedId)) {
+      return restSegments[0] === 'studio'
+        ? { kind: 'studio', locale, templateId: decodedId as TemplateId }
+        : { kind: 'template-preview', locale, templateId: decodedId as TemplateId };
+    }
+    return {
+      kind: 'not-found',
+      locale,
+      invalidLocaleCode: null,
+      invalidResource: { kind: 'template', id: decodedId },
+    };
+  }
+
+  return {
+    kind: 'not-found',
+    locale,
+    invalidLocaleCode: null,
+    invalidResource: null,
+  };
+}
+
+function getRouteSyncKey(route: ResolvedRoute): string {
+  switch (route.kind) {
+    case 'catalog':
+      return 'catalog';
+    case 'category':
+      return `category:${route.category}`;
+    case 'studio':
+      return `studio:${route.templateId}`;
+    case 'template-preview':
+      return `preview:${route.templateId}`;
+    default:
+      return `other:${route.kind}`;
+  }
+}
+
 export default function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { uiLocale } = useLocaleContext();
+  useI18nSync();
+  const { t } = useTranslation('common');
+  const { t: tCatalog } = useTranslation('catalog');
+  const { t: tStudio } = useTranslation('studio');
+  const { t: tErrors } = useTranslation('errors');
+
+  const routeState = useMemo(
+    () => resolveAppRoute(location.pathname),
+    [location.pathname]
+  );
+
+  const routeSyncKey = useMemo(() => getRouteSyncKey(routeState), [routeState]);
+  const lastSyncedKeyRef = useRef<string | null>(null);
+
+  const initialRoute = routeState;
+
   const [sharedGuest, setSharedGuest] = useState<DecodedSharedInvitation | null>(() =>
     decodeInvitationFromUrl()
   );
   const [loadingSharedLink, setLoadingSharedLink] = useState<boolean>(() =>
     Boolean(parseShortCodeFromUrl())
   );
-  const [activeCategory, setActiveCategory] = useState<EventCategory>('Düğün');
-  const [activeTemplateId, setActiveTemplateId] = useState<TemplateId>('bosphorus-cinema-wedding');
+  const [activeCategory, setActiveCategory] = useState<EventCategory>(() =>
+    initialRoute.kind === 'category' ? initialRoute.category : 'Düğün'
+  );
+  const [activeTemplateId, setActiveTemplateId] = useState<TemplateId>(() => {
+    if (initialRoute.kind === 'studio' || initialRoute.kind === 'template-preview') {
+      return initialRoute.templateId;
+    }
+    if (initialRoute.kind === 'category') {
+      const matching = TEMPLATES.find((t) => t.categories.includes(initialRoute.category));
+      if (matching) return matching.id;
+    }
+    return 'bosphorus-cinema-wedding';
+  });
   const [selectedTemplateId, setSelectedTemplateId] = useState<TemplateId | null>(loadSelectedTemplate);
-  const [drafts, setDrafts] = useState<Record<TemplateId, InvitationData>>(loadSavedDrafts);
+  const [committedDraftIds, setCommittedDraftIds] = useState<Set<TemplateId>>(() => {
+    const savedIds = loadCommittedTemplateIdsFromStorage();
+    if (initialRoute.kind === 'studio' || initialRoute.kind === 'template-preview') {
+      savedIds.add(initialRoute.templateId);
+    }
+    return savedIds;
+  });
+  const [drafts, setDrafts] = useState<Record<TemplateId, InvitationData>>(() =>
+    loadDraftsFromStorage(undefined, uiLocale)
+  );
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('mobile');
   const [transitionSpeed, setTransitionSpeed] = useState<TransitionSpeedId>('normal');
   const [sideChoice, setSideChoice] = useState<SplitSideChoice>(null);
   const [colorPulseKey, setColorPulseKey] = useState(0);
   const [playTrigger, setPlayTrigger] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
-  const [activeView, setActiveView] = useState<'catalog' | 'editor'>('catalog');
+  const [activeView, setActiveView] = useState<'catalog' | 'editor'>(() =>
+    initialRoute.kind === 'studio' || initialRoute.kind === 'template-preview'
+      ? 'editor'
+      : 'catalog'
+  );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isAnimationPanelOpen, setIsAnimationPanelOpen] = useState(false);
   const [isFontPickerOpen, setIsFontPickerOpen] = useState(false);
@@ -139,9 +294,6 @@ export default function App() {
   const [isFullScreenPreview, setIsFullScreenPreview] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [guestPreviewUrl, setGuestPreviewUrl] = useState<string | null>(null);
-
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [localCustomAudio, setLocalCustomAudio] = useState<{
     templateId: TemplateId;
@@ -155,6 +307,7 @@ export default function App() {
     () => TEMPLATES.find((t) => t.id === activeTemplateId) ?? TEMPLATES[0],
     [activeTemplateId]
   );
+  const activeTemplateMeta = getLocalizedTemplateMeta(tCatalog, activeTemplate);
 
   const activeData = drafts[activeTemplateId];
   const speedScale = activeData.transitionSpeedScale ?? getSpeedScale(transitionSpeed);
@@ -173,17 +326,34 @@ export default function App() {
   };
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_DRAFTS_KEY, JSON.stringify(drafts));
-    } catch {
-      // Ignore storage quota errors
+    saveCommittedDraftsToStorage(drafts, committedDraftIds);
+  }, [drafts, committedDraftIds]);
+
+  const ensureTemplateDraftCommitted = (id: TemplateId, localeForFreshDraft: UiLocale) => {
+    if (committedDraftIds.has(id)) return;
+    const tpl = TEMPLATES.find((item) => item.id === id);
+    if (tpl) {
+      setDrafts((prev) => ({
+        ...prev,
+        [id]: createFreshDraft(tpl, localeForFreshDraft),
+      }));
     }
-  }, [drafts]);
+    setCommittedDraftIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
-    const shortCode = parseShortCodeFromUrl();
-    if (!shortCode) return;
+    const shortCode = routeState.kind === 'short-link' ? routeState.code : null;
+    if (!shortCode) {
+      setLoadingSharedLink(false);
+      return;
+    }
     let active = true;
+    setLoadingSharedLink(true);
     fetchSharedInvitationByCode(shortCode)
       .then((decoded) => {
         if (!active) return;
@@ -191,12 +361,8 @@ export default function App() {
           setSharedGuest(decoded);
           setGuestPreviewUrl(window.location.href);
         } else {
-          showToast('Bu kısa bağlantı bulunamadı veya süresi dolmuş.');
-          try {
-            window.history.replaceState({}, '', '/');
-          } catch {
-            // Ignore history error
-          }
+          showToast(tErrors('share.shortLinkExpired'));
+          navigate(buildLocalePath(DEFAULT_LOCALE), { replace: true });
         }
       })
       .finally(() => {
@@ -205,7 +371,62 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [navigate, tErrors, routeState.kind, routeState.kind === 'short-link' ? routeState.code : null]);
+
+  // Keep view state synchronized with URL without resetting drafts, audio, or animations on locale changes.
+  useEffect(() => {
+    if (lastSyncedKeyRef.current === routeSyncKey) {
+      return;
+    }
+    const isInitialMount = lastSyncedKeyRef.current === null;
+    lastSyncedKeyRef.current = routeSyncKey;
+
+    if (routeState.kind === 'catalog') {
+      setActiveView('catalog');
+      setIsFullScreenPreview(false);
+      return;
+    }
+
+    if (routeState.kind === 'category') {
+      setActiveCategory(routeState.category);
+      const matching = TEMPLATES.filter((t) => t.categories.includes(routeState.category));
+      if (matching.length > 0 && !matching.some((t) => t.id === activeTemplateId)) {
+        setActiveTemplateId(matching[0].id);
+        setSideChoice(null);
+        setPlayTrigger(0);
+      }
+      setActiveView('catalog');
+      setIsFullScreenPreview(false);
+      return;
+    }
+
+    if (routeState.kind === 'studio') {
+      ensureTemplateDraftCommitted(routeState.templateId, routeState.locale);
+      setActiveView('editor');
+      setIsFullScreenPreview(false);
+      if (activeTemplateId !== routeState.templateId) {
+        setActiveTemplateId(routeState.templateId);
+        setSideChoice(null);
+        setPlayTrigger(0);
+      }
+      return;
+    }
+
+    if (routeState.kind === 'template-preview') {
+      ensureTemplateDraftCommitted(routeState.templateId, routeState.locale);
+      setActiveView('editor');
+      if (activeTemplateId !== routeState.templateId) {
+        setActiveTemplateId(routeState.templateId);
+        setSideChoice(null);
+      }
+      setIsFullScreenPreview(true);
+      if (!isInitialMount) {
+        setPlayTrigger((k) => k + 1);
+      } else {
+        setPlayTrigger((k) => Math.max(1, k));
+      }
+    }
+  }, [routeSyncKey, routeState, activeTemplateId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -255,7 +476,6 @@ export default function App() {
       : null;
 
   useEffect(() => {
-    setAiError(null);
     const track = sharedGuest
       ? sharedGuest.data.musicTrack ?? 'music-box'
       : activeData.musicTrack ?? 'music-box';
@@ -335,13 +555,13 @@ export default function App() {
     });
     melodyPlayer.start(activeData.musicTrack ?? 'music-box', objectUrl);
     setSoundOn(true);
-    showToast(`"${record.name}" müziği eklendi ve çalınıyor.`);
+    showToast(t('toast.customAudioAdded', { name: record.name }));
   };
 
   const handleSetCustomAudioUrl = async (rawUrl: string) => {
     const trimmed = rawUrl.trim();
     if (!isValidCustomAudioUrl(trimmed)) {
-      throw new Error('Lütfen https:// ile başlayan geçerli bir ses bağlantısı girin.');
+      throw new CustomAudioError('invalidUrl');
     }
     await deleteCustomAudio(activeTemplateId);
     if (localAudioUrlRef.current) {
@@ -357,7 +577,7 @@ export default function App() {
     });
     melodyPlayer.start(activeData.musicTrack ?? 'music-box', trimmed);
     setSoundOn(true);
-    showToast('Ses bağlantısı eklendi.');
+    showToast(t('toast.customAudioUrlAdded'));
   };
 
   const handleRemoveCustomAudio = async () => {
@@ -373,31 +593,27 @@ export default function App() {
       useCustomMusic: false,
     });
     melodyPlayer.setCustomAudio(null);
-    showToast('Özel müzik kaldırıldı.');
+    showToast(t('toast.customAudioRemoved'));
   };
 
   const handleFieldChange = (patch: Partial<InvitationData>) => {
     if (patch.themeColor || patch.backgroundColor) {
       setColorPulseKey((k) => k + 1);
     }
+    setCommittedDraftIds((prev) => {
+      if (prev.has(activeTemplateId)) return prev;
+      const next = new Set(prev);
+      next.add(activeTemplateId);
+      return next;
+    });
     setDrafts((prev) => ({
       ...prev,
-      [activeTemplateId]: {
-        ...prev[activeTemplateId],
-        ...patch,
-      },
+      [activeTemplateId]: applyDraftPatch(prev[activeTemplateId], patch),
     }));
   };
 
   const handleSelectCategory = (cat: EventCategory) => {
-    setActiveCategory(cat);
-    const matching = TEMPLATES.filter((t) => t.categories.includes(cat));
-    if (matching.length > 0 && !matching.some((t) => t.id === activeTemplateId)) {
-      setActiveTemplateId(matching[0].id);
-      setSideChoice(null);
-      setPlayTrigger(0);
-    }
-    setActiveView('catalog');
+    navigate(buildCategoryPath(uiLocale, cat));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -416,72 +632,57 @@ export default function App() {
   };
 
   const handleResetDefaults = () => {
+    void deleteCustomAudio(activeTemplateId);
+    if (localAudioUrlRef.current) {
+      URL.revokeObjectURL(localAudioUrlRef.current);
+      localAudioUrlRef.current = null;
+    }
+    setLocalCustomAudio(null);
+    melodyPlayer.setCustomAudio(null);
+    setCommittedDraftIds((prev) => {
+      if (prev.has(activeTemplateId)) return prev;
+      const next = new Set(prev);
+      next.add(activeTemplateId);
+      return next;
+    });
     setDrafts((prev) => ({
       ...prev,
-      [activeTemplateId]: { ...activeTemplate.defaults },
+      [activeTemplateId]: createFreshDraft(
+        activeTemplate,
+        resolveInvitationLocale(prev[activeTemplateId]?.invitationLocale)
+      ),
     }));
     setSideChoice(null);
-    setAiError(null);
     setPlayTrigger(0);
   };
 
+  const handleRefreshSampleContent = () => {
+    setCommittedDraftIds((prev) => {
+      if (prev.has(activeTemplateId)) return prev;
+      const next = new Set(prev);
+      next.add(activeTemplateId);
+      return next;
+    });
+    setDrafts((prev) => {
+      const current = prev[activeTemplateId];
+      const targetLocale = resolveInvitationLocale(current.invitationLocale);
+      return {
+        ...prev,
+        [activeTemplateId]: applyLocalizedSampleContent(current, activeTemplate, targetLocale),
+      };
+    });
+    showToast(tStudio('form.sampleRefresh.toastSuccess'));
+  };
+
   const handleTemplateSwitch = (id: TemplateId) => {
-    setActiveTemplateId(id);
-    setSideChoice(null);
-    setPlayTrigger(0);
-    setActiveView('editor');
+    ensureTemplateDraftCommitted(id, uiLocale);
+    navigate(buildStudioPath(uiLocale, id));
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleBackToCatalog = () => {
-    setActiveView('catalog');
+    navigate(buildLocalePath(uiLocale));
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const handleGenerateCopy = async () => {
-    setIsGenerating(true);
-    setAiError(null);
-
-    try {
-      const response = await fetch('/api/generate-copy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          templateId: activeTemplate.id,
-          templateName: activeTemplate.name,
-          eventType: activeData.eventType,
-          names: activeData.names,
-          date: activeData.date,
-          time: activeData.time,
-          venue: activeData.venue,
-          currentSubtitle: activeData.subtitle,
-          genderChoice:
-            activeTemplate.splitVariant === 'baby-shower'
-              ? sideChoice === 'left'
-                ? 'boy'
-                : sideChoice === 'right'
-                  ? 'girl'
-                  : undefined
-              : undefined,
-        }),
-      });
-
-      const payload = (await response.json().catch(() => ({}))) as {
-        subtitle?: string;
-        error?: string;
-      };
-
-      if (!response.ok || !payload.subtitle) {
-        setAiError(payload.error || 'Metin üretilemedi. Lütfen tekrar deneyin.');
-        return;
-      }
-
-      handleFieldChange({ subtitle: payload.subtitle });
-    } catch {
-      setAiError('Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.');
-    } finally {
-      setIsGenerating(false);
-    }
   };
 
   // Launch full-screen phone preview with the 3-scene opening -> transition -> card animation
@@ -495,7 +696,11 @@ export default function App() {
     setSideChoice(null);
     setIsFullScreenPreview(true);
     setPlayTrigger((k) => k + 1);
-    showToast(`“${activeTemplate.name}” tam ekran açılıyor.`);
+    showToast(
+      t('toast.fullScreenOpened', {
+        name: getLocalizedTemplateMeta(tCatalog, activeTemplate).name,
+      })
+    );
   };
 
   // Open share/export sheet with PNG poster download, shareable link, WhatsApp, and .ics calendar
@@ -516,17 +721,13 @@ export default function App() {
   const handleExitGuestView = () => {
     setSharedGuest(null);
     setGuestPreviewUrl(null);
-    try {
-      const cleanUrl = new URL(window.location.href);
-      if (
-        cleanUrl.pathname.startsWith('/d/') ||
-        cleanUrl.searchParams.has('davet') ||
-        cleanUrl.hash.startsWith('#davet=')
-      ) {
-        window.history.replaceState({}, '', '/');
-      }
-    } catch {
-      // Ignore history API error
+    if (
+      routeState.kind === 'short-link' ||
+      routeState.kind === 'root' ||
+      location.search.includes('davet=') ||
+      location.hash.startsWith('#davet=')
+    ) {
+      navigate(buildLocalePath(uiLocale), { replace: true });
     }
   };
 
@@ -583,16 +784,22 @@ export default function App() {
       !sharedGuest;
 
     const wrapWithTransition = (node: React.ReactNode) => (
-      <TransitionStage
-        effect={tplData.transitionEffect}
-        direction={tplData.transitionDirection}
-        intensity={tplData.transitionIntensity}
-        speedScale={effectiveScale}
-        reverse={tplData.transitionReverse}
-        replayKey={`${tpl.id}-${trigger}-${transitionReplayKey}`}
+      <InvitationCanvasBoundary
+        className="h-full w-full"
+        invitationLocale={tplData.invitationLocale}
+        fontFamily={tplData.fontFamily}
       >
-        {node}
-      </TransitionStage>
+        <TransitionStage
+          effect={tplData.transitionEffect}
+          direction={tplData.transitionDirection}
+          intensity={tplData.transitionIntensity}
+          speedScale={effectiveScale}
+          reverse={tplData.transitionReverse}
+          replayKey={`${tpl.id}-${trigger}-${transitionReplayKey}`}
+        >
+          {node}
+        </TransitionStage>
+      </InvitationCanvasBoundary>
     );
 
     if (showEmbeddedCurtain) {
@@ -664,7 +871,7 @@ export default function App() {
   if (loadingSharedLink) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-[#1C1814] text-[#FAF5EB]">
-        <p className="font-serif text-lg tracking-wide opacity-90">Davetiye açılıyor...</p>
+        <p className="font-serif text-lg tracking-wide opacity-90">{t('status.openingInvitation')}</p>
       </div>
     );
   }
@@ -701,6 +908,20 @@ export default function App() {
     );
   }
 
+  if (routeState.kind === 'root') {
+    return <Navigate to={buildLocalePath(DEFAULT_LOCALE)} replace />;
+  }
+
+  if (routeState.kind === 'not-found') {
+    return (
+      <NotFoundPage
+        locale={routeState.locale}
+        invalidLocaleCode={routeState.invalidLocaleCode}
+        invalidResource={routeState.invalidResource}
+      />
+    );
+  }
+
   return (
     <div
       className={`min-h-screen w-full overflow-x-hidden bg-[#FAF8F4] text-[#1A1613] ${
@@ -709,41 +930,44 @@ export default function App() {
     >
       {/* Centered Brand Header with Left 3-Line Menu Trigger */}
       <header className="sticky top-0 z-40 border-b border-[#EAE3D8]/90 bg-[#FAF8F4]/92 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-        <div className="mx-auto grid h-16 max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 lg:px-10">
+        <div className="mx-auto grid h-16 max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center gap-1 px-1.5 min-[360px]:gap-2 min-[360px]:px-3 sm:px-6 lg:px-10">
           {/* Left Zone: 3-line category drawer button */}
           <div className="flex items-center justify-start">
             <button
               type="button"
               onClick={() => setIsDrawerOpen(true)}
-              aria-label="Kategorileri aç"
+              aria-label={t('header.openCategories')}
               aria-expanded={isDrawerOpen}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-[#171513] transition-colors hover:bg-[#EAE5DC] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171513]"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#171513] transition-colors hover:bg-[#EAE5DC] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171513] sm:h-11 sm:w-11"
             >
               <Menu className="h-[22px] w-[22px] stroke-[1.75]" />
             </button>
           </div>
 
-          {/* Center Zone: Dead-center Davetname wordmark */}
+          {/* Center Zone: Dead-center Aysiva.com wordmark */}
           <button
             type="button"
             onClick={handleBackToCatalog}
             className="justify-self-center font-serif text-[26px] font-medium leading-none tracking-[0.04em] text-[#171513] transition-opacity hover:opacity-75 whitespace-nowrap sm:text-[28px]"
           >
-            Davetname
+            <bdi dir="ltr">{t('brand')}</bdi>
           </button>
 
-          {/* Right Zone: Contextual return action inside editor view, clean empty balance in catalog */}
-          <div className="flex items-center justify-end">
+          {/* Right Zone: Contextual return action inside editor view + flag language switcher */}
+          <div className="flex items-center justify-end gap-1 sm:gap-2">
             {activeView === 'editor' && (
               <button
                 type="button"
                 onClick={handleBackToCatalog}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#DDD7CD] bg-white px-3.5 py-1.5 text-xs font-medium text-[#171513] transition-colors hover:border-[#171513] whitespace-nowrap shrink-0"
+                aria-label={t('header.backToTemplates')}
+                title={t('header.backToTemplates')}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#DDD7CD] bg-white text-xs font-medium text-[#171513] transition-colors hover:border-[#171513] whitespace-nowrap sm:h-auto sm:w-auto sm:min-h-[38px] sm:px-3.5 sm:py-1.5"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Şablonlar</span>
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" />
+                <span className="hidden sm:inline">{t('header.backToTemplates')}</span>
               </button>
             )}
+            <LanguageSwitcher />
           </div>
         </div>
       </header>
@@ -763,6 +987,8 @@ export default function App() {
               activeTemplateId={activeTemplateId}
               selectedTemplateId={selectedTemplateId}
               drafts={drafts}
+              uiLocale={uiLocale}
+              committedDraftIds={committedDraftIds}
               onSelectCategory={handleSelectCategory}
               onSelectTemplate={handleTemplateSwitch}
             />
@@ -775,21 +1001,21 @@ export default function App() {
           /* Isolated Editor View — zero other templates visible above or below */
           <section
             id="studyo"
-            aria-label="Canlı önizleme ve kişiselleştirme stüdyosu"
+            aria-label={tStudio('editor.sectionAria')}
             className="mx-auto max-w-[1360px] px-4 pt-5 pb-10 sm:px-6 sm:pt-7 lg:px-10 animate-fade-in-soft"
           >
             {/* Quiet Editor Subheader */}
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[#E7E2DA] pb-4">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium tracking-[0.14em] text-[#8E7342]">
-                  {activeCategory}
+                  {getLocalizedCategoryLabel(tCatalog, activeCategory)}
                   <span className="mx-2 text-[#C9BFAF]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[#7B7266]">{activeTemplate.categoryLabel}</span>
+                  <span className="text-[#7B7266]">{activeTemplateMeta.categoryLabel}</span>
                 </p>
                 <h1 className="mt-1 truncate font-serif text-3xl font-medium leading-tight text-[#171513] sm:text-[34px]">
-                  {activeTemplate.name}
+                  {activeTemplateMeta.name}
                 </h1>
               </div>
 
@@ -798,10 +1024,10 @@ export default function App() {
                   type="button"
                   onClick={() => setIsStoryEditorOpen(true)}
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#CFC5B4] bg-[#FAF6EE] px-4 py-2 text-xs font-medium text-[#171513] shadow-xs transition-colors hover:border-[#8E7342] hover:bg-white whitespace-nowrap shrink-0"
-                  title="Hikaye tarzında dokunarak düzenle"
+                  title={tStudio('editor.storyEditTitle')}
                 >
                   <Wand2 className="h-3.5 w-3.5 text-[#8E7342]" />
-                  <span>Hikaye Düzenle</span>
+                  <span>{tStudio('editor.storyEdit')}</span>
                 </button>
 
                 <button
@@ -811,10 +1037,10 @@ export default function App() {
                     setPlayTrigger((k) => k + 1);
                   }}
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#171513] px-4 py-2 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#332E29] whitespace-nowrap shrink-0"
-                  title="Tam ekran telefon önizlemesi"
+                  title={tStudio('editor.fullScreenPreviewTitle')}
                 >
                   <Maximize2 className="h-3.5 w-3.5 text-[#DFC48D]" />
-                  <span>Tam Ekran Önizle</span>
+                  <span>{tStudio('editor.fullScreenPreview')}</span>
                 </button>
               </div>
             </div>
@@ -827,7 +1053,7 @@ export default function App() {
                     {/* Geçiş Hızı Selector */}
                     <div
                       role="group"
-                      aria-label="Animasyon geçiş hızı"
+                      aria-label={tStudio('editor.speedGroupAria')}
                       className="inline-flex items-center gap-0.5 rounded-full bg-[#F3EFE9] p-1"
                     >
                       {SPEED_OPTIONS.map((opt) => (
@@ -845,7 +1071,7 @@ export default function App() {
                               : 'text-[#686055] hover:text-[#171513]'
                           }`}
                         >
-                          {opt.label}
+                          {getLocalizedSpeedLabel(tStudio, opt)}
                         </button>
                       ))}
                     </div>
@@ -857,14 +1083,14 @@ export default function App() {
                       className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#DCD3C4] bg-[#FAF7F1] px-3 py-1.5 text-[11px] font-medium text-[#171513] transition-colors hover:border-[#8E7342] hover:bg-white whitespace-nowrap shrink-0"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5 text-[#8E7342]" />
-                      <span>Animasyon</span>
+                      <span>{tStudio('editor.animationButton')}</span>
                     </button>
                   </div>
 
                   {/* Telefon / Tablet / Web Switcher */}
                   <div
                     role="tablist"
-                    aria-label="Önizleme ekran boyutu"
+                    aria-label={tStudio('editor.deviceTabsAria')}
                     className="inline-flex items-center gap-0.5 rounded-full bg-[#F3EFE9] p-1"
                   >
                     <button
@@ -879,7 +1105,7 @@ export default function App() {
                       }`}
                     >
                       <Smartphone className="h-3.5 w-3.5" />
-                      <span>Telefon</span>
+                      <span>{t('devices.mobile')}</span>
                     </button>
 
                     <button
@@ -894,7 +1120,7 @@ export default function App() {
                       }`}
                     >
                       <Tablet className="h-3.5 w-3.5" />
-                      <span>Tablet</span>
+                      <span>{t('devices.tablet')}</span>
                     </button>
 
                     <button
@@ -909,7 +1135,7 @@ export default function App() {
                       }`}
                     >
                       <Monitor className="h-3.5 w-3.5" />
-                      <span>Web</span>
+                      <span>{t('devices.web')}</span>
                     </button>
                   </div>
                 </div>
@@ -937,25 +1163,36 @@ export default function App() {
 
                     {isFullScreenPreview ? (
                       <div className="flex h-full w-full items-center justify-center bg-[#FAF8F5] px-6 text-center text-xs text-[#6B665D]">
-                        Tam ekran önizleme açık
+                        {tStudio('editor.fullScreenOpenPlaceholder')}
                       </div>
                     ) : (
                       <>
                         {renderActiveTemplate(false)}
                         {activeData.showCountdown !== false && (
                           <div className="pointer-events-none absolute inset-x-0 bottom-3 z-40 flex justify-center px-3">
-                            <CountdownTimer
-                              date={activeData.date}
-                              time={activeData.time}
-                              accentColor={activeData.themeColor}
-                              isDark={
-                                activeTemplate.id === 'custom-cinema-shimmer' ||
-                                activeTemplate.id === 'villa-candlelight-wedding' ||
-                                activeTemplate.id === 'cinema-gala-birthday' ||
-                                activeTemplate.id === 'starry-lantern-wedding' ||
-                                isDarkColor(activeData.backgroundColor || '#FAF6EE')
-                              }
-                            />
+                            <InvitationCanvasBoundary
+                              className="inline-flex"
+                              invitationLocale={activeData.invitationLocale}
+                              fontFamily={activeData.fontFamily}
+                            >
+                              <CountdownTimer
+                                date={activeData.date}
+                                time={activeData.time}
+                                invitationLocale={activeData.invitationLocale}
+                                eventDateIso={activeData.eventDateIso}
+                                eventTime24={activeData.eventTime24}
+                                eventTimeZone={activeData.eventTimeZone}
+                                draftSchemaVersion={activeData.draftSchemaVersion}
+                                accentColor={activeData.themeColor}
+                                isDark={
+                                  activeTemplate.id === 'custom-cinema-shimmer' ||
+                                  activeTemplate.id === 'villa-candlelight-wedding' ||
+                                  activeTemplate.id === 'cinema-gala-birthday' ||
+                                  activeTemplate.id === 'starry-lantern-wedding' ||
+                                  isDarkColor(activeData.backgroundColor || '#FAF6EE')
+                                }
+                              />
+                            </InvitationCanvasBoundary>
                           </div>
                         )}
                       </>
@@ -969,8 +1206,6 @@ export default function App() {
                 <StudioForm
                   template={activeTemplate}
                   data={activeData}
-                  isGenerating={isGenerating}
-                  aiError={aiError}
                   soundOn={soundOn}
                   customAudioInfo={
                     savedLocalAudioForActive
@@ -983,8 +1218,10 @@ export default function App() {
                       : activeData.customMusicUrl && isValidCustomAudioUrl(activeData.customMusicUrl)
                         ? {
                             source: 'url',
-                            name: activeData.customMusicName || 'Özel Müzik Bağlantısı',
-                            detail: 'Paylaşılabilir bağlantı',
+                            name:
+                              activeData.customMusicName ||
+                              tStudio('music.custom.defaultLinkName'),
+                            detail: tStudio('music.custom.shareableLinkDetail'),
                             active: activeData.useCustomMusic !== false,
                           }
                         : null
@@ -996,8 +1233,8 @@ export default function App() {
                   onSetCustomAudioUrl={handleSetCustomAudioUrl}
                   onRemoveCustomAudio={handleRemoveCustomAudio}
                   onToggleSound={handleToggleSound}
-                  onGenerateCopy={handleGenerateCopy}
                   onResetDefaults={handleResetDefaults}
+                  onRefreshSampleContent={handleRefreshSampleContent}
                   onOpenAnimationPanel={() => setIsAnimationPanelOpen(true)}
                   onOpenFontPicker={() => setIsFontPickerOpen(true)}
                 />
@@ -1025,10 +1262,10 @@ export default function App() {
           <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-2.5 px-4 sm:gap-3 sm:px-6 lg:px-10">
             <div className="hidden min-w-0 flex-col md:flex">
               <span className="truncate text-sm font-medium text-[#171513]">
-                {activeTemplate.name}
+                {activeTemplateMeta.name}
               </span>
               <span className="truncate text-xs text-[#6E665B] tabular-nums">
-                {formatCardSummary(activeData)}
+                <bdi dir="auto">{formatCardSummary(activeData)}</bdi>
               </span>
             </div>
 
@@ -1039,7 +1276,7 @@ export default function App() {
                 className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#CFC7BA] bg-white px-4 py-2 text-xs font-medium text-[#171513] transition-colors hover:border-[#171513] sm:flex-none sm:px-5 whitespace-nowrap"
               >
                 <Share2 className="h-3.5 w-3.5 shrink-0" />
-                <span>İndir / Paylaş</span>
+                <span>{tStudio('editor.downloadShare')}</span>
               </button>
 
               <button
@@ -1050,7 +1287,7 @@ export default function App() {
                 {selectedTemplateId === activeTemplateId && (
                   <Check className="h-3.5 w-3.5 shrink-0 text-[#DFC48D]" />
                 )}
-                <span>Bu şablonu seç</span>
+                <span>{tStudio('editor.chooseTemplate')}</span>
               </button>
             </div>
           </div>
@@ -1061,7 +1298,7 @@ export default function App() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${activeTemplate.name} tam ekran önizleme`}
+          aria-label={tStudio('editor.fullScreenDialogAria', { name: activeTemplateMeta.name })}
           className="fixed inset-0 z-50 flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden overscroll-none"
           style={{
             backgroundColor:
@@ -1077,18 +1314,29 @@ export default function App() {
 
             {activeData.showCountdown !== false && (
               <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3">
-                <CountdownTimer
-                  date={activeData.date}
-                  time={activeData.time}
-                  accentColor={activeData.themeColor}
-                  isDark={
-                    activeTemplate.id === 'custom-cinema-shimmer' ||
-                    activeTemplate.id === 'villa-candlelight-wedding' ||
-                    activeTemplate.id === 'cinema-gala-birthday' ||
-                    activeTemplate.id === 'starry-lantern-wedding' ||
-                    isDarkColor(activeData.backgroundColor || '#FAF6EE')
-                  }
-                />
+                <InvitationCanvasBoundary
+                  className="inline-flex"
+                  invitationLocale={activeData.invitationLocale}
+                  fontFamily={activeData.fontFamily}
+                >
+                  <CountdownTimer
+                    date={activeData.date}
+                    time={activeData.time}
+                    invitationLocale={activeData.invitationLocale}
+                    eventDateIso={activeData.eventDateIso}
+                    eventTime24={activeData.eventTime24}
+                    eventTimeZone={activeData.eventTimeZone}
+                    draftSchemaVersion={activeData.draftSchemaVersion}
+                    accentColor={activeData.themeColor}
+                    isDark={
+                      activeTemplate.id === 'custom-cinema-shimmer' ||
+                      activeTemplate.id === 'villa-candlelight-wedding' ||
+                      activeTemplate.id === 'cinema-gala-birthday' ||
+                      activeTemplate.id === 'starry-lantern-wedding' ||
+                      isDarkColor(activeData.backgroundColor || '#FAF6EE')
+                    }
+                  />
+                </InvitationCanvasBoundary>
               </div>
             )}
 
@@ -1102,7 +1350,7 @@ export default function App() {
                 className="pointer-events-auto inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-4 py-2 text-xs font-medium text-[#F2D9A6] shadow-lg backdrop-blur-md transition-colors hover:bg-black/75 whitespace-nowrap"
               >
                 <Wand2 className="h-3.5 w-3.5" />
-                <span>Hikaye Düzenle</span>
+                <span>{tStudio('editor.storyEdit')}</span>
               </button>
 
               <button
@@ -1111,7 +1359,7 @@ export default function App() {
                 className="pointer-events-auto inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/75 whitespace-nowrap"
               >
                 <Share2 className="h-3.5 w-3.5" />
-                <span>İndir / Paylaş</span>
+                <span>{tStudio('editor.downloadShare')}</span>
               </button>
 
               <button
@@ -1120,7 +1368,7 @@ export default function App() {
                 className="pointer-events-auto inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 bg-[#1D1C1A]/85 px-5 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md transition-colors hover:bg-[#1D1C1A] whitespace-nowrap"
               >
                 <X className="h-3.5 w-3.5" />
-                <span>Düzenlemeye Dön</span>
+                <span>{tStudio('editor.backToEditing')}</span>
               </button>
             </div>
           </div>
@@ -1144,14 +1392,14 @@ export default function App() {
             : activeData.customMusicUrl && isValidCustomAudioUrl(activeData.customMusicUrl)
               ? {
                   source: 'url',
-                  name: activeData.customMusicName || 'Özel Müzik Bağlantısı',
-                  detail: 'Paylaşılabilir bağlantı',
+                  name:
+                    activeData.customMusicName ||
+                    tStudio('music.custom.defaultLinkName'),
+                  detail: tStudio('music.custom.shareableLinkDetail'),
                   active: activeData.useCustomMusic !== false,
                 }
               : null
         }
-        isGenerating={isGenerating}
-        aiError={aiError}
         onClose={() => setIsStoryEditorOpen(false)}
         onChange={handleFieldChange}
         onSelectMusicTrack={handleSelectMusicTrack}
@@ -1159,7 +1407,6 @@ export default function App() {
         onUploadCustomAudio={handleUploadCustomAudio}
         onRemoveCustomAudio={handleRemoveCustomAudio}
         onToggleSound={handleToggleSound}
-        onGenerateCopy={handleGenerateCopy}
         onOpenAnimationPanel={() => setIsAnimationPanelOpen(true)}
         onOpenFontPicker={() => setIsFontPickerOpen(true)}
         onOpenPreview={() => {

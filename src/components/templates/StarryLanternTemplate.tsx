@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -65,15 +71,33 @@ export function StarryLanternTemplate({
     setStage('dusk');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.starryLantern;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#1F252C';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#A5875A';
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
 
   return (
     <div
@@ -87,10 +111,10 @@ export function StarryLanternTemplate({
       <TemplateTopBar
         label={
           stage === 'dusk'
-            ? 'Dilek Feneri'
+            ? tplCopy.stageClosed
             : stage === 'rising'
-              ? 'Fener Yükseliyor'
-              : 'Gece Kartı'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -98,6 +122,7 @@ export function StarryLanternTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'dusk'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -134,7 +159,7 @@ export function StarryLanternTemplate({
             className={`group relative flex flex-col items-center focus:outline-none ${
               stage === 'rising' ? 'animate-lantern-float pointer-events-none' : ''
             }`}
-            aria-label="Dilek fenerini bırak ve davetiyeyi aç"
+            aria-label={tplCopy.openAria}
           >
             <div className="relative flex h-28 w-24 items-center justify-center">
               <div
@@ -168,10 +193,10 @@ export function StarryLanternTemplate({
                 className="text-[10px] font-semibold tracking-[0.22em] uppercase"
                 style={{ color: dark ? '#F1D8A8' : readableAccent }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
               <h2 className="mt-2 text-4xl font-normal drop-shadow-sm" style={{ fontFamily: fontCss }}>
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
               <button
                 type="button"
@@ -179,7 +204,7 @@ export function StarryLanternTemplate({
                 className="mt-6 rounded-full px-7 py-2.5 text-xs font-semibold tracking-[0.16em] shadow-lg transition-transform hover:-translate-y-0.5"
                 style={{ backgroundColor: accent, color: buttonText }}
               >
-                FENERİ BIRAK
+                <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
               </button>
             </div>
           )}
@@ -205,7 +230,7 @@ export function StarryLanternTemplate({
                 className="text-[11px] font-semibold tracking-[0.2em] uppercase"
                 style={{ color: dark ? '#F0D39A' : readableAccent }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
 
               <div
@@ -219,11 +244,11 @@ export function StarryLanternTemplate({
                 }`}
                 style={{ fontFamily: fontCss }}
               >
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
 
               <p className="mx-auto mt-3 max-w-[260px] text-sm leading-relaxed opacity-85">
-                {data.subtitle}
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
 
               <div
@@ -231,18 +256,32 @@ export function StarryLanternTemplate({
                 style={{ borderColor: dark ? 'rgba(255,255,255,0.18)' : 'rgba(29,28,26,0.12)' }}
               >
                 <span className="text-left text-[11px] font-medium uppercase opacity-80">
-                  {monthYear || data.date}
+                  <InvitationText
+                    text={displayDate.monthYear || displayDate.text}
+                    invitationLocale={locale}
+                    dirMode={dateDirMode}
+                    isolateLtrTokens
+                  />
                 </span>
                 <span
                   className="text-3xl leading-none font-medium"
                   style={{ fontFamily: fontCss, color: dark ? '#F0D39A' : readableAccent }}
                 >
-                  {day || '•'}
+                  <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
                 </span>
-                <span className="text-right font-semibold">{data.time}</span>
+                <span className="text-right font-semibold">
+                  <InvitationText
+                    text={displayTime.text}
+                    invitationLocale={locale}
+                    dirMode={timeDirMode}
+                    isolateLtrTokens
+                  />
+                </span>
               </div>
 
-              <p className="mt-4 text-xs font-medium tracking-wide opacity-90">{data.venue}</p>
+              <p className="mt-4 text-xs font-medium tracking-wide opacity-90">
+                <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+              </p>
             </div>
           </div>
         </div>

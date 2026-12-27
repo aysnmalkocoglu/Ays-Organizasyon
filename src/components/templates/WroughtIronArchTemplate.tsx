@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -60,6 +66,9 @@ export function WroughtIronArchTemplate({
     setStage('closed');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.wroughtIronArch;
   const isCompact = deviceMode === 'mobile';
   const isBirthday = data.eventType === 'Doğum Günü';
   const accent = data.themeColor || '#4B5D3E';
@@ -67,20 +76,34 @@ export function WroughtIronArchTemplate({
   const dark = isDarkColor(bg);
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
   const gatesOpen = stage !== 'closed';
-
-  const { day: dayNumber, rest: monthLabel } = parseDisplayDate(data.date);
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
 
   const stageLabel =
     stage === 'closed'
-      ? 'Ferforje Kapı'
+      ? tplCopy.stageClosed
       : stage === 'opening'
-        ? 'Kapı Açılıyor'
+        ? tplCopy.stageOpening
         : isBirthday
-          ? 'Bahçe Kartı'
-          : 'Çiçek Kemeri';
+          ? tplCopy.stageRevealedGarden
+          : tplCopy.stageRevealedFloral;
 
   return (
     <div
@@ -99,6 +122,7 @@ export function WroughtIronArchTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'closed'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -120,7 +144,7 @@ export function WroughtIronArchTemplate({
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
               style={{ color: readableAccent }}
             >
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
 
             <h2
@@ -133,16 +157,21 @@ export function WroughtIronArchTemplate({
               }`}
               style={{ fontFamily: fontCss, textWrap: 'balance' }}
             >
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
 
             <p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed opacity-80 sm:text-sm">
-              {data.subtitle}
+              <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
 
             <div className="mt-5 grid w-full max-w-xs grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y border-current/12 py-3">
               <span className="text-left text-[11px] font-medium tracking-wider opacity-75 uppercase">
-                {monthLabel || data.date}
+                <InvitationText
+                  text={displayDate.monthYear || displayDate.text}
+                  invitationLocale={locale}
+                  dirMode={dateDirMode}
+                  isolateLtrTokens
+                />
               </span>
 
               <div className="flex items-center justify-center">
@@ -150,26 +179,29 @@ export function WroughtIronArchTemplate({
                   className="flex h-11 w-11 items-center justify-center rounded-full text-lg font-medium tabular-nums shadow-sm"
                   style={{ fontFamily: fontCss, backgroundColor: accent, color: buttonText }}
                 >
-                  {dayNumber || '•'}
+                  <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
                 </span>
               </div>
 
               <span className="text-right text-xs font-semibold tabular-nums">
-                {data.time}
+                <InvitationText
+                  text={displayTime.text}
+                  invitationLocale={locale}
+                  dirMode={timeDirMode}
+                  isolateLtrTokens
+                />
               </span>
             </div>
 
-            <p className="mt-2.5 text-xs font-medium opacity-80">{data.venue}</p>
+            <p className="mt-2.5 text-xs font-medium opacity-80">
+              <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+            </p>
           </div>
 
           <div className="relative mt-4 w-full max-w-[320px] overflow-hidden rounded-lg">
             <img
               src={isBirthday ? ASSETS.babyGirlStreet : ASSETS.floralArchCouple}
-              alt={
-                isBirthday
-                  ? 'Çiçekli bahçe kutlama illüstrasyonu'
-                  : 'Çiçek kemeri altında el ele yürüyen çift illüstrasyonu'
-              }
+              alt={isBirthday ? tplCopy.birthdayIllustrationAlt : tplCopy.coupleIllustrationAlt}
               referrerPolicy="no-referrer"
               className={`mx-auto h-auto max-h-[340px] w-full ${
                 isBirthday
@@ -250,13 +282,13 @@ export function WroughtIronArchTemplate({
             {stage === 'closed' && (
               <div className="pointer-events-auto absolute left-1/2 top-1/2 z-30 w-[82%] max-w-[290px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#E6E0D6] bg-[#FAF7F2]/95 px-6 py-7 text-center text-[#262B24] shadow-[0_24px_54px_-20px_rgba(0,0,0,0.45)] backdrop-blur-sm animate-fade-in-soft">
                 <p className="text-[10px] font-semibold tracking-[0.18em] text-[#6B6A60] uppercase">
-                  {heading}
+                  <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
                 </p>
                 <h2
                   className="mt-2 text-4xl font-normal"
                   style={{ fontFamily: fontCss }}
                 >
-                  {data.names}
+                  <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                 </h2>
                 <button
                   type="button"
@@ -264,7 +296,7 @@ export function WroughtIronArchTemplate({
                   className="mt-5 w-full rounded-full px-6 py-3 text-xs font-semibold tracking-[0.16em] shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95"
                   style={{ backgroundColor: accent, color: buttonText }}
                 >
-                  DAVETİYEYİ AÇ
+                  <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
                 </button>
                 <button
                   type="button"
@@ -274,7 +306,11 @@ export function WroughtIronArchTemplate({
                   }}
                   className="mt-3 text-[11px] font-medium text-[#706F66] underline-offset-4 hover:underline"
                 >
-                  Doğrudan aç
+                  <InvitationText
+                    text={copy.common.openDirectly}
+                    invitationLocale={locale}
+                    dirMode="locale"
+                  />
                 </button>
               </div>
             )}

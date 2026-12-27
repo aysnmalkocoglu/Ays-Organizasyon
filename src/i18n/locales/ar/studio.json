@@ -1,0 +1,534 @@
+{
+  "form": {
+    "panelAriaLabel": "لوحة تخصيص الدعوة",
+    "eyebrow": "التخصيص",
+    "resetTitle": "استعادة البيانات الافتراضية لهذا القالب",
+    "names": "الأسماء",
+    "namesPlaceholder": "مثال: Elif & Mert",
+    "monogramGenerated": "تم إنشاء ختم الظرف تلقائيًا:",
+    "eventType": "نوع المناسبة",
+    "subtitle": "نص الدعوة",
+    "subtitleLabel": "العبارة الفرعية (نص الدعوة)",
+    "subtitlePlaceholder": "رسالة دعوتك القصيرة والدافئة...",
+    "date": "التاريخ",
+    "datePlaceholder": "مثال: 12 يونيو 2027",
+    "time": "الوقت",
+    "timePlaceholder": "مثال: السبت 19:00",
+    "venue": "المكان / العنوان",
+    "venueLabel": "المكان",
+    "venuePlaceholder": "مثال: Yalı Bahçesi - إسطنبول",
+    "themeColor": "لون السمة",
+    "customThemeColor": "اختيار لون سمة مخصص",
+    "backgroundColor": "لون الخلفية",
+    "backgroundColorAria": "الخلفية: {{label}}",
+    "customBackgroundColor": "اختيار لون خلفية مخصص",
+    "showCountdown": "العد التنازلي المباشر",
+    "countdownLabel": "مؤقت العد التنازلي",
+    "countdownAutoHint": "يُحسب تلقائيًا عند إدخال التاريخ",
+    "countdown": {
+      "today": "المناسبة اليوم!",
+      "past": "لقد مضى هذا التاريخ",
+      "hoursLeft": "متبقي {{hours}} س {{minutes}} د على المناسبة",
+      "daysLeft": "متبقي {{days}} ي {{hours}} س على المناسبة"
+    },
+    "showSideChoiceIntro": "ستارة اختيار الجهة",
+    "sideChoiceLabel": "اختيار جهة العروس / العريس عند الافتتاحية",
+    "sideChoiceHint": "يبدأ بافتتاحية ستارة متحركة",
+    "photoUpload": "رفع صورة",
+    "photoSectionTitle": "صورة الدعوة",
+    "photoSectionHint": "تظهر في الصفحة الأخيرة",
+    "photoInputAria": "رفع صورة الدعوة",
+    "photoAlt": "الصورة المرفوعة",
+    "photoPreparing": "جارٍ التجهيز...",
+    "photoPreparingFull": "جارٍ تجهيز الصورة...",
+    "photoChange": "تغيير الصورة",
+    "photoRemove": "إزالة الصورة",
+    "photoDropHint": "اختر صورة من معرضك (تظهر في الصفحة الأخيرة بعد الافتتاحية)",
+    "fontSectionLabel": "الخط",
+    "fontOptionsCount": "{{count}} خيار",
+    "fontOptionsCount_zero": "{{count}} خيار",
+    "fontOptionsCount_one": "خيار واحد",
+    "fontOptionsCount_two": "خياران",
+    "fontOptionsCount_few": "{{count}} خيارات",
+    "fontOptionsCount_many": "{{count}} خيارًا",
+    "fontOptionsCount_other": "{{count}} خيار",
+    "fontDiscoverHint": "{{label}} · استكشف جميع الخطوط",
+    "fontChange": "تغيير",
+    "transitionCardTitle": "تأثير الانتقال والسرعة",
+    "transitionIntensitySummary": "الشدة {{value}}%",
+    "select": "اختيار",
+    "addonLabel": "تأثير الحركة الإضافي",
+    "footerLiveNote": "تُحدّث جميع التغييرات مباشرة على بطاقة الدعوة وتُحفظ في متصفحك.",
+    "resetDefaults": "إعادة للافتراضي",
+    "invitationLanguageLabel": "لغة الدعوة",
+    "invitationLanguageHint": "تؤثر على الدعوة فقط",
+    "sampleRefresh": {
+      "triggerButton": "تحديث النصوص النموذجية بهذه اللغة",
+      "confirmTitle": "تحديث النصوص النموذجية بلغة {{language}}؟",
+      "confirmBodyEdited": "سيتم استبدال الحقول التي عدّلتها (الأسماء، رسالة الدعوة، التاريخ، الوقت والمكان) بالنصوص النموذجية لهذه اللغة.",
+      "confirmBodyClean": "سيتم تعبئة حقول الأسماء ورسالة الدعوة والتاريخ والوقت والمكان بالنصوص النموذجية لهذه اللغة.",
+      "preserveNotice": "سيتم الحفاظ على الصورة والموسيقى والخط والألوان والحركات والمنطقة الزمنية.",
+      "confirmAction": "تحديث النصوص",
+      "cancelAction": "إلغاء",
+      "toastSuccess": "تم تحديث النصوص النموذجية للدعوة باللغة المحددة."
+    },
+    "timeZoneLabel": "المنطقة الزمنية للمناسبة (IANA)",
+    "timeZoneHint": "دقة العد التنازلي عالميًا",
+    "timeZonePlaceholder": "اختر المنطقة الزمنية (اختياري)",
+    "scheduleValidation": {
+      "missing-date": "أدخل تاريخ المناسبة لتفعيل العد التنازلي.",
+      "invalid-date": "التاريخ المدخل ليس يومًا تقويميًا صالحًا.",
+      "ambiguous-date": "صيغة التاريخ غير واضحة (مثل 05/06/2027). اكتب اسم الشهر أو استخدم YYYY-MM-DD.",
+      "missing-time": "أدخل وقت بدء المناسبة للعد التنازلي (مثل 19:00).",
+      "invalid-time": "الوقت المدخل غير صالح (يجب أن يكون بين 00:00 و23:59).",
+      "ambiguous-time": "تم اكتشاف أكثر من وقت؛ يرجى إدخال وقت بداية واحد فقط.",
+      "missing-timezone": "اختر المنطقة الزمنية للمناسبة لحساب عد تنازلي دقيق.",
+      "invalid-timezone": "المنطقة الزمنية المحددة ليست معرّف IANA صالحًا.",
+      "dst-non-existent": "هذا التاريخ والوقت غير موجودين بسبب تقديم التوقيت الصيفي.",
+      "dst-ambiguous": "هذا التاريخ والوقت متكرران بسبب تأخير التوقيت الصيفي.",
+      "missing-timezone-hint": "اختر المنطقة الزمنية للمناسبة ليرى الضيوف في مختلف الدول نفس العد التنازلي بدقة."
+    },
+    "messageOptions": {
+      "groupAria": "خيارات نص الدعوة",
+      "hint": "اختر نصًا جاهزًا أو اكتب رسالة دعوتك الخاصة.",
+      "tones": {
+        "classic": "كلاسيكي",
+        "emotional": "عاطفي",
+        "warm": "دافئ"
+      },
+      "customTitle": "أريد كتابة رسالتي الخاصة",
+      "customDescription": "اكتب عبارة دعوتك بنفسك أو عدّل النص المختار بحرية.",
+      "storyPickerLabel": "نصوص جاهزة أو رسالتك الخاصة"
+    }
+  },
+  "eventTypes": {
+    "Düğün": "حفل زفاف",
+    "Nikah": "عقد زواج مدني",
+    "Nişan": "حفل خطوبة",
+    "Söz": "قراءة الفاتحة",
+    "Kına": "ليلة الحناء",
+    "Baby Shower": "حفل استقبال المولود",
+    "Doğum Günü": "عيد ميلاد",
+    "Özel Kutlama": "احتفال خاص"
+  },
+  "swatches": {
+    "theme": {
+      "champagne": "شامبين",
+      "eucalyptus": "أوكالبتوس",
+      "olive": "بستان الزيتون",
+      "sky": "أزرق سماوي",
+      "blush": "وردي ناعم",
+      "burgundy": "عنابي",
+      "slate": "أزرق ليلي"
+    },
+    "background": {
+      "cream": "ورق كريمي",
+      "ivory": "عاجي",
+      "mist": "رمادي ضبابي",
+      "sage": "مريمية",
+      "powder": "بودرة",
+      "ice": "أزرق ثلجي",
+      "night": "ليلي"
+    }
+  },
+  "music": {
+    "title": "موسيقى خلفية",
+    "panelTitle": "موسيقى الدعوة",
+    "presetCount": "({{count}} لحن جاهز)",
+    "presetCount_zero": "({{count}} لحن جاهز)",
+    "presetCount_one": "(لحن واحد جاهز)",
+    "presetCount_two": "(لحنان جاهزان)",
+    "presetCount_few": "({{count}} ألحان جاهزة)",
+    "presetCount_many": "({{count}} لحنًا جاهزًا)",
+    "presetCount_other": "({{count}} لحن جاهز)",
+    "listen": "استماع",
+    "stop": "إيقاف",
+    "allMood": "الكل",
+    "moods": {
+      "romantic": "رومانسي",
+      "cinematic": "سينمائي",
+      "fun": "مرح"
+    },
+    "tracks": {
+      "music-box": {
+        "label": "صندوق الموسيقى",
+        "subtitle": "ناعم وحالم"
+      },
+      "piano-waltz": {
+        "label": "فالس البيانو",
+        "subtitle": "إيقاع ثلاثي دافئ"
+      },
+      "harp-serenade": {
+        "label": "قيثارة الليل",
+        "subtitle": "نغمات ناعمة متدرجة"
+      },
+      "violin-romance": {
+        "label": "رومانسية الكمان",
+        "subtitle": "لحن وتري عاطفي"
+      },
+      "sunset-guitar": {
+        "label": "غيتار أكوستيك",
+        "subtitle": "غروب دافئ"
+      },
+      "canon-strings": {
+        "label": "أوتار المراسم",
+        "subtitle": "انسياب احتفالي مهيب"
+      },
+      "cinema-chimes": {
+        "label": "أجراس السينما",
+        "subtitle": "افتتاحية متألقة"
+      },
+      "moonlight-celesta": {
+        "label": "سيليستا ضوء القمر",
+        "subtitle": "رنين ليلي ساحر"
+      },
+      "royal-organ": {
+        "label": "مراسم كلاسيكية",
+        "subtitle": "تناغم راقٍ"
+      },
+      "garden-ukulele": {
+        "label": "بهجة الحديقة",
+        "subtitle": "إيقاع حيوي لطيف"
+      },
+      "party-marimba": {
+        "label": "ماريمبا الاحتفال",
+        "subtitle": "عذب ونشيط"
+      },
+      "confetti-swing": {
+        "label": "احتفال مبهج",
+        "subtitle": "نغمة حفلة مرحة"
+      },
+      "breeze-kalimba": {
+        "label": "كاليمبا لطيفة",
+        "subtitle": "خفيفة ومبهجة"
+      },
+      "bossa-garden": {
+        "label": "بوسا الحديقة",
+        "subtitle": "إيقاع صيفي أنيق"
+      }
+    },
+    "custom": {
+      "sectionTitle": "إضافة موسيقى مخصصة",
+      "formatsHint": "MP3 / M4A / WAV",
+      "inputAria": "رفع ملف موسيقى مخصصة",
+      "uploadButton": "رفع ملف",
+      "uploadFromDevice": "رفع موسيقى من الجهاز",
+      "replaceFile": "استبدال الملف",
+      "uploading": "جارٍ الإضافة...",
+      "linkButton": "رابط",
+      "addButton": "إضافة",
+      "urlPlaceholder": "https://... رابط ملف الصوت",
+      "urlInputPlaceholder": "https://.../music.mp3",
+      "activePrefix": "نشط · ",
+      "tapToSelectPrefix": "انقر للاختيار · ",
+      "remove": "إزالة",
+      "removeAria": "إزالة الموسيقى المخصصة",
+      "defaultLinkName": "رابط موسيقى مخصصة",
+      "shareableLinkDetail": "رابط قابل للمشاركة",
+      "storageNote": "تُحفظ الملفات المرفوعة من جهازك في هذا المتصفح (بحد أقصى 15 ميجابايت). عند مشاركة الروابط المختصرة يُشغّل رابط HTTPS الصوتي المباشر أو اللحن الجاهز المحدد."
+    }
+  },
+  "fonts": {
+    "title": "الخط",
+    "presetsTitle": "اقتراحات الأنماط",
+    "dialogAria": "الخط وأنماط النص",
+    "closePanelAria": "إغلاق لوحة الخطوط",
+    "tabs": {
+      "fonts": "الخط",
+      "styles": "أنماط النص"
+    },
+    "searchPlaceholder": "مثال: ابحث عن «خط يدوي» أو «Playfair» أو «عصري»",
+    "livePreview": "معاينة مباشرة · {{family}}",
+    "activeHeading": "الخط المحدد",
+    "recommendedHeading": "الخطوط المقترحة",
+    "allHeading": "جميع الخطوط",
+    "emptyTitle": "لم يتم العثور على خطوط مطابقة لبحثك.",
+    "showAll": "عرض الكل",
+    "stylesHint": "طبّق تنسيقًا متناغمًا للخط والألوان على دعوتك بلمسة واحدة.",
+    "done": "تم",
+    "categories": {
+      "all": "الكل",
+      "serif": "سيريف",
+      "script": "خط يدوي",
+      "sans": "عصري",
+      "display": "كلاسيكي"
+    },
+    "items": {
+      "cormorant": "سيريف أنيق",
+      "playfair": "تحريري كلاسيكي",
+      "lora": "سيريف ناعم",
+      "eb-garamond": "كتاب فاخر",
+      "bodoni-moda": "مجلة أزياء",
+      "libre-baskerville": "خالد",
+      "great-vibes": "خط يدوي رفيع",
+      "alex-brush": "خط بالفرشاة",
+      "parisienne": "توقيع رومانسي",
+      "allura": "خط انسيابي",
+      "sacramento": "توقيع بسيط",
+      "jakarta": "عصري صافٍ",
+      "dm-sans": "بسيط وواضح",
+      "montserrat": "هندسي أنيق",
+      "outfit": "معاصر",
+      "cinzel": "عنوان ملكي",
+      "marcellus": "كلاسيكي فخم",
+      "poiret-one": "آرت ديكو"
+    },
+    "presets": {
+      "palace": {
+        "label": "زفاف القصر",
+        "subtitle": "Cinzel · ذهبي شامبين"
+      },
+      "romance": {
+        "label": "خط باريسي",
+        "subtitle": "Great Vibes · بودرة"
+      },
+      "editorial": {
+        "label": "تحريري Vogue",
+        "subtitle": "Bodoni Moda · عنابي"
+      },
+      "botanical": {
+        "label": "أناقة نباتية",
+        "subtitle": "Cormorant Garamond · أوكالبتوس"
+      },
+      "gala": {
+        "label": "حفل آرت ديكو",
+        "subtitle": "Poiret One · أزرق ليلي"
+      },
+      "modern-nikah": {
+        "label": "عقد زواج بسيط",
+        "subtitle": "DM Sans · زيتوني"
+      }
+    }
+  },
+  "animations": {
+    "title": "الحركة وتأثيرات الانتقال",
+    "panelTitle": "تأثيرات الانتقال",
+    "dialogAria": "إعدادات تأثيرات الانتقال",
+    "closePanelAria": "إغلاق لوحة الحركة",
+    "replayAria": "إعادة تشغيل تأثير الانتقال",
+    "replayLabel": "إعادة التشغيل",
+    "effect": "تأثير الانتقال",
+    "direction": "الاتجاه",
+    "intensity": "الشدة",
+    "intensityAria": "شدة الانتقال",
+    "intensityPresets": {
+      "light": "خفيفة",
+      "medium": "متوسطة",
+      "strong": "قوية"
+    },
+    "speed": "السرعة",
+    "speedCustomToggle": "مخصصة",
+    "speedPresetToggle": "جاهزة",
+    "speedMultiplierLabel": "معامل مدة الانتقال",
+    "speedMultiplierValue": "{{value}}× (بطيء)",
+    "speedSliderAria": "سرعة انتقال مخصصة",
+    "speedFastEnd": "سريعة",
+    "speedVerySlowEnd": "بطيئة جدًا",
+    "speedOptions": {
+      "slow": "بطيئة",
+      "normal": "عادية",
+      "normalMedium": "متوسطة",
+      "fast": "سريعة"
+    },
+    "directions": {
+      "left": "يسار",
+      "right": "يمين",
+      "up": "أعلى",
+      "down": "أسفل"
+    },
+    "reverse": "تشغيل عكسي",
+    "reverseLabel": "عكس اتجاه الانتقال",
+    "fullScreenPreview": "معاينة بملء الشاشة",
+    "resetAnimation": "إعادة تعيين الحركة",
+    "addons": "التأثيرات العلوية",
+    "addonItems": {
+      "none": "بدون",
+      "sparkles": "بريق",
+      "petals": "بتلات",
+      "butterflies": "فراشات",
+      "confetti": "قصاصات احتفال"
+    },
+    "groups": {
+      "basic": "أساسي واحترافي",
+      "motion": "حركي",
+      "cinematic": "سينمائي",
+      "creative": "إبداعي وعصري"
+    },
+    "transitions": {
+      "smooth-dissolve": {
+        "label": "تلاشي ناعم",
+        "description": "مزج انسيابي ومخملي"
+      },
+      "fade": {
+        "label": "تدرج",
+        "description": "ظهور واختفاء لطيفان"
+      },
+      "dip-black": {
+        "label": "انتقال إلى الأسود",
+        "description": "انتقال سينمائي عبر الأسود"
+      },
+      "dip-white": {
+        "label": "انتقال إلى الأبيض",
+        "description": "انتقال مضيء عبر الأبيض"
+      },
+      "cut": {
+        "label": "قطع مباشر",
+        "description": "انتقال فوري مباشر"
+      },
+      "slide": {
+        "label": "انزلاق",
+        "description": "افتتاحية بدفع اتجاهي"
+      },
+      "swipe": {
+        "label": "مسح الستارة",
+        "description": "مسح رقيق للستارة"
+      },
+      "zoom-in": {
+        "label": "تقريب",
+        "description": "دخول ناعم بالتقريب"
+      },
+      "zoom-out": {
+        "label": "تبعيد",
+        "description": "استقرار واسع نحو المركز"
+      },
+      "whip-pan": {
+        "label": "تحريك سريع",
+        "description": "انزلاق كاميرا حيوي"
+      },
+      "spin": {
+        "label": "دوران",
+        "description": "استقرار أنيق مع الدوران"
+      },
+      "glide": {
+        "label": "انسياب",
+        "description": "انزلاق حريري سلس"
+      },
+      "blur": {
+        "label": "تمويه ضوئي",
+        "description": "تأثير تركيز بصري"
+      },
+      "light-leak": {
+        "label": "تسرّب ضوئي",
+        "description": "وهج ضوئي ذهبي دافئ"
+      },
+      "lens-flare": {
+        "label": "توهج العدسة",
+        "description": "لمعان عدسة سينمائية"
+      },
+      "film-burn": {
+        "label": "احتراق الفيلم",
+        "description": "انتقال فيلمي دافئ بطابع حنين"
+      },
+      "circular-wipe": {
+        "label": "افتتاحية دائرية",
+        "description": "انفتاح دائري من المركز"
+      },
+      "shape-wipe": {
+        "label": "قناع هندسي",
+        "description": "انتقال بقناع معين أو شكل"
+      },
+      "morph": {
+        "label": "تحوّل انسيابي",
+        "description": "تبدّل ناعم للشكل والتركيز"
+      },
+      "parallax": {
+        "label": "عمق منظوري",
+        "description": "انتقال طبقي ثلاثي الأبعاد"
+      }
+    }
+  },
+  "editor": {
+    "sectionAria": "المعاينة المباشرة واستوديو التحرير",
+    "storyEdit": "محرر القصص",
+    "storyEditTitle": "تحرير باللمس بأسلوب القصص",
+    "fullScreenPreview": "معاينة بملء الشاشة",
+    "fullScreenPreviewTitle": "معاينة الهاتف بملء الشاشة",
+    "speedGroupAria": "سرعة تأثير الانتقال",
+    "animationButton": "حركة",
+    "deviceTabsAria": "حجم شاشة المعاينة",
+    "fullScreenOpenPlaceholder": "المعاينة بملء الشاشة مفتوحة",
+    "downloadShare": "تصدير / مشاركة",
+    "chooseTemplate": "اختيار هذا القالب",
+    "fullScreenDialogAria": "معاينة {{name}} بملء الشاشة",
+    "backToEditing": "العودة إلى التحرير"
+  },
+  "storyEditor": {
+    "title": "التحرير باللمس",
+    "dialogAria": "محرر القصص",
+    "closeAria": "إغلاق المحرر",
+    "tapHint": "المس للتحرير",
+    "done": "تم",
+    "cancel": "إلغاء",
+    "confirm": "موافق",
+    "replay": "إعادة التشغيل",
+    "musicButton": "رفع موسيقى",
+    "musicInputAria": "رفع موسيقى مخصصة",
+    "musicPanelTitle": "موسيقى خلفية ({{count}} لحن جاهز)",
+    "musicPanelTitle_zero": "موسيقى خلفية ({{count}} لحن جاهز)",
+    "musicPanelTitle_one": "موسيقى خلفية (لحن واحد جاهز)",
+    "musicPanelTitle_two": "موسيقى خلفية (لحنان جاهزان)",
+    "musicPanelTitle_few": "موسيقى خلفية ({{count}} ألحان جاهزة)",
+    "musicPanelTitle_many": "موسيقى خلفية ({{count}} لحنًا جاهزًا)",
+    "musicPanelTitle_other": "موسيقى خلفية ({{count}} لحن جاهز)",
+    "soundOff": "كتم",
+    "soundOn": "تشغيل",
+    "seeAllCount": "عرض الكل ({{count}})",
+    "allCount": "الكل ({{count}})",
+    "accentColor": "لون التمييز",
+    "backgroundColor": "لون الخلفية",
+    "previewAnimation": "معاينة الحركة",
+    "downloadShare": "تصدير / مشاركة",
+    "addCountdown": "+ إضافة العد التنازلي",
+    "showCountdownTitle": "إظهار العد التنازلي",
+    "hideCountdownTitle": "إخفاء العد التنازلي",
+    "countdownShown": "تم تفعيل العد التنازلي.",
+    "countdownHidden": "تم إخفاء العد التنازلي.",
+    "photoAdded": "تمت إضافة صورتك إلى الدعوة.",
+    "photoRemoved": "تمت إزالة الصورة.",
+    "emptyHints": {
+      "names": "أدخل الأسماء",
+      "subtitle": "المس لإضافة رسالة الدعوة...",
+      "date": "إضافة التاريخ",
+      "time": "إضافة الوقت",
+      "venue": "إضافة المكان والعنوان"
+    },
+    "fields": {
+      "names": {
+        "label": "الأسماء",
+        "placeholder": "Elif & Mert"
+      },
+      "subtitle": {
+        "label": "رسالة الدعوة",
+        "placeholder": "اكتب رسالة دعوتك..."
+      },
+      "date": {
+        "label": "التاريخ",
+        "placeholder": "19 يونيو 2027"
+      },
+      "time": {
+        "label": "اليوم والوقت",
+        "placeholder": "السبت 19:30"
+      },
+      "venue": {
+        "label": "المكان والعنوان",
+        "placeholder": "اسم المكان - المدينة"
+      }
+    },
+    "tools": {
+      "fontAria": "اختيار الخط",
+      "fontTitle": "الخط",
+      "colorAria": "اختيار اللون",
+      "colorTitle": "الألوان",
+      "effectAria": "اختيار التأثير",
+      "effectTitle": "التأثيرات",
+      "musicAria": "اختيار الموسيقى",
+      "musicTitle": "الموسيقى",
+      "animationAria": "تأثيرات الانتقال",
+      "animationTitle": "حركة",
+      "photoAria": "رفع صورة",
+      "photoTitle": "رفع صورة",
+      "removePhotoAria": "إزالة الصورة",
+      "removePhotoTitle": "إزالة الصورة"
+    }
+  }
+}

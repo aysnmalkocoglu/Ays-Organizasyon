@@ -1,0 +1,84 @@
+{
+  "brand": "Aysiva.com",
+  "header": {
+    "openCategories": "Apri categorie",
+    "closeMenu": "Chiudi menu",
+    "backToTemplates": "Modelli",
+    "languageSwitcherLabel": "Selezione lingua: {{language}}",
+    "languageOptionsLabel": "Opzioni lingua dell’interfaccia",
+    "selectLanguage": "Seleziona la lingua dell’interfaccia",
+    "selected": "Selezionato"
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español",
+    "it": "Italiano",
+    "ar": "العربية",
+    "ru": "Русский"
+  },
+  "actions": {
+    "close": "Chiudi",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "reset": "Ripristina",
+    "apply": "Applica",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "download": "Scarica",
+    "share": "Condividi",
+    "preview": "Anteprima",
+    "fullScreen": "Schermo intero",
+    "edit": "Modifica",
+    "backHome": "Torna alla home",
+    "understood": "Ho capito"
+  },
+  "status": {
+    "openingInvitation": "Apertura dell’invito...",
+    "offline": "Modalità offline — visualizzazione delle tue bozze salvate.",
+    "pwaInstall": "Installa app"
+  },
+  "pwa": {
+    "install": "Installa app",
+    "addToHomeScreen": "Aggiungi alla schermata Home",
+    "iosTitle": "Installa su iPhone / iPad",
+    "iosStep1Before": "Tocca l’icona",
+    "iosStep1Action": "Condividi",
+    "iosStep1After": "nella barra inferiore di Safari.",
+    "iosStep2Before": "Scorri l’elenco e tocca",
+    "iosStep2Action": "Aggiungi alla schermata Home",
+    "iosStep2After": ".",
+    "iosStep3Before": "Tocca",
+    "iosStep3Action": "Aggiungi",
+    "iosStep3After": "in alto a destra per avviare l’app."
+  },
+  "devices": {
+    "mobile": "Telefono",
+    "tablet": "Tablet",
+    "desktop": "Desktop",
+    "web": "Web"
+  },
+  "speeds": {
+    "slow": "Lenta",
+    "normal": "Normale",
+    "fast": "Veloce"
+  },
+  "notFound": {
+    "eyebrow": "404 · Pagina non trovata",
+    "title": "La pagina che cerchi non è stata trovata",
+    "description": "Il link potrebbe essere errato o spostato. Torna alla home per esplorare tutti i modelli di invito.",
+    "invalidLocale": "«/{{code}}» non è un indirizzo di lingua valido. Puoi tornare alla home in turco dal link qui sotto.",
+    "invalidResource": "Impossibile trovare {{label}} o potrebbe essere stato rimosso. Torna al catalogo dei modelli per continuare.",
+    "invalidCategoryLabel": "la categoria «{{slug}}»",
+    "invalidTemplateLabel": "il modello «{{id}}»",
+    "requestedTemplateLabel": "Modello richiesto",
+    "backButton": "Torna alla home ({{path}})"
+  },
+  "toast": {
+    "fullScreenOpened": "Apertura di «{{name}}» a schermo intero.",
+    "customAudioAdded": "Musica personalizzata «{{name}}» aggiunta e in riproduzione.",
+    "customAudioUrlAdded": "Link audio aggiunto.",
+    "customAudioRemoved": "Musica personalizzata rimossa."
+  }
+}

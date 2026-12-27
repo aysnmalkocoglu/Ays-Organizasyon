@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -75,15 +81,33 @@ export function CinemaGalaTemplate({
     setStage('lobby');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.cinemaGala;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#1A1719';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#C8A35A';
   const goldAccent = dark ? '#E8C785' : getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
 
   const showLetterbox = stage === 'lobby' || stage === 'countdown';
 
@@ -99,12 +123,12 @@ export function CinemaGalaTemplate({
       <TemplateTopBar
         label={
           stage === 'lobby'
-            ? 'Gala Başlıyor'
+            ? tplCopy.stageClosed
             : stage === 'countdown'
-              ? 'Geri Sayım'
+              ? tplCopy.stageCountdown
               : stage === 'curtain'
-                ? 'Perde Açılıyor'
-                : 'Özel Gösterim'
+                ? tplCopy.stageCurtain
+                : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -112,6 +136,7 @@ export function CinemaGalaTemplate({
         isCompact={isCompact}
         isDark={true}
         showReplay={stage !== 'lobby'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={goldAccent} />
@@ -176,7 +201,7 @@ export function CinemaGalaTemplate({
           }`}
         >
           <p className="text-[10px] font-semibold tracking-[0.26em] text-[#E8C785] uppercase">
-            Özel Gösterim
+            <InvitationText text={tplCopy.lobbyBadge} invitationLocale={locale} dirMode="locale" />
           </p>
           <h2
             className={`mt-3 font-normal leading-tight text-[#FAF4E8] drop-shadow-sm ${
@@ -184,11 +209,11 @@ export function CinemaGalaTemplate({
             }`}
             style={{ fontFamily: fontCss }}
           >
-            {data.names}
+            <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
           </h2>
           <div className="mx-auto my-4 h-px w-16 bg-[#E8C785]/60" />
           <p className="max-w-[240px] text-xs leading-relaxed text-[#E7DECC]/85">
-            Işıklar sönüyor, unutulmaz bir kutlama başlıyor.
+            <InvitationText text={tplCopy.lobbyPrologue} invitationLocale={locale} dirMode="locale" />
           </p>
 
           <button
@@ -197,7 +222,7 @@ export function CinemaGalaTemplate({
             className="mt-7 rounded-full border border-[#E8C785]/50 px-7 py-2.5 text-xs font-semibold tracking-[0.16em] shadow-xl transition-transform hover:-translate-y-0.5"
             style={{ backgroundColor: accent, color: buttonText }}
           >
-            Gösterimi Başlat
+            <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
           </button>
         </div>
       )}
@@ -216,11 +241,11 @@ export function CinemaGalaTemplate({
               key={count}
               className="animate-countdown-pop font-serif text-6xl font-medium text-[#F5DC9C] tabular-nums"
             >
-              {count}
+              <InvitationLtrToken>{count}</InvitationLtrToken>
             </span>
           </div>
           <p className="mt-6 text-[11px] font-medium tracking-[0.24em] text-[#E8C785]/85 uppercase">
-            Perde Açılıyor
+            <InvitationText text={tplCopy.curtainRevealText} invitationLocale={locale} dirMode="locale" />
           </p>
         </div>
       )}
@@ -251,7 +276,7 @@ export function CinemaGalaTemplate({
                 className="text-[10px] font-semibold tracking-[0.24em] uppercase"
                 style={{ color: goldAccent }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
 
               <div
@@ -265,11 +290,11 @@ export function CinemaGalaTemplate({
                 }`}
                 style={{ fontFamily: fontCss }}
               >
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
 
               <p className="mx-auto mt-3.5 max-w-[260px] text-sm leading-relaxed opacity-85">
-                {data.subtitle}
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
 
               {/* Premiere ticket date strip */}
@@ -280,18 +305,32 @@ export function CinemaGalaTemplate({
                 }}
               >
                 <span className="text-left text-[11px] font-medium uppercase opacity-80">
-                  {monthYear || data.date}
+                  <InvitationText
+                    text={displayDate.monthYear || displayDate.text}
+                    invitationLocale={locale}
+                    dirMode={dateDirMode}
+                    isolateLtrTokens
+                  />
                 </span>
                 <span
                   className="text-3xl leading-none font-medium"
                   style={{ fontFamily: fontCss, color: goldAccent }}
                 >
-                  {day || '•'}
+                  <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
                 </span>
-                <span className="text-right font-semibold">{data.time}</span>
+                <span className="text-right font-semibold">
+                  <InvitationText
+                    text={displayTime.text}
+                    invitationLocale={locale}
+                    dirMode={timeDirMode}
+                    isolateLtrTokens
+                  />
+                </span>
               </div>
 
-              <p className="mt-4 text-xs font-medium tracking-wide opacity-90">{data.venue}</p>
+              <p className="mt-4 text-xs font-medium tracking-wide opacity-90">
+                <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+              </p>
             </div>
           </div>
         </div>

@@ -1,0 +1,44 @@
+{
+  "api": {
+    "tooManyRequests": "Sono state inviate troppe richieste. Riprova tra poco.",
+    "serverUnreachable": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
+    "generic": "Si è verificato un errore. Riprova."
+  },
+  "share": {
+    "shortLinkExpired": "Questo link breve non è stato trovato o è scaduto.",
+    "calendarInvalidDate": "Formato data non riconosciuto; inserisci giorno, mese e anno.",
+    "calendarMissingTimezone": "Seleziona il fuso orario dell’evento prima di creare il file calendario (.ics).",
+    "calendarDstError": "Impossibile creare il file calendario perché l’orario coincide con il cambio dell’ora legale.",
+    "calendarFailed": "Impossibile preparare il file del calendario."
+  },
+  "audio": {
+    "invalidUrl": "Inserisci un link audio valido che inizi con https://.",
+    "storageUnsupported": "Questo browser non supporta l’archiviazione audio locale.",
+    "dbOpenFailed": "Impossibile aprire il database audio.",
+    "fileRequired": "Seleziona un file audio.",
+    "unsupportedFormat": "Formati audio supportati: MP3, M4A, WAV, OGG, AAC o WebM.",
+    "emptyFile": "Il file selezionato sembra vuoto.",
+    "fileTooLarge": "Il file audio può pesare al massimo 15 MB.",
+    "saveFailed": "Impossibile salvare il file audio nel browser.",
+    "uploadFailed": "Si è verificato un problema durante il caricamento del file audio.",
+    "uploadShortFailed": "Impossibile caricare il file audio.",
+    "linkFailed": "Impossibile aggiungere il link audio."
+  },
+  "photo": {
+    "unsupportedFormat": "Seleziona una foto in formato JPG, PNG o WebP.",
+    "fileTooLarge": "La dimensione della foto è troppo grande (massimo 18 MB).",
+    "loadFailed": "Impossibile leggere la foto. Prova con un’altra immagine.",
+    "canvasUnsupported": "Il tuo browser non supporta l’elaborazione delle immagini.",
+    "uploadFailed": "Si è verificato un problema durante il caricamento della foto.",
+    "uploadShortFailed": "Impossibile caricare la foto."
+  },
+  "export": {
+    "pngFailed": "Impossibile creare l’immagine. Riprova.",
+    "canvasUnsupported": "Impossibile creare l’immagine.",
+    "pngEncodeFailed": "Impossibile generare il file PNG.",
+    "previewFailed": "Impossibile creare l’anteprima dell’immagine.",
+    "downloadFailed": "Impossibile scaricare l’immagine. Riprova.",
+    "downloadShortFailed": "Impossibile scaricare l’immagine.",
+    "shareFailed": "Impossibile condividere l’immagine."
+  }
+}

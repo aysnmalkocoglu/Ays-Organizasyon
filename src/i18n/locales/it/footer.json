@@ -1,0 +1,151 @@
+{
+  "features": {
+    "eyebrow": "Perché Aysiva.com?",
+    "title": "L’eleganza della carta, con la rapidità del digitale",
+    "subtitle": "Molto più di un semplice link: un’esperienza di invito digitale curata nei dettagli, fluida su ogni dispositivo.",
+    "items": {
+      "cinematic": {
+        "title": "Aperture cinematografiche",
+        "description": "Un invito che inizia come un film, con sigilli che si sciolgono, nastri di seta che si slegano, sipari e animazioni di velo."
+      },
+      "countdown": {
+        "title": "Conto alla rovescia live",
+        "description": "Un elegante timer che mostra in tempo reale giorni, ore, minuti e secondi mancanti sullo schermo dei tuoi ospiti."
+      },
+      "maps": {
+        "title": "Luogo e indicazioni",
+        "description": "Indicazioni dirette con un tocco su Google, Apple e Yandex Maps, oltre alla copia immediata dell’indirizzo."
+      },
+      "studio": {
+        "title": "Studio musica e transizioni",
+        "description": "Musica di sottofondo romantica e allegra, 18 caratteri compatibili con il turco ed effetti di transizione con velocità e intensità personalizzabili."
+      },
+      "sharing": {
+        "title": "Condivisione con un solo link",
+        "description": "Link condivisibile breve per WhatsApp senza scaricare app, immagine PNG scaricabile e file calendario."
+      },
+      "custom": {
+        "title": "Design personalizzato",
+        "description": "Editor delle storie al tocco, caricamento foto nei modelli personalizzati e sigillo monogramma automatico dalle iniziali."
+      }
+    }
+  },
+  "howItWorks": {
+    "eyebrow": "Come funziona?",
+    "title": "Il tuo invito è pronto in tre eleganti passaggi",
+    "steps": {
+      "select": {
+        "title": "Scegli il tuo modello",
+        "description": "Apri il design più vicino al tuo stile tra le collezioni di matrimonio, matrimonio civile, baby shower, compleanno o foto personalizzate."
+      },
+      "customize": {
+        "title": "Adattalo alla tua storia",
+        "description": "Modifica nomi, data, luogo, carattere, colori, musica di sottofondo ed effetto di transizione in pochi secondi."
+      },
+      "share": {
+        "title": "Condividi con un solo link",
+        "description": "Offri ai tuoi ospiti un’apertura raffinata tramite link breve, WhatsApp, immagine scaricabile (PNG) e file calendario (.ics)."
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "Domande utili",
+    "title": "Domande frequenti",
+    "items": {
+      "prepare": {
+        "q": "Come posso preparare e condividere un invito?",
+        "a": "Scegli il tuo modello preferito dal catalogo e personalizza i dati, la musica e l’effetto di transizione. Poi crea un link breve dal menu «Esporta / Condividi» e invialo su WhatsApp con un solo tocco."
+      },
+      "noApp": {
+        "q": "Gli ospiti devono scaricare un’app?",
+        "a": "No. Il link breve che condividi si apre direttamente nel browser su telefoni, tablet e computer senza alcuna app."
+      },
+      "onlineSales": {
+        "q": "Sul sito si effettuano vendite o pagamenti online diretti?",
+        "a": "Al momento non effettuiamo vendite né pagamenti online sul nostro sito. Puoi esplorare e personalizzare liberamente tutti i design e contattarci su WhatsApp per richieste speciali."
+      },
+      "customPhoto": {
+        "q": "Posso caricare una foto personale?",
+        "a": "Sì. Nei modelli della categoria «Personalizzato» puoi caricare la tua foto; apparirà nella pagina finale dell’invito dopo l’animazione di apertura."
+      },
+      "customize": {
+        "q": "Posso cambiare musica, carattere ed effetti di transizione?",
+        "a": "Sì. Puoi scegliere tra musica di sottofondo romantica e allegra, 18 caratteri compatibili con il turco e regolare velocità e intensità dal pannello degli effetti di transizione nello Studio di editing visivo."
+      },
+      "directions": {
+        "q": "Come funziona la funzione di posizione e indicazioni?",
+        "a": "Nell’invito condiviso gli ospiti possono aprire il menu «Opzioni» in alto a sinistra per copiare l’indirizzo con un tocco o ottenere indicazioni su Google, Apple o Yandex Maps."
+      }
+    }
+  },
+  "brand": {
+    "description": "Inviti digitali cinematografici, raffinati e fluidi per matrimoni, matrimoni civili, baby shower, compleanni e celebrazioni personalizzate."
+  },
+  "columns": {
+    "collections": "Collezioni",
+    "info": "Info e note legali",
+    "contact": "Contatti"
+  },
+  "nav": {
+    "howItWorks": "Come funziona?",
+    "faq": "Domande frequenti",
+    "about": "Chi siamo",
+    "kvkk": "Informativa KVKK",
+    "privacy": "Informativa sulla privacy",
+    "terms": "Condizioni d’uso"
+  },
+  "contact": {
+    "whatsappButton": "Scrivici su WhatsApp",
+    "whatsappLabel": "Linea WhatsApp",
+    "whatsappMessage": "Ciao Aysiva.com, vorrei ricevere informazioni sugli inviti digitali.",
+    "phoneLabel": "Telefono e supporto",
+    "country": "Turchia",
+    "notice": "Al momento non è attiva la vendita online sul sito; per informazioni e richieste di design personalizzati puoi scriverci su WhatsApp.",
+    "copyright": "© {{year}} Aysiva.com · {{address}}. Tutti i diritti riservati."
+  },
+  "links": {
+    "about": "Chi siamo",
+    "kvkk": "KVKK",
+    "privacy": "Privacy",
+    "terms": "Condizioni"
+  },
+  "modals": {
+    "about": {
+      "title": "Chi siamo",
+      "subtitle": "Aysiva.com · Edremit / Balıkesir",
+      "paragraphs": {
+        "p1": "Aysiva.com è una piattaforma di design moderna che ti permette di creare inviti digitali con aperture cinematografiche, tipografia curata e animazioni fluide per i tuoi giorni più speciali.",
+        "p2": "I nostri modelli per matrimonio, matrimonio civile, baby shower, compleanno e foto personalizzate sono progettati per aprirsi facilmente su ogni dispositivo senza spreco di carta.",
+        "p3": "Al momento non effettuiamo vendite online tramite la nostra piattaforma. Per domande sui design o richieste personalizzate puoi contattare il nostro team con sede a Edremit / Balıkesir al telefono e su WhatsApp al numero +90 541 283 18 74."
+      }
+    },
+    "privacy": {
+      "title": "Informativa sulla privacy",
+      "subtitle": "Informazioni sui tuoi dati e sulla tua sicurezza",
+      "paragraphs": {
+        "p1": "Le bozze che modifichi su Aysiva.com vengono salvate principalmente nel tuo browser e non vengono trasmesse all’esterno a meno che tu non scelga di creare un link condivisibile.",
+        "p2": "Quando crei un link breve per l’invito, nel record di condivisione vengono salvati solo i dati dell’evento necessari per mostrare l’invito ai tuoi ospiti (nomi, data, ora, luogo, tema/musica scelti ed eventuale foto personale).",
+        "p3": "Poiché non si effettuano vendite online né pagamenti con carta di credito, il nostro sito non raccoglie alcun dato di pagamento o di carta. Per contatti e supporto puoi raggiungerci al numero +90 541 283 18 74."
+      }
+    },
+    "kvkk": {
+      "title": "Informativa KVKK",
+      "subtitle": "Ai sensi della Legge turca n. 6698 sulla protezione dei dati personali (KVKK)",
+      "paragraphs": {
+        "p1": "In qualità di Titolare del trattamento, Aysiva.com (Edremit / Balıkesir) opera nel rispetto della riservatezza degli utenti e delle disposizioni della Legge turca n. 6698 (KVKK).",
+        "p2": "I dati dell’evento e le immagini inseriti durante la creazione di un link condivisibile vengono trattati esclusivamente al fine di fornire il servizio di anteprima e condivisione dell’invito digitale da te richiesto.",
+        "p3": "Per richieste di accesso, rettifica o cancellazione ai sensi della legge KVKK puoi contattarci direttamente tramite la nostra linea WhatsApp e telefonica al numero +90 541 283 18 74."
+      }
+    },
+    "terms": {
+      "title": "Condizioni d’uso",
+      "subtitle": "Principi di utilizzo di Aysiva.com",
+      "paragraphs": {
+        "p1": "I modelli presenti su Aysiva.com sono messi a disposizione per creare e condividere inviti digitali per i tuoi eventi personali.",
+        "p2": "Al momento sul nostro sito non si effettuano vendite online dirette, abbonamenti né operazioni di pagamento. Dichiari di detenere il diritto d’uso dei testi e delle fotografie inclusi nei contenuti dell’invito che condividi.",
+        "p3": "Non è consentita la copia commerciale o la ridistribuzione non autorizzata dei design visivi o testuali presenti sulla piattaforma. Per domande puoi contattarci al numero +90 541 283 18 74."
+      }
+    }
+  },
+  "legalStatusNote": "I testi legali tradotti in italiano sono bozze soggette a revisione legale specialistica prima della pubblicazione."
+}

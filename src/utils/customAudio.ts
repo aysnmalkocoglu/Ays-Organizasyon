@@ -9,6 +9,37 @@ export const MAX_CUSTOM_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB
 
 const ALLOWED_AUDIO_EXT_RE = /\.(mp3|m4a|aac|wav|ogg|oga|webm|flac|opus)(\?.*)?$/i;
 
+export type CustomAudioErrorCode =
+  | 'storageUnsupported'
+  | 'dbOpenFailed'
+  | 'fileRequired'
+  | 'unsupportedFormat'
+  | 'emptyFile'
+  | 'fileTooLarge'
+  | 'saveFailed'
+  | 'invalidUrl';
+
+const CUSTOM_AUDIO_ERROR_MESSAGES: Record<CustomAudioErrorCode, string> = {
+  storageUnsupported: 'Bu tarayıcı yerel ses depolamayı desteklemiyor.',
+  dbOpenFailed: 'Ses veritabanı açılamadı.',
+  fileRequired: 'Lütfen bir ses dosyası seçin.',
+  unsupportedFormat: 'Desteklenen ses biçimleri: MP3, M4A, WAV, OGG, AAC veya WebM.',
+  emptyFile: 'Seçilen dosya boş görünüyor.',
+  fileTooLarge: 'Ses dosyası en fazla 15 MB olabilir.',
+  saveFailed: 'Ses dosyası tarayıcıya kaydedilemedi.',
+  invalidUrl: 'Lütfen https:// ile başlayan geçerli bir ses bağlantısı girin.',
+};
+
+export class CustomAudioError extends Error {
+  readonly code: CustomAudioErrorCode;
+
+  constructor(code: CustomAudioErrorCode, message?: string) {
+    super(message ?? CUSTOM_AUDIO_ERROR_MESSAGES[code]);
+    this.name = 'CustomAudioError';
+    this.code = code;
+  }
+}
+
 export interface StoredCustomAudio {
   templateId: string;
   blob: Blob;
@@ -21,7 +52,7 @@ export interface StoredCustomAudio {
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof window === 'undefined' || !('indexedDB' in window)) {
-      reject(new Error('Bu tarayıcı yerel ses depolamayı desteklemiyor.'));
+      reject(new CustomAudioError('storageUnsupported'));
       return;
     }
     const request = window.indexedDB.open(DB_NAME, DB_VERSION);
@@ -33,24 +64,29 @@ function openDb(): Promise<IDBDatabase> {
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () =>
-      reject(request.error ?? new Error('Ses veritabanı açılamadı.'));
+      reject(request.error ?? new CustomAudioError('dbOpenFailed'));
   });
 }
 
-export function validateCustomAudioFile(file: File): string | null {
-  if (!file) return 'Lütfen bir ses dosyası seçin.';
+export function validateCustomAudioFileCode(file: File): CustomAudioErrorCode | null {
+  if (!file) return 'fileRequired';
   const isAudioMime = file.type.startsWith('audio/') || file.type === 'video/webm';
   const hasAudioExt = ALLOWED_AUDIO_EXT_RE.test(file.name);
   if (!isAudioMime && !hasAudioExt) {
-    return 'Desteklenen ses biçimleri: MP3, M4A, WAV, OGG, AAC veya WebM.';
+    return 'unsupportedFormat';
   }
   if (file.size === 0) {
-    return 'Seçilen dosya boş görünüyor.';
+    return 'emptyFile';
   }
   if (file.size > MAX_CUSTOM_AUDIO_BYTES) {
-    return 'Ses dosyası en fazla 15 MB olabilir.';
+    return 'fileTooLarge';
   }
   return null;
+}
+
+export function validateCustomAudioFile(file: File): string | null {
+  const code = validateCustomAudioFileCode(file);
+  return code ? CUSTOM_AUDIO_ERROR_MESSAGES[code] : null;
 }
 
 export function formatAudioSize(bytes: number): string {
@@ -65,12 +101,18 @@ export function cleanAudioDisplayName(rawName: string): string {
   return (withoutExt || rawName.trim() || 'Özel Müzik').slice(0, 60);
 }
 
+const PRIVATE_HOST_RE =
+  /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|10\.\d+\.\d+\.\d+|169\.254\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|\[?::1\]?|\[?fc|\[?fd|\[?fe80)/i;
+
 export function isValidCustomAudioUrl(raw: string): boolean {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 320) return false;
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:';
+    if (parsed.protocol !== 'https:') return false;
+    if (PRIVATE_HOST_RE.test(parsed.hostname)) return false;
+    if (!parsed.hostname.includes('.')) return false;
+    return true;
   } catch {
     return false;
   }
@@ -94,9 +136,9 @@ export async function saveCustomAudio(
   templateId: string,
   file: File
 ): Promise<StoredCustomAudio> {
-  const validationError = validateCustomAudioFile(file);
-  if (validationError) {
-    throw new Error(validationError);
+  const validationCode = validateCustomAudioFileCode(file);
+  if (validationCode) {
+    throw new CustomAudioError(validationCode);
   }
   const db = await openDb();
   const record: StoredCustomAudio = {
@@ -113,7 +155,7 @@ export async function saveCustomAudio(
     tx.objectStore(STORE_NAME).put(record);
     tx.oncomplete = () => resolve();
     tx.onerror = () =>
-      reject(tx.error ?? new Error('Ses dosyası tarayıcıya kaydedilemedi.'));
+      reject(tx.error ?? new CustomAudioError('saveFailed'));
   });
   db.close();
   return record;

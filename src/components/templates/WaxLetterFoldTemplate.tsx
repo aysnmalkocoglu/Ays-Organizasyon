@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   extractMonogram,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   splitNamesPair,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -67,17 +74,37 @@ export function WaxLetterFoldTemplate({
     setStage('folded');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.waxLetterFold;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#FAF6EE';
   const accent = data.themeColor || '#A5875A';
   const dark = isDarkColor(bg);
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const monogram = extractMonogram(data.names);
-  const [firstName, secondName] = splitNamesPair(data.names);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = getLocalizedInvitationEventType(data.eventType, locale);
+  const monogram = data.names.trim() ? extractMonogram(data.names) : copy.common.monogramFallback;
+  const [rawFirstName, secondName] = splitNamesPair(data.names);
+  const firstName = data.names.trim() ? rawFirstName : copy.common.guestFallbackName;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
   const unfolding = stage === 'unfolding';
 
   return (
@@ -92,10 +119,10 @@ export function WaxLetterFoldTemplate({
       <TemplateTopBar
         label={
           stage === 'folded'
-            ? 'Kurdeleli Mektup'
+            ? tplCopy.stageClosed
             : stage === 'unfolding'
-              ? 'Kurdele Çözülüyor'
-              : 'Mektup Kartı'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -103,6 +130,7 @@ export function WaxLetterFoldTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'folded'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -135,14 +163,14 @@ export function WaxLetterFoldTemplate({
                 fontFamily: fontCss,
               }}
             >
-              {monogram}
+              <InvitationLtrToken>{monogram}</InvitationLtrToken>
             </span>
 
             <p
               className="mt-4 text-[11px] font-semibold tracking-[0.2em] uppercase"
               style={{ color: readableAccent }}
             >
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
 
             <h2
@@ -151,7 +179,7 @@ export function WaxLetterFoldTemplate({
               }`}
               style={{ fontFamily: fontCss }}
             >
-              {firstName}
+              <InvitationText text={firstName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               {secondName && (
                 <>
                   <span
@@ -160,13 +188,15 @@ export function WaxLetterFoldTemplate({
                   >
                     &amp;
                   </span>
-                  <span className="block sm:inline">{secondName}</span>
+                  <span className="block sm:inline">
+                    <InvitationText text={secondName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+                  </span>
                 </>
               )}
             </h2>
 
             <p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed opacity-80 sm:text-sm">
-              {data.subtitle}
+              <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
 
             <div
@@ -174,24 +204,38 @@ export function WaxLetterFoldTemplate({
               style={{ borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(29,28,26,0.12)' }}
             >
               <span className="text-left text-[11px] font-medium uppercase opacity-75">
-                {monthYear || data.date}
+                <InvitationText
+                  text={displayDate.monthYear || displayDate.text}
+                  invitationLocale={locale}
+                  dirMode={dateDirMode}
+                  isolateLtrTokens
+                />
               </span>
               <span
                 className="text-3xl leading-none font-medium"
                 style={{ fontFamily: fontCss, color: readableAccent }}
               >
-                {day || '•'}
+                <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
               </span>
-              <span className="text-right font-semibold">{data.time}</span>
+              <span className="text-right font-semibold">
+                <InvitationText
+                  text={displayTime.text}
+                  invitationLocale={locale}
+                  dirMode={timeDirMode}
+                  isolateLtrTokens
+                />
+              </span>
             </div>
 
-            <p className="mt-2.5 text-xs font-medium opacity-85">{data.venue}</p>
+            <p className="mt-2.5 text-xs font-medium opacity-85">
+              <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+            </p>
           </div>
 
           <div className="relative z-10 mt-4 w-full max-w-[270px] overflow-hidden rounded-lg">
             <img
               src={ASSETS.olivePassport}
-              alt="Zeytin dalı ve kurdele illüstrasyonu"
+              alt={tplCopy.illustrationAlt}
               referrerPolicy="no-referrer"
               className={`h-auto w-full object-contain ${
                 dark
@@ -218,7 +262,7 @@ export function WaxLetterFoldTemplate({
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') handleOpen();
           }}
-          aria-label="İpek kurdeleli mektubu aç"
+          aria-label={tplCopy.openAria}
         >
           <div className="relative h-[400px] w-full max-w-[290px] preserve-3d">
             {/* Base center fold */}
@@ -236,10 +280,10 @@ export function WaxLetterFoldTemplate({
             >
               <div className="flex h-full flex-col items-center justify-end pb-14 text-center text-[#5A4B38]">
                 <p className="text-[10px] font-semibold tracking-[0.22em] uppercase opacity-75">
-                  {data.eventType}
+                  <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
                 </p>
                 <p className="mt-1 text-2xl" style={{ fontFamily: fontCss }}>
-                  {data.names}
+                  <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                 </p>
               </div>
             </div>
@@ -290,7 +334,7 @@ export function WaxLetterFoldTemplate({
                 fontFamily: fontCss,
               }}
             >
-              {monogram}
+              <InvitationLtrToken>{monogram}</InvitationLtrToken>
             </div>
 
             {stage === 'folded' && (
@@ -304,7 +348,7 @@ export function WaxLetterFoldTemplate({
                   className="rounded-full px-6 py-2.5 text-xs font-semibold tracking-[0.16em] shadow-sm transition-transform hover:-translate-y-0.5"
                   style={{ backgroundColor: accent, color: buttonText }}
                 >
-                  KURDELEYİ ÇÖZ
+                  <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
                 </button>
               </div>
             )}

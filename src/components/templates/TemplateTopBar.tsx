@@ -1,5 +1,11 @@
 import { Music, RotateCcw, VolumeX } from 'lucide-react';
 import { useIsGuestView } from '../../context/GuestViewContext';
+import {
+  getInvitationCopy,
+  resolveInvitationLocale,
+  type InvitationLocale,
+} from '../../i18n/invitation';
+import { InvitationText } from '../InvitationCanvasBoundary';
 
 interface TemplateTopBarProps {
   label: string;
@@ -9,6 +15,7 @@ interface TemplateTopBarProps {
   isCompact: boolean;
   isDark?: boolean;
   showReplay?: boolean;
+  invitationLocale?: InvitationLocale;
 }
 
 export function TemplateTopBar({
@@ -19,8 +26,12 @@ export function TemplateTopBar({
   isCompact,
   isDark = false,
   showReplay = true,
+  invitationLocale,
 }: TemplateTopBarProps) {
   const isGuestView = useIsGuestView();
+  const locale = resolveInvitationLocale(invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const soundLabel = soundOn ? copy.topBar.musicMute : copy.topBar.musicUnmute;
 
   return (
     <div
@@ -38,7 +49,7 @@ export function TemplateTopBar({
               : 'bg-black/35 text-white'
           }`}
         >
-          {label}
+          <InvitationText text={label} invitationLocale={locale} dirMode="locale" />
         </span>
       )}
 
@@ -46,8 +57,8 @@ export function TemplateTopBar({
         <button
           type="button"
           onClick={onToggleSound}
-          aria-label={soundOn ? 'Müzik kapat' : 'Müzik aç'}
-          title={soundOn ? 'Müzik kapat' : 'Müzik aç'}
+          aria-label={soundLabel}
+          title={soundLabel}
           className="inline-flex h-8 items-center gap-1 rounded-full border border-white/25 bg-black/40 px-2.5 text-white backdrop-blur-md transition-colors hover:bg-black/60"
         >
           {soundOn ? (
@@ -77,7 +88,11 @@ export function TemplateTopBar({
             className="inline-flex h-8 items-center gap-1 rounded-full border border-white/25 bg-black/40 px-2.5 text-[11px] font-medium text-white backdrop-blur-md transition-colors hover:bg-black/60 whitespace-nowrap"
           >
             <RotateCcw className="h-3 w-3" />
-            <span>Tekrar izle</span>
+            <InvitationText
+              text={copy.topBar.replay}
+              invitationLocale={locale}
+              dirMode="locale"
+            />
           </button>
         )}
       </div>

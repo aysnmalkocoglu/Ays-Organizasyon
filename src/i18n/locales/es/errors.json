@@ -1,0 +1,44 @@
+{
+  "api": {
+    "tooManyRequests": "Se enviaron demasiadas solicitudes. Inténtalo de nuevo en unos instantes.",
+    "serverUnreachable": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "generic": "Se produjo un error. Inténtalo de nuevo."
+  },
+  "share": {
+    "shortLinkExpired": "Este enlace corto no existe o ha caducado.",
+    "calendarInvalidDate": "No se pudo leer el formato de la fecha; introduce día, mes y año.",
+    "calendarMissingTimezone": "Selecciona la zona horaria del evento para generar el archivo de calendario (.ics).",
+    "calendarDstError": "No se pudo crear el archivo de calendario porque la hora coincide con un cambio de horario de verano.",
+    "calendarFailed": "No se pudo preparar el archivo del calendario."
+  },
+  "audio": {
+    "invalidUrl": "Introduce un enlace de audio válido que empiece por https://.",
+    "storageUnsupported": "Este navegador no admite almacenamiento local de audio.",
+    "dbOpenFailed": "No se pudo abrir la base de datos de audio.",
+    "fileRequired": "Selecciona un archivo de audio.",
+    "unsupportedFormat": "Formatos de audio admitidos: MP3, M4A, WAV, OGG, AAC o WebM.",
+    "emptyFile": "El archivo seleccionado parece estar vacío.",
+    "fileTooLarge": "El archivo de audio puede pesar como máximo 15 MB.",
+    "saveFailed": "No se pudo guardar el archivo de audio en el navegador.",
+    "uploadFailed": "Se produjo un problema al subir el archivo de audio.",
+    "uploadShortFailed": "No se pudo subir el archivo de audio.",
+    "linkFailed": "No se pudo añadir el enlace de audio."
+  },
+  "photo": {
+    "unsupportedFormat": "Selecciona una foto en formato JPG, PNG o WebP.",
+    "fileTooLarge": "La foto es demasiado grande (máximo 18 MB).",
+    "loadFailed": "No se pudo leer la foto. Prueba con otra imagen.",
+    "canvasUnsupported": "Tu navegador no admite el procesamiento de imágenes.",
+    "uploadFailed": "Se produjo un problema al subir la foto.",
+    "uploadShortFailed": "No se pudo subir la foto."
+  },
+  "export": {
+    "pngFailed": "No se pudo crear la imagen. Inténtalo de nuevo.",
+    "canvasUnsupported": "No se pudo crear la imagen.",
+    "pngEncodeFailed": "No se pudo generar el archivo PNG.",
+    "previewFailed": "No se pudo crear la vista previa de la imagen.",
+    "downloadFailed": "No se pudo descargar la imagen. Inténtalo de nuevo.",
+    "downloadShortFailed": "No se pudo descargar la imagen.",
+    "shareFailed": "No se pudo compartir la imagen."
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "hero": {
+    "ariaLabel": "Presentación destacada de Aysiva.com",
+    "eyebrow": "Invitaciones digitales cinematográficas",
+    "headline": "Invitaciones digitales animadas",
+    "description": "Tu gran día está a un solo toque. Personaliza en segundos diseños elegantes que se abren como una escena de película y compártelos con tus seres queridos mediante un único enlace con música y cuenta atrás.",
+    "primaryCta": "Explorar diseños",
+    "secondaryCta": "¿Cómo funciona?",
+    "highlights": {
+      "designs": "{{count}} diseños originales",
+      "designs_one": "{{count}} diseño original",
+      "designs_many": "{{count}} diseños originales",
+      "designs_other": "{{count}} diseños originales",
+      "fonts": "{{count}} fuentes compatibles con el turco",
+      "fonts_one": "{{count}} fuente compatible con el turco",
+      "fonts_many": "{{count}} fuentes compatibles con el turco",
+      "fonts_other": "{{count}} fuentes compatibles con el turco",
+      "countdownAndMaps": "Cuenta atrás en vivo e indicaciones"
+    },
+    "phoneAriaLabel": "Abrir y editar el diseño {{name}}",
+    "invitationBadge": "Invitación de {{eventType}}",
+    "experienceOpening": "Vivir la apertura"
+  },
+  "categories": {
+    "Düğün": "Boda",
+    "Nikah": "Boda civil",
+    "Baby Shower": "Baby shower",
+    "Doğum Günü": "Cumpleaños",
+    "Kişiye Özel": "Personalizado"
+  },
+  "drawer": {
+    "dialogAriaLabel": "Menú de categorías",
+    "navAriaLabel": "Categorías de invitaciones",
+    "title": "Colecciones",
+    "subtitle": "Elige la colección adecuada para tu evento",
+    "designCount": "{{count}} diseños",
+    "designCount_one": "{{count}} diseño",
+    "designCount_many": "{{count}} diseños",
+    "designCount_other": "{{count}} diseños",
+    "footerNote": "Elige cualquier colección para descubrir invitaciones digitales animadas."
+  },
+  "gallery": {
+    "sectionAriaLabel": "Catálogo de invitaciones digitales por categoría de evento",
+    "eyebrow": "Colecciones",
+    "heading": "Diseños de {{category}}",
+    "templateCount": "{{count}} plantillas animadas originales",
+    "templateCount_one": "{{count}} plantilla animada original",
+    "templateCount_many": "{{count}} plantillas animadas originales",
+    "templateCount_other": "{{count}} plantillas animadas originales",
+    "tabsAriaLabel": "Categorías de eventos",
+    "selectedBadge": "Seleccionado",
+    "openDesign": "Abrir diseño",
+    "useTemplate": "Diseñar",
+    "previewTemplate": "Vista previa"
+  },
+  "showcase": {
+    "eyebrow": "Vitrina de diseños en vivo",
+    "title": "Diseños animados pensados para cada celebración",
+    "description": "Toca la invitación que te guste y empieza a editarla al instante con tus datos y tu música.",
+    "previous": "Diseño anterior",
+    "next": "Siguiente diseño",
+    "editCardAria": "Editar la plantilla {{name}}",
+    "focusCardAria": "Destacar el diseño {{name}}",
+    "showSlideAria": "Mostrar el diseño {{name}}",
+    "editCta": "Editar {{name}}",
+    "badgeLeft": {
+      "eyebrow": "Personalizado",
+      "photo": "Foto",
+      "photoStatus": "Compatible",
+      "music": "Tu música",
+      "musicStatus": "Lista",
+      "monogram": "Sello monograma",
+      "monogramStatus": "Automático"
+    },
+    "badgeRight": {
+      "title": "Cuenta atrás en vivo",
+      "description": "Tus invitados ven el tiempo restante directamente en la invitación.",
+      "days": "DÍAS",
+      "hours": "HRS",
+      "minutes": "MIN"
+    }
+  },
+  "templates": {
+    "bosphorus-cinema-wedding": {
+      "name": "Atardecer en el Bósforo",
+      "shortLabel": "Cine del Bósforo",
+      "categoryLabel": "Boda · Apertura cinematográfica",
+      "description": "Una invitación distinguida que se abre con cortinas de seda y un zoom cinematográfico sobre el Bósforo al atardecer."
+    },
+    "villa-candlelight-wedding": {
+      "name": "Gala a la luz de las velas",
+      "shortLabel": "Luz de velas",
+      "categoryLabel": "Boda · Gala de cine nocturna",
+      "description": "Una elegante invitación de boda que se despliega con una suave transición de cine bajo arcos de piedra iluminados con velas."
+    },
+    "cream-butterfly": {
+      "name": "Sello crema y mariposa",
+      "shortLabel": "Sello crema",
+      "categoryLabel": "Boda · Sobre de 4 solapas",
+      "description": "El sello brilla al abrirse, cuatro solapas crema se pliegan hacia fuera y una mariposa se eleva para revelar la tarjeta."
+    },
+    "silk-ribbon-letter": {
+      "name": "Carta con lazo de seda",
+      "shortLabel": "Carta con lazo",
+      "categoryLabel": "Boda · Carta plegable",
+      "description": "El lazo de seda se desata y la carta tríptica se abre para mostrar una tarjeta adornada con delicadas ramas de olivo."
+    },
+    "polaroid-wedding": {
+      "name": "Boda Polaroid de recuerdo",
+      "shortLabel": "Recuerdo Polaroid",
+      "categoryLabel": "Boda · Tarjeta de recuerdo",
+      "description": "La cubierta superior se desliza y una foto de recuerdo con vista al Bósforo se enfoca lentamente para abrir la tarjeta."
+    },
+    "starry-lantern-wedding": {
+      "name": "Boda de noche de faroles",
+      "shortLabel": "Noche de faroles",
+      "categoryLabel": "Noche · Farol de los deseos",
+      "description": "Un farol dorado de los deseos asciende al cielo estrellado mientras aparece una luminosa tarjeta de invitación nocturna."
+    },
+    "destination-passport": {
+      "name": "Pasaporte de destino",
+      "shortLabel": "Pasaporte",
+      "categoryLabel": "Boda · Tarjeta de embarque",
+      "description": "La cubierta sellada del pasaporte se abre hacia un lado y revela una invitación con formato de tarjeta de embarque."
+    },
+    "side-choice-wedding": {
+      "name": "Lado de la novia / Lado del novio",
+      "shortLabel": "Elección de lado",
+      "categoryLabel": "Boda · Cortina interactiva",
+      "description": "Cortinas interactivas para el lado de la novia y del novio que se amplían al pasar por encima y se abren según la elección."
+    },
+    "eucalyptus-envelope": {
+      "name": "Sobre de eucalipto y pareja",
+      "shortLabel": "Eucalipto",
+      "categoryLabel": "Boda · Sobre botánico",
+      "description": "La solapa del sobre se levanta y la tarjeta se eleva para descubrir una invitación con ilustración de la pareja."
+    },
+    "wrought-iron-arch": {
+      "name": "Verja de hierro forjado y arco",
+      "shortLabel": "Hierro forjado",
+      "categoryLabel": "Boda · Puerta doble",
+      "description": "Una verja florida de hierro forjado se abre hacia ambos lados y da paso a la tarjeta bajo un arco floral con pétalos al viento."
+    },
+    "stage-curtain": {
+      "name": "Cortina de terciopelo y brillo",
+      "shortLabel": "Cortina de terciopelo",
+      "categoryLabel": "Boda · Apertura teatral",
+      "description": "Una cortina de terciopelo de color se abre hacia los lados y presenta la invitación bajo un cálido foco de escenario."
+    },
+    "frosted-veil": {
+      "name": "Velo translúcido y bruma",
+      "shortLabel": "Velo translúcido",
+      "categoryLabel": "Boda civil · Transición moderna",
+      "description": "Una capa de tul semitransparente se disuelve como bruma para revelar una invitación sobria y delicada."
+    },
+    "nikah-eucalyptus": {
+      "name": "Sobre sobrio de boda civil",
+      "shortLabel": "Boda civil sobria",
+      "categoryLabel": "Boda civil · Sobre de eucalipto",
+      "description": "Una animación de apertura sencilla con tipografía limpia y ramas de eucalipto pensada para ceremonias civiles."
+    },
+    "nikah-seal": {
+      "name": "Tarjeta sellada de boda civil",
+      "shortLabel": "Boda civil sellada",
+      "categoryLabel": "Boda civil · Sello crema",
+      "description": "Una elegante invitación de boda civil con una mariposa que surge de un sobre crema con textura sellado."
+    },
+    "baby-shower": {
+      "name": "Baby shower con elección",
+      "shortLabel": "Baby shower",
+      "categoryLabel": "Baby shower · ¿Niño o niña?",
+      "description": "En la apertura se elige «Niño» o «Niña»; la cortina se abre y aparece una encantadora ilustración urbana."
+    },
+    "cloud-baby-shower": {
+      "name": "Cuento de luna y nubes",
+      "shortLabel": "Luna y nubes",
+      "categoryLabel": "Baby shower · Apertura de nubes",
+      "description": "Suaves nubes se separan suavemente para dejar ver una tarjeta de cuento con luna creciente y estrellas."
+    },
+    "gift-box-baby": {
+      "name": "Caja de regalo con lazo",
+      "shortLabel": "Caja de regalo",
+      "categoryLabel": "Celebración · Apertura de caja",
+      "description": "La tapa de la caja decorada con lazo se levanta y la invitación sorpresa emerge rodeada de confeti."
+    },
+    "birthday-garden": {
+      "name": "Cumpleaños en puerta de jardín",
+      "shortLabel": "Fiesta en jardín",
+      "categoryLabel": "Cumpleaños · Verja de hierro forjado",
+      "description": "Una puerta de jardín llena de flores se abre y descubre una alegre invitación de cumpleaños."
+    },
+    "polaroid-birthday": {
+      "name": "Cumpleaños Polaroid",
+      "shortLabel": "Fiesta Polaroid",
+      "categoryLabel": "Cumpleaños · Mesa de jardín",
+      "description": "La solapa Polaroid se desliza hacia un lado y una cálida foto de mesa iluminada en el jardín se enfoca tras la tarjeta."
+    },
+    "puppy-chick-birthday": {
+      "name": "Fiesta de cachorro y pollito",
+      "shortLabel": "Cachorro y pollito",
+      "categoryLabel": "Cumpleaños · Amigos animales animados",
+      "description": "Una apertura sorpresa encantadora con un cachorro moviendo la cola, un gatito simpático y un pollito saltarín."
+    },
+    "cinema-gala-birthday": {
+      "name": "Gala de cortina dorada",
+      "shortLabel": "Gala de cine",
+      "categoryLabel": "Cumpleaños · Cuenta atrás de cine",
+      "description": "Tras una cuenta atrás de cine (3-2-1), las cortinas de terciopelo se abren y muestran la tarjeta de gala bajo luces doradas."
+    },
+    "custom-cinema-shimmer": {
+      "name": "Brillo cinematográfico y foto",
+      "shortLabel": "Brillo de cine",
+      "categoryLabel": "Personalizado · Apertura de cine con foto",
+      "description": "Se abre con un brillante efecto cinematográfico; tu foto subida luce en la última página junto con los datos de la invitación."
+    },
+    "custom-monogram-envelope": {
+      "name": "Sobre con monograma y foto",
+      "shortLabel": "Sobre con monograma",
+      "categoryLabel": "Personalizado · Sello de iniciales automático",
+      "description": "Un lujoso sobre sellado con las iniciales de los nombres se despliega y muestra tu foto en la tarjeta interior."
+    }
+  }
+}

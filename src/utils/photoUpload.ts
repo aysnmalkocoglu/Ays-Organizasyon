@@ -1,5 +1,28 @@
 const MAX_DATA_URL_LENGTH = 260_000;
 
+export type PhotoUploadErrorCode =
+  | 'unsupportedFormat'
+  | 'fileTooLarge'
+  | 'loadFailed'
+  | 'canvasUnsupported';
+
+const PHOTO_UPLOAD_ERROR_MESSAGES: Record<PhotoUploadErrorCode, string> = {
+  unsupportedFormat: 'Lütfen JPG, PNG veya WebP formatında bir fotoğraf seçin.',
+  fileTooLarge: 'Fotoğraf boyutu çok büyük (en fazla 18 MB).',
+  loadFailed: 'Fotoğraf okunamadı. Lütfen farklı bir görsel deneyin.',
+  canvasUnsupported: 'Tarayıcınız görsel işlemeyi desteklemiyor.',
+};
+
+export class PhotoUploadError extends Error {
+  readonly code: PhotoUploadErrorCode;
+
+  constructor(code: PhotoUploadErrorCode, message?: string) {
+    super(message ?? PHOTO_UPLOAD_ERROR_MESSAGES[code]);
+    this.name = 'PhotoUploadError';
+    this.code = code;
+  }
+}
+
 function loadFileImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
@@ -10,7 +33,7 @@ function loadFileImage(file: File): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      reject(new Error('Fotoğraf okunamadı. Lütfen farklı bir görsel deneyin.'));
+      reject(new PhotoUploadError('loadFailed'));
     };
     img.src = objectUrl;
   });
@@ -30,7 +53,7 @@ function encodeScaledJpeg(
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('Tarayıcınız görsel işlemeyi desteklemiyor.');
+    throw new PhotoUploadError('canvasUnsupported');
   }
 
   ctx.fillStyle = '#FFFFFF';
@@ -45,10 +68,10 @@ function encodeScaledJpeg(
  */
 export async function compressUploadedPhoto(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) {
-    throw new Error('Lütfen JPG, PNG veya WebP formatında bir fotoğraf seçin.');
+    throw new PhotoUploadError('unsupportedFormat');
   }
   if (file.size > 18 * 1024 * 1024) {
-    throw new Error('Fotoğraf boyutu çok büyük (en fazla 18 MB).');
+    throw new PhotoUploadError('fileTooLarge');
   }
 
   const img = await loadFileImage(file);

@@ -1,0 +1,151 @@
+{
+  "features": {
+    "eyebrow": "¿Por qué Aysiva.com?",
+    "title": "La elegancia del papel, con la rapidez de lo digital",
+    "subtitle": "Más que un simple enlace: una invitación digital cuidada al detalle que funciona con fluidez en todos los dispositivos.",
+    "items": {
+      "cinematic": {
+        "title": "Aperturas cinematográficas",
+        "description": "Experiencias que comienzan como una película, con sellos que se funden, lazos de seda que se desatan, cortinas y animaciones de velo."
+      },
+      "countdown": {
+        "title": "Cuenta atrás en vivo",
+        "description": "Un elegante temporizador que muestra en tiempo real los días, horas, minutos y segundos que faltan en la pantalla de tus invitados."
+      },
+      "maps": {
+        "title": "Lugar e indicaciones",
+        "description": "Indicaciones directas con un toque mediante Google, Apple y Yandex Maps, además de copia instantánea de la dirección."
+      },
+      "studio": {
+        "title": "Estudio de música y transiciones",
+        "description": "Música de fondo romántica y alegre, 18 fuentes compatibles con el turco y efectos de transición con velocidad e intensidad ajustables."
+      },
+      "sharing": {
+        "title": "Compartir con un solo enlace",
+        "description": "Enlace corto para enviar por WhatsApp sin descargar aplicaciones, además de imagen PNG descargable y archivo de calendario."
+      },
+      "custom": {
+        "title": "Diseño personalizado",
+        "description": "Editor de historias táctil, subida de fotos en plantillas personalizadas y sello monograma automático con tus iniciales."
+      }
+    }
+  },
+  "howItWorks": {
+    "eyebrow": "¿Cómo funciona?",
+    "title": "Tu invitación lista en tres pasos elegantes",
+    "steps": {
+      "select": {
+        "title": "Elige tu plantilla",
+        "description": "Abre el diseño que mejor encaje con tu estilo entre nuestras colecciones de boda, boda civil, baby shower, cumpleaños o fotos personalizadas."
+      },
+      "customize": {
+        "title": "Adáptala a tu historia",
+        "description": "Edita nombres, fecha, lugar, fuente, colores, música de fondo y efecto de transición en cuestión de segundos."
+      },
+      "share": {
+        "title": "Compártela con un enlace",
+        "description": "Ofrece a tus invitados una apertura memorable con un enlace corto, WhatsApp, imagen descargable (PNG) y archivo de calendario (.ics)."
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "Dudas frecuentes",
+    "title": "Preguntas frecuentes",
+    "items": {
+      "prepare": {
+        "q": "¿Cómo puedo crear y compartir una invitación?",
+        "a": "Elige tu plantilla favorita en el catálogo y personaliza tus datos, música y efecto de transición. Después, crea un enlace corto en el menú «Exportar / Compartir» y envíalo por WhatsApp con un solo toque."
+      },
+      "noApp": {
+        "q": "¿Los invitados tienen que descargar alguna aplicación?",
+        "a": "No. El enlace corto que compartes se abre directamente en el navegador en teléfonos, tabletas y ordenadores sin necesidad de ninguna app."
+      },
+      "onlineSales": {
+        "q": "¿Se realizan ventas o pagos en línea directamente en el sitio?",
+        "a": "Por ahora no ofrecemos ventas ni pagos en línea en la web. Puedes explorar y personalizar todos los diseños libremente y escribirnos por WhatsApp para solicitudes especiales."
+      },
+      "customPhoto": {
+        "q": "¿Puedo subir una foto personal?",
+        "a": "Sí. En las plantillas de la categoría «Personalizado» puedes subir tu propia foto; aparecerá en la página final de la invitación tras la animación de apertura."
+      },
+      "customize": {
+        "q": "¿Puedo cambiar la música, la fuente y los efectos de transición?",
+        "a": "Sí. Puedes elegir música de fondo romántica o alegre, 18 fuentes compatibles con el turco y ajustar la velocidad y la intensidad desde el panel de efectos de transición del Estudio de edición visual."
+      },
+      "directions": {
+        "q": "¿Cómo funciona la función de ubicación e indicaciones?",
+        "a": "En la invitación compartida, los invitados pueden abrir el menú «Opciones» en la parte superior izquierda para copiar la dirección con un toque u obtener indicaciones con Google, Apple o Yandex Maps."
+      }
+    }
+  },
+  "brand": {
+    "description": "Invitaciones digitales cinematográficas, elegantes y fluidas para bodas, bodas civiles, baby showers, cumpleaños y celebraciones personalizadas."
+  },
+  "columns": {
+    "collections": "Colecciones",
+    "info": "Información y legal",
+    "contact": "Contacto"
+  },
+  "nav": {
+    "howItWorks": "¿Cómo funciona?",
+    "faq": "Preguntas frecuentes",
+    "about": "Sobre nosotros",
+    "kvkk": "Aviso de privacidad KVKK",
+    "privacy": "Política de privacidad",
+    "terms": "Condiciones de uso"
+  },
+  "contact": {
+    "whatsappButton": "Escríbenos por WhatsApp",
+    "whatsappLabel": "Línea de WhatsApp",
+    "whatsappMessage": "Hola Aysiva.com, me gustaría obtener información sobre las invitaciones digitales.",
+    "phoneLabel": "Teléfono y soporte",
+    "country": "Turquía",
+    "notice": "Por el momento no hay venta en línea en el sitio; para consultas y diseños personalizados puedes escribirnos por WhatsApp.",
+    "copyright": "© {{year}} Aysiva.com · {{address}}. Todos los derechos reservados."
+  },
+  "links": {
+    "about": "Nosotros",
+    "kvkk": "KVKK",
+    "privacy": "Privacidad",
+    "terms": "Condiciones"
+  },
+  "modals": {
+    "about": {
+      "title": "Sobre nosotros",
+      "subtitle": "Aysiva.com · Edremit / Balıkesir",
+      "paragraphs": {
+        "p1": "Aysiva.com es una plataforma de diseño moderna que te permite crear invitaciones digitales con aperturas cinematográficas, tipografía cuidada y animaciones fluidas para tus momentos más especiales.",
+        "p2": "Nuestras plantillas de boda, boda civil, baby shower, cumpleaños y fotos personalizadas están diseñadas para abrirse fácilmente en cualquier dispositivo sin desperdicio de papel.",
+        "p3": "Actualmente no se realizan ventas en línea a través de nuestra plataforma. Para consultas sobre diseños o pedidos especiales, puedes contactar con nuestro equipo en Edremit / Balıkesir por teléfono y WhatsApp en el +90 541 283 18 74."
+      }
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "subtitle": "Sobre tus datos y tu seguridad",
+      "paragraphs": {
+        "p1": "Los borradores que editas en Aysiva.com se guardan principalmente en tu propio navegador y no se envían al exterior salvo que decidas crear un enlace para compartir.",
+        "p2": "Cuando creas un enlace corto de invitación, únicamente se guardan en el registro compartido los datos del evento necesarios para mostrar la invitación a tus invitados (nombres, fecha, hora, lugar, tema/música elegidos y, si existe, la foto personal).",
+        "p3": "Al no realizarse ventas en línea ni pagos con tarjeta, nuestro sitio no recopila datos de pago ni bancarios. Para consultas de contacto y soporte puedes escribirnos o llamarnos al +90 541 283 18 74."
+      }
+    },
+    "kvkk": {
+      "title": "Aviso de privacidad KVKK",
+      "subtitle": "Conforme a la Ley N.º 6698 de Protección de Datos Personales de Turquía (KVKK)",
+      "paragraphs": {
+        "p1": "Como responsable del tratamiento, Aysiva.com (Edremit / Balıkesir) actúa conforme a la privacidad del usuario y a las disposiciones de la Ley turca N.º 6698 (KVKK).",
+        "p2": "Los datos e imágenes del evento introducidos al generar un enlace para compartir se tratan únicamente con el fin de prestar el servicio de vista previa y uso compartido de invitaciones digitales que has solicitado.",
+        "p3": "Para solicitudes de acceso, rectificación o supresión amparadas por la ley KVKK, puedes ponerte en contacto directamente mediante nuestra línea de WhatsApp y teléfono en el +90 541 283 18 74."
+      }
+    },
+    "terms": {
+      "title": "Condiciones de uso",
+      "subtitle": "Bases de uso de Aysiva.com",
+      "paragraphs": {
+        "p1": "Las plantillas disponibles en Aysiva.com se ofrecen para crear y compartir invitaciones digitales para tus eventos personales.",
+        "p2": "Actualmente no se realizan ventas directas en línea, suscripciones ni cobros en nuestro sitio. Declaras poseer los derechos de uso de los textos y fotografías incluidos en las invitaciones que compartes.",
+        "p3": "No está permitida la copia comercial ni la redistribución no autorizada de los diseños visuales o textuales de la plataforma. Si tienes dudas, puedes contactarnos en el +90 541 283 18 74."
+      }
+    }
+  },
+  "legalStatusNote": "Los textos legales traducidos al español son borradores pendientes de revisión jurídica especializada antes de su publicación."
+}

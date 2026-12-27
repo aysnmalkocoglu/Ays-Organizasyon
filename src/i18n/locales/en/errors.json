@@ -1,0 +1,44 @@
+{
+  "api": {
+    "tooManyRequests": "Too many requests were sent. Please try again shortly.",
+    "serverUnreachable": "Could not reach the server. Please check your connection and try again.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "share": {
+    "shortLinkExpired": "This short link could not be found or has expired.",
+    "calendarInvalidDate": "The date format could not be read; please enter a day, month, and year.",
+    "calendarMissingTimezone": "Please select an event time zone before creating a calendar file (.ics).",
+    "calendarDstError": "Could not create the calendar file because the selected time falls on a daylight saving transition.",
+    "calendarFailed": "Could not prepare the calendar file."
+  },
+  "audio": {
+    "invalidUrl": "Please enter a valid audio link starting with https://.",
+    "storageUnsupported": "This browser does not support local audio storage.",
+    "dbOpenFailed": "Could not open the audio database.",
+    "fileRequired": "Please select an audio file.",
+    "unsupportedFormat": "Supported audio formats: MP3, M4A, WAV, OGG, AAC, or WebM.",
+    "emptyFile": "The selected file appears to be empty.",
+    "fileTooLarge": "The audio file can be at most 15 MB.",
+    "saveFailed": "Could not save the audio file in the browser.",
+    "uploadFailed": "A problem occurred while uploading the audio file.",
+    "uploadShortFailed": "Could not upload the audio file.",
+    "linkFailed": "Could not add the audio link."
+  },
+  "photo": {
+    "unsupportedFormat": "Please select a photo in JPG, PNG, or WebP format.",
+    "fileTooLarge": "The photo file is too large (maximum 18 MB).",
+    "loadFailed": "Could not read the photo. Please try a different image.",
+    "canvasUnsupported": "Your browser does not support image processing.",
+    "uploadFailed": "A problem occurred while uploading the photo.",
+    "uploadShortFailed": "Could not upload the photo."
+  },
+  "export": {
+    "pngFailed": "Could not create the image. Please try again.",
+    "canvasUnsupported": "Could not create the image.",
+    "pngEncodeFailed": "Could not encode the PNG file.",
+    "previewFailed": "Could not create the image preview.",
+    "downloadFailed": "Could not download the image. Please try again.",
+    "downloadShortFailed": "Could not download the image.",
+    "shareFailed": "Could not share the image."
+  }
+}

@@ -1,0 +1,525 @@
+{
+  "form": {
+    "panelAriaLabel": "Pannello di personalizzazione dell’invito",
+    "eyebrow": "Personalizza",
+    "resetTitle": "Ripristina i dati di esempio di questo modello",
+    "names": "Nomi",
+    "namesPlaceholder": "es. Elif & Mert",
+    "monogramGenerated": "Sigillo della busta generato automaticamente:",
+    "eventType": "Tipo di evento",
+    "subtitle": "Testo dell’invito",
+    "subtitleLabel": "Sottotitolo (testo dell’invito)",
+    "subtitlePlaceholder": "Il tuo messaggio d’invito breve e sentito...",
+    "date": "Data",
+    "datePlaceholder": "es. 12 giugno 2027",
+    "time": "Orario",
+    "timePlaceholder": "es. Sabato 19:00",
+    "venue": "Luogo / Indirizzo",
+    "venueLabel": "Luogo",
+    "venuePlaceholder": "es. Yalı Bahçesi - Istanbul",
+    "themeColor": "Colore tema",
+    "customThemeColor": "Scegli un colore tema personalizzato",
+    "backgroundColor": "Colore sfondo",
+    "backgroundColorAria": "Sfondo: {{label}}",
+    "customBackgroundColor": "Scegli un colore sfondo personalizzato",
+    "showCountdown": "Conto alla rovescia live",
+    "countdownLabel": "Timer conto alla rovescia",
+    "countdownAutoHint": "Calcolato automaticamente dopo l’inserimento della data",
+    "countdown": {
+      "today": "L’evento è oggi!",
+      "past": "Questa data è già passata",
+      "hoursLeft": "Mancano {{hours}} h {{minutes}} min all’evento",
+      "daysLeft": "Mancano {{days}} g {{hours}} h all’evento"
+    },
+    "showSideChoiceIntro": "Sipario scelta lato",
+    "sideChoiceLabel": "Scelta lato sposa / sposo all’apertura",
+    "sideChoiceHint": "Inizia con un’apertura animata del sipario",
+    "photoUpload": "Carica foto",
+    "photoSectionTitle": "Foto dell’invito",
+    "photoSectionHint": "Visibile nella pagina finale",
+    "photoInputAria": "Carica la foto dell’invito",
+    "photoAlt": "Foto caricata",
+    "photoPreparing": "Preparazione...",
+    "photoPreparingFull": "Preparazione della foto...",
+    "photoChange": "Cambia foto",
+    "photoRemove": "Rimuovi foto",
+    "photoDropHint": "Seleziona una foto dalla tua galleria (appare nella pagina finale)",
+    "fontSectionLabel": "Carattere",
+    "fontOptionsCount": "{{count}} opzioni",
+    "fontOptionsCount_one": "{{count}} opzione",
+    "fontOptionsCount_many": "{{count}} opzioni",
+    "fontOptionsCount_other": "{{count}} opzioni",
+    "fontDiscoverHint": "{{label}} · Scopri tutti i caratteri",
+    "fontChange": "Cambia",
+    "transitionCardTitle": "Effetto di transizione e velocità",
+    "transitionIntensitySummary": "Intensità {{value}}%",
+    "select": "Seleziona",
+    "addonLabel": "Effetto aggiuntivo",
+    "footerLiveNote": "Tutte le modifiche si aggiornano in tempo reale sul biglietto e vengono salvate nel tuo browser.",
+    "resetDefaults": "Ripristina predefiniti",
+    "invitationLanguageLabel": "Lingua dell’invito",
+    "invitationLanguageHint": "Vale solo per l’invito",
+    "sampleRefresh": {
+      "triggerButton": "Aggiorna i testi di esempio in questa lingua",
+      "confirmTitle": "Aggiornare i testi di esempio in {{language}}?",
+      "confirmBodyEdited": "I campi modificati (nomi, messaggio, data, ora e luogo) verranno sostituiti con i testi di esempio in questa lingua.",
+      "confirmBodyClean": "I campi nomi, messaggio, data, ora e luogo verranno compilati con i testi di esempio predefiniti in questa lingua.",
+      "preserveNotice": "Foto, musica, carattere, colori, animazioni e fuso orario resteranno invariati.",
+      "confirmAction": "Aggiorna testi",
+      "cancelAction": "Annulla",
+      "toastSuccess": "Testi di esempio dell’invito aggiornati nella lingua selezionata."
+    },
+    "timeZoneLabel": "Fuso orario dell’evento (IANA)",
+    "timeZoneHint": "Conto alla rovescia globale",
+    "timeZonePlaceholder": "Seleziona fuso orario (facoltativo)",
+    "scheduleValidation": {
+      "missing-date": "Inserisci una data dell’evento per attivare il conto alla rovescia.",
+      "invalid-date": "La data inserita non è un giorno di calendario valido.",
+      "ambiguous-date": "Formato data ambiguo (es. 05/06/2027). Scrivi il nome del mese o usa AAAA-MM-GG.",
+      "missing-time": "Inserisci l’orario di inizio per il conto alla rovescia (es. 19:00).",
+      "invalid-time": "L’orario inserito non è valido (deve essere tra 00:00 e 23:59).",
+      "ambiguous-time": "Rilevati più orari; inserisci un solo orario di inizio.",
+      "missing-timezone": "Seleziona il fuso orario dell’evento per un conto alla rovescia preciso.",
+      "invalid-timezone": "Il fuso orario selezionato non è un identificatore IANA valido.",
+      "dst-non-existent": "Questa data e ora non esistono a causa del passaggio all’ora legale.",
+      "dst-ambiguous": "Questa data e ora sono ambigue a causa del ritorno all’ora solare.",
+      "missing-timezone-hint": "Scegli il fuso orario dell’evento affinché gli ospiti in diversi paesi vedano lo stesso conto alla rovescia."
+    },
+    "messageOptions": {
+      "groupAria": "Opzioni del messaggio di invito",
+      "hint": "Scegli un messaggio pronto oppure scrivi il tuo.",
+      "tones": {
+        "classic": "Classico",
+        "emotional": "Emozionante",
+        "warm": "Caloroso"
+      },
+      "customTitle": "Voglio scrivere il mio messaggio",
+      "customDescription": "Scrivi liberamente il tuo testo di invito o modifica quello scelto.",
+      "storyPickerLabel": "Messaggi pronti o testo personale"
+    }
+  },
+  "eventTypes": {
+    "Düğün": "Matrimonio",
+    "Nikah": "Matrimonio civile",
+    "Nişan": "Fidanzamento",
+    "Söz": "Promessa di matrimonio",
+    "Kına": "Serata dell’henné",
+    "Baby Shower": "Baby shower",
+    "Doğum Günü": "Compleanno",
+    "Özel Kutlama": "Evento speciale"
+  },
+  "swatches": {
+    "theme": {
+      "champagne": "Champagne",
+      "eucalyptus": "Eucalipto",
+      "olive": "Uliveto",
+      "sky": "Azzurro cielo",
+      "blush": "Rosa cipria",
+      "burgundy": "Bordeaux",
+      "slate": "Blu notte"
+    },
+    "background": {
+      "cream": "Carta crema",
+      "ivory": "Avorio",
+      "mist": "Grigio nebbia",
+      "sage": "Salvia",
+      "powder": "Cipria",
+      "ice": "Azzurro ghiaccio",
+      "night": "Notte"
+    }
+  },
+  "music": {
+    "title": "Musica di sottofondo",
+    "panelTitle": "Musica dell’invito",
+    "presetCount": "({{count}} brani)",
+    "presetCount_one": "({{count}} brano)",
+    "presetCount_many": "({{count}} brani)",
+    "presetCount_other": "({{count}} brani)",
+    "listen": "Ascolta",
+    "stop": "Ferma",
+    "allMood": "Tutti",
+    "moods": {
+      "romantic": "Romantica",
+      "cinematic": "Cinematografica",
+      "fun": "Allegra"
+    },
+    "tracks": {
+      "music-box": {
+        "label": "Carillon",
+        "subtitle": "Delicato e nostalgico"
+      },
+      "piano-waltz": {
+        "label": "Valzer al pianoforte",
+        "subtitle": "Caldo ritmo in 3/4"
+      },
+      "harp-serenade": {
+        "label": "Arpa notturna",
+        "subtitle": "Arpeggi morbidi"
+      },
+      "violin-romance": {
+        "label": "Romanza di violino",
+        "subtitle": "Melodia intensa d’archi"
+      },
+      "sunset-guitar": {
+        "label": "Chitarra acustica",
+        "subtitle": "Caldo tramonto"
+      },
+      "canon-strings": {
+        "label": "Archi da cerimonia",
+        "subtitle": "Solenne corteo nuziale"
+      },
+      "cinema-chimes": {
+        "label": "Campanelli cinema",
+        "subtitle": "Apertura brillante"
+      },
+      "moonlight-celesta": {
+        "label": "Celesta al chiaro di luna",
+        "subtitle": "Magica nota notturna"
+      },
+      "royal-organ": {
+        "label": "Cerimonia classica",
+        "subtitle": "Nobile armonia"
+      },
+      "garden-ukulele": {
+        "label": "Gioia in giardino",
+        "subtitle": "Ritmo acustico vivace"
+      },
+      "party-marimba": {
+        "label": "Marimba di festa",
+        "subtitle": "Dolce e ritmata"
+      },
+      "confetti-swing": {
+        "label": "Festa gioiosa",
+        "subtitle": "Suono frizzante da festa"
+      },
+      "breeze-kalimba": {
+        "label": "Dolce kalimba",
+        "subtitle": "Leggera e allegra"
+      },
+      "bossa-garden": {
+        "label": "Bossa in giardino",
+        "subtitle": "Elegante ritmo estivo"
+      }
+    },
+    "custom": {
+      "sectionTitle": "Aggiungi musica personalizzata",
+      "formatsHint": "MP3 / M4A / WAV",
+      "inputAria": "Carica il tuo file musicale",
+      "uploadButton": "Carica file",
+      "uploadFromDevice": "Carica musica dal dispositivo",
+      "replaceFile": "Sostituisci file",
+      "uploading": "Caricamento...",
+      "linkButton": "Link",
+      "addButton": "Aggiungi",
+      "urlPlaceholder": "https://... link del file audio",
+      "urlInputPlaceholder": "https://.../musica.mp3",
+      "activePrefix": "Attiva · ",
+      "tapToSelectPrefix": "Tocca per selezionare · ",
+      "remove": "Rimuovi",
+      "removeAria": "Rimuovi musica personalizzata",
+      "defaultLinkName": "Link musica personalizzata",
+      "shareableLinkDetail": "Link condivisibile",
+      "storageNote": "I file caricati dal dispositivo vengono salvati in questo browser (max 15 MB). Nei link brevi condivisi viene riprodotto il link audio HTTPS diretto o la melodia scelta."
+    }
+  },
+  "fonts": {
+    "title": "Carattere",
+    "presetsTitle": "Stili suggeriti",
+    "dialogAria": "Carattere e stili di testo",
+    "closePanelAria": "Chiudi pannello caratteri",
+    "tabs": {
+      "fonts": "Carattere",
+      "styles": "Stili di testo"
+    },
+    "searchPlaceholder": "es. cerca «Calligrafico», «Playfair» o «Moderno»",
+    "livePreview": "Anteprima live · {{family}}",
+    "activeHeading": "Carattere selezionato",
+    "recommendedHeading": "Caratteri consigliati",
+    "allHeading": "Tutti i caratteri",
+    "emptyTitle": "Nessun carattere corrisponde alla tua ricerca.",
+    "showAll": "Mostra tutti",
+    "stylesHint": "Applica al tuo invito un abbinamento armonioso di carattere e colore con un solo tocco.",
+    "done": "Fatto",
+    "categories": {
+      "all": "Tutti",
+      "serif": "Grazie",
+      "script": "Calligrafico",
+      "sans": "Moderno",
+      "display": "Classico"
+    },
+    "items": {
+      "cormorant": "Grazie elegante",
+      "playfair": "Editoriale classico",
+      "lora": "Grazie morbido",
+      "eb-garamond": "Libro nobile",
+      "bodoni-moda": "Rivista di moda",
+      "libre-baskerville": "Senza tempo",
+      "great-vibes": "Calligrafia fine",
+      "alex-brush": "Calligrafia a pennello",
+      "parisienne": "Firma romantica",
+      "allura": "Scrittura fluida",
+      "sacramento": "Firma minimale",
+      "jakarta": "Moderno pulito",
+      "dm-sans": "Minimale nitido",
+      "montserrat": "Geometrico chic",
+      "outfit": "Contemporaneo",
+      "cinzel": "Titolo da palazzo",
+      "marcellus": "Classico monumentale",
+      "poiret-one": "Art déco"
+    },
+    "presets": {
+      "palace": {
+        "label": "Matrimonio a palazzo",
+        "subtitle": "Cinzel · Oro champagne"
+      },
+      "romance": {
+        "label": "Calligrafia parigina",
+        "subtitle": "Great Vibes · Cipria"
+      },
+      "editorial": {
+        "label": "Editoriale Vogue",
+        "subtitle": "Bodoni Moda · Bordeaux"
+      },
+      "botanical": {
+        "label": "Eleganza botanica",
+        "subtitle": "Cormorant Garamond · Eucalipto"
+      },
+      "gala": {
+        "label": "Gala Art déco",
+        "subtitle": "Poiret One · Blu notte"
+      },
+      "modern-nikah": {
+        "label": "Matrimonio civile minimale",
+        "subtitle": "DM Sans · Oliva"
+      }
+    }
+  },
+  "animations": {
+    "title": "Animazione e transizioni",
+    "panelTitle": "Effetti di transizione",
+    "dialogAria": "Impostazioni degli effetti di transizione",
+    "closePanelAria": "Chiudi pannello animazione",
+    "replayAria": "Riproduci di nuovo l’effetto di transizione",
+    "replayLabel": "Riproduci di nuovo",
+    "effect": "Effetto di transizione",
+    "direction": "Direzione",
+    "intensity": "Intensità",
+    "intensityAria": "Intensità della transizione",
+    "intensityPresets": {
+      "light": "Leggera",
+      "medium": "Media",
+      "strong": "Intensa"
+    },
+    "speed": "Velocità",
+    "speedCustomToggle": "Personalizzata",
+    "speedPresetToggle": "Predefinita",
+    "speedMultiplierLabel": "Moltiplicatore durata transizione",
+    "speedMultiplierValue": "{{value}}× (lenta)",
+    "speedSliderAria": "Velocità personalizzata della transizione",
+    "speedFastEnd": "Veloce",
+    "speedVerySlowEnd": "Molto lenta",
+    "speedOptions": {
+      "slow": "Lenta",
+      "normal": "Normale",
+      "normalMedium": "Media",
+      "fast": "Veloce"
+    },
+    "directions": {
+      "left": "Sinistra",
+      "right": "Destra",
+      "up": "Su",
+      "down": "Giù"
+    },
+    "reverse": "Riproduci al contrario",
+    "reverseLabel": "Inverti la direzione della transizione",
+    "fullScreenPreview": "Anteprima a schermo intero",
+    "resetAnimation": "Ripristina animazione",
+    "addons": "Effetti sovrapposti",
+    "addonItems": {
+      "none": "Nessuno",
+      "sparkles": "Scintille",
+      "petals": "Petali",
+      "butterflies": "Farfalle",
+      "confetti": "Coriandoli"
+    },
+    "groups": {
+      "basic": "Base e professionale",
+      "motion": "Movimento",
+      "cinematic": "Cinematografico",
+      "creative": "Creativo e moderno"
+    },
+    "transitions": {
+      "smooth-dissolve": {
+        "label": "Dissolvenza morbida",
+        "description": "Passaggio fluido e vellutato"
+      },
+      "fade": {
+        "label": "Dissolvenza",
+        "description": "Apparizione e scomparsa delicate"
+      },
+      "dip-black": {
+        "label": "Dissolvenza al nero",
+        "description": "Transizione cinematografica su nero"
+      },
+      "dip-white": {
+        "label": "Dissolvenza al bianco",
+        "description": "Transizione luminosa su bianco"
+      },
+      "cut": {
+        "label": "Stacco",
+        "description": "Passaggio diretto istantaneo"
+      },
+      "slide": {
+        "label": "Scorrimento",
+        "description": "Apertura a spinta direzionale"
+      },
+      "swipe": {
+        "label": "Tendina",
+        "description": "Scorrimento leggero a sipario"
+      },
+      "zoom-in": {
+        "label": "Zoom avanti",
+        "description": "Ingresso morbido in avvicinamento"
+      },
+      "zoom-out": {
+        "label": "Zoom indietro",
+        "description": "Assestamento ampio verso il centro"
+      },
+      "whip-pan": {
+        "label": "Panoramica rapida",
+        "description": "Movimento energico di camera"
+      },
+      "spin": {
+        "label": "Rotazione",
+        "description": "Ingresso elegante con rotazione"
+      },
+      "glide": {
+        "label": "Scivolamento",
+        "description": "Movimento setoso e scorrevole"
+      },
+      "blur": {
+        "label": "Sfocatura",
+        "description": "Effetto ottico di messa a fuoco"
+      },
+      "light-leak": {
+        "label": "Bagliore caldo",
+        "description": "Calda scia dorata di luce"
+      },
+      "lens-flare": {
+        "label": "Riflesso lente",
+        "description": "Bagliore cinematografico d’obiettivo"
+      },
+      "film-burn": {
+        "label": "Pellicola calda",
+        "description": "Transizione calda e nostalgica"
+      },
+      "circular-wipe": {
+        "label": "Apertura circolare",
+        "description": "Apertura a cerchio dal centro"
+      },
+      "shape-wipe": {
+        "label": "Maschera geometrica",
+        "description": "Transizione con maschera a rombo o forma"
+      },
+      "morph": {
+        "label": "Trasformazione fluida",
+        "description": "Cambio morbido di forma e fuoco"
+      },
+      "parallax": {
+        "label": "Profondità",
+        "description": "Transizione prospettica a livelli"
+      }
+    }
+  },
+  "editor": {
+    "sectionAria": "Anteprima live e Studio di modifica",
+    "storyEdit": "Editor delle storie",
+    "storyEditTitle": "Tocca per modificare in modalità storia",
+    "fullScreenPreview": "Anteprima a schermo intero",
+    "fullScreenPreviewTitle": "Anteprima smartphone a schermo intero",
+    "speedGroupAria": "Velocità degli effetti di transizione",
+    "animationButton": "Animazione",
+    "deviceTabsAria": "Dimensione schermo dell’anteprima",
+    "fullScreenOpenPlaceholder": "Anteprima a schermo intero aperta",
+    "downloadShare": "Esporta / Condividi",
+    "chooseTemplate": "Scegli questo modello",
+    "fullScreenDialogAria": "Anteprima a schermo intero di {{name}}",
+    "backToEditing": "Torna alla modifica"
+  },
+  "storyEditor": {
+    "title": "Tocca per modificare",
+    "dialogAria": "Editor delle storie",
+    "closeAria": "Chiudi editor",
+    "tapHint": "Tocca e modifica",
+    "done": "Fatto",
+    "cancel": "Annulla",
+    "confirm": "OK",
+    "replay": "Riproduci di nuovo",
+    "musicButton": "Carica musica",
+    "musicInputAria": "Carica musica personalizzata",
+    "musicPanelTitle": "Musica di sottofondo ({{count}} brani)",
+    "musicPanelTitle_one": "Musica di sottofondo ({{count}} brano)",
+    "musicPanelTitle_many": "Musica di sottofondo ({{count}} brani)",
+    "musicPanelTitle_other": "Musica di sottofondo ({{count}} brani)",
+    "soundOff": "Disattiva",
+    "soundOn": "Riproduci",
+    "seeAllCount": "Vedi tutti ({{count}})",
+    "allCount": "Tutti ({{count}})",
+    "accentColor": "Colore d’accento",
+    "backgroundColor": "Colore di sfondo",
+    "previewAnimation": "Anteprima animazione",
+    "downloadShare": "Esporta / Condividi",
+    "addCountdown": "+ Aggiungi conto alla rovescia",
+    "showCountdownTitle": "Mostra conto alla rovescia",
+    "hideCountdownTitle": "Nascondi conto alla rovescia",
+    "countdownShown": "Conto alla rovescia attivato.",
+    "countdownHidden": "Conto alla rovescia nascosto.",
+    "photoAdded": "La tua foto è stata aggiunta all’invito.",
+    "photoRemoved": "Foto rimossa.",
+    "emptyHints": {
+      "names": "Inserisci i nomi",
+      "subtitle": "Tocca per aggiungere il messaggio d’invito...",
+      "date": "Aggiungi data",
+      "time": "Aggiungi orario",
+      "venue": "Aggiungi luogo e indirizzo"
+    },
+    "fields": {
+      "names": {
+        "label": "Nomi",
+        "placeholder": "Elif & Mert"
+      },
+      "subtitle": {
+        "label": "Messaggio d’invito",
+        "placeholder": "Scrivi il tuo messaggio d’invito..."
+      },
+      "date": {
+        "label": "Data",
+        "placeholder": "19 giugno 2027"
+      },
+      "time": {
+        "label": "Giorno e orario",
+        "placeholder": "Sabato 19:30"
+      },
+      "venue": {
+        "label": "Luogo e indirizzo",
+        "placeholder": "Nome del luogo - Città"
+      }
+    },
+    "tools": {
+      "fontAria": "Scegli carattere",
+      "fontTitle": "Carattere",
+      "colorAria": "Scegli colore",
+      "colorTitle": "Colori",
+      "effectAria": "Scegli effetto",
+      "effectTitle": "Effetti",
+      "musicAria": "Scegli musica",
+      "musicTitle": "Musica",
+      "animationAria": "Effetti di transizione",
+      "animationTitle": "Animazione",
+      "photoAria": "Carica foto",
+      "photoTitle": "Carica foto",
+      "removePhotoAria": "Rimuovi foto",
+      "removePhotoTitle": "Rimuovi foto"
+    }
+  }
+}

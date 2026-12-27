@@ -1,0 +1,84 @@
+{
+  "brand": "Aysiva.com",
+  "header": {
+    "openCategories": "Открыть категории",
+    "closeMenu": "Закрыть меню",
+    "backToTemplates": "Шаблоны",
+    "languageSwitcherLabel": "Выбор языка: {{language}}",
+    "languageOptionsLabel": "Выбор языка интерфейса",
+    "selectLanguage": "Выберите язык интерфейса",
+    "selected": "Выбрано"
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español",
+    "it": "Italiano",
+    "ar": "العربية",
+    "ru": "Русский"
+  },
+  "actions": {
+    "close": "Закрыть",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "reset": "Сбросить",
+    "apply": "Применить",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "download": "Скачать",
+    "share": "Поделиться",
+    "preview": "Предпросмотр",
+    "fullScreen": "Полноэкранный режим",
+    "edit": "Редактировать",
+    "backHome": "Вернуться на главную",
+    "understood": "Понятно"
+  },
+  "status": {
+    "openingInvitation": "Открывается приглашение...",
+    "offline": "Автономный режим — отображаются ваши сохранённые черновики.",
+    "pwaInstall": "Установить приложение"
+  },
+  "pwa": {
+    "install": "Установить приложение",
+    "addToHomeScreen": "На экран «Домой»",
+    "iosTitle": "Установить на iPhone / iPad",
+    "iosStep1Before": "Нажмите на значок",
+    "iosStep1Action": "Поделиться",
+    "iosStep1After": "на нижней панели Safari.",
+    "iosStep2Before": "Прокрутите список и выберите",
+    "iosStep2Action": "На экран «Домой»",
+    "iosStep2After": ".",
+    "iosStep3Before": "Нажмите",
+    "iosStep3Action": "Добавить",
+    "iosStep3After": "в правом верхнем углу, чтобы запустить приложение."
+  },
+  "devices": {
+    "mobile": "Телефон",
+    "tablet": "Планшет",
+    "desktop": "Компьютер",
+    "web": "Веб"
+  },
+  "speeds": {
+    "slow": "Медленно",
+    "normal": "Обычно",
+    "fast": "Быстро"
+  },
+  "notFound": {
+    "eyebrow": "404 · Страница не найдена",
+    "title": "Запрошенная страница не найдена",
+    "description": "Возможно, ссылка введена с ошибкой или страница была перемещена. Вы можете вернуться на главную страницу и посмотреть все шаблоны приглашений.",
+    "invalidLocale": "«/{{code}}» не является допустимым языковым адресом. По ссылке ниже вы можете вернуться на главную страницу.",
+    "invalidResource": "{{label}} не найдено или было удалено. Вы можете вернуться в каталог шаблонов и продолжить.",
+    "invalidCategoryLabel": "Категория «{{slug}}»",
+    "invalidTemplateLabel": "Шаблон «{{id}}»",
+    "requestedTemplateLabel": "Запрошенный шаблон",
+    "backButton": "Вернуться на главную ({{path}})"
+  },
+  "toast": {
+    "fullScreenOpened": "«{{name}}» открывается в полноэкранном режиме.",
+    "customAudioAdded": "Музыка «{{name}}» добавлена и воспроизводится.",
+    "customAudioUrlAdded": "Аудиоссылка добавлена.",
+    "customAudioRemoved": "Своя музыка удалена."
+  }
+}

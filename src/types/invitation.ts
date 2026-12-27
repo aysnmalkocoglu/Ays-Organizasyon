@@ -1,6 +1,20 @@
 import type { MusicMood, MusicTrackId } from '../utils/audio';
+import { normalizeLocale } from '../routing/locales';
+import { arInvitationCopy } from '../i18n/invitation/locales/ar';
+import { deInvitationCopy } from '../i18n/invitation/locales/de';
+import { enInvitationCopy } from '../i18n/invitation/locales/en';
+import { esInvitationCopy } from '../i18n/invitation/locales/es';
+import { itInvitationCopy } from '../i18n/invitation/locales/it';
+import { ruInvitationCopy } from '../i18n/invitation/locales/ru';
+import { trInvitationCopy } from '../i18n/invitation/locales/tr';
+import type {
+  InvitationDictionary,
+  InvitationEventTypeKey,
+  InvitationLocale,
+} from '../i18n/invitation/types';
+import type { InvitationSubtitleMode } from '../i18n/invitation/presetMessages';
 
-export type { MusicMood, MusicTrackId };
+export type { InvitationLocale, InvitationSubtitleMode, MusicMood, MusicTrackId };
 
 export type EventCategory =
   | 'Düğün'
@@ -122,6 +136,17 @@ export interface TransitionOption {
   supportsDirection?: boolean;
 }
 
+export type SampleEditableField = 'names' | 'subtitle' | 'date' | 'time' | 'venue';
+
+export interface DraftContentOrigin {
+  /** Locale whose default sample text initially seeded (or last refreshed) the draft. */
+  sampleLocale: InvitationLocale;
+  /** Explicit list of sample text fields modified by the user. */
+  userEditedFields: SampleEditableField[];
+  /** True whenever the user has edited any text field or the draft predates origin tracking. */
+  hasUserEdits: boolean;
+}
+
 export interface InvitationData {
   eventType: string;
   names: string;
@@ -145,6 +170,18 @@ export interface InvitationData {
   transitionIntensity?: number; // 20 - 100
   transitionSpeedScale?: number; // optional custom multiplier (0.9 - 4.0)
   transitionReverse?: boolean;
+  invitationLocale?: InvitationLocale;
+  eventDateIso?: string;
+  eventTime24?: string;
+  eventTimeZone?: string;
+  /** Undefined for legacy pre-10.2.5 records; 2 for new multilingual/timezone-aware drafts. */
+  draftSchemaVersion?: number;
+  /** Explicit provenance tracking for user-edited fields vs localized sample defaults. */
+  contentOrigin?: DraftContentOrigin;
+  /** Local studio draft state for preset vs custom invitation message selection (never serialized to share URLs). */
+  subtitlePresetMode?: InvitationSubtitleMode;
+  /** Preserves user's custom invitation message when switching between preset messages. */
+  customSubtitleDraft?: string;
 }
 
 export interface MusicTrackOption {
@@ -1296,39 +1333,76 @@ export function getInitialDrafts(): Record<TemplateId, InvitationData> {
   );
 }
 
-export function extractMonogram(names: string): string {
+const UPPERCASE_LOCALE_BY_INVITATION: Record<InvitationLocale, string> = {
+  tr: 'tr-TR',
+  en: 'en-US',
+  de: 'de-DE',
+  es: 'es-ES',
+  it: 'it-IT',
+  ar: 'ar',
+  ru: 'ru-RU',
+};
+
+const NON_LETTER_DIGIT_PREFIX = /^[\d\u0660-\u0669\u06F0-\u06F9]/;
+
+function extractLeadingInitial(segment: string, upperLocale: string): string | null {
+  const trimmed = segment.trim();
+  if (!trimmed || NON_LETTER_DIGIT_PREFIX.test(trimmed)) return null;
+  const letterMatch = trimmed.match(/\p{L}/u);
+  if (!letterMatch) return null;
+  return letterMatch[0].toLocaleUpperCase(upperLocale);
+}
+
+export interface ExtractMonogramOptions {
+  locale?: InvitationLocale;
+  fallback?: string;
+}
+
+export function extractMonogram(names: string, options?: ExtractMonogramOptions): string {
+  const fallback = options?.fallback ?? 'D';
+  const upperLocale = options?.locale
+    ? UPPERCASE_LOCALE_BY_INVITATION[options.locale]
+    : 'tr-TR';
   const clean = names.trim();
-  if (!clean) return 'D';
+  if (!clean) return fallback;
+
   const explicitParts = clean
-    .split(/\s*(?:&|\+|,|·|\/|\bve\b)\s*/i)
+    .split(/(?:\s+(?:ve|and|und|y|e|и|و)\s+|\s*(?:&|\+|,|،|·|\/)\s*)/iu)
     .map((p) => p.trim())
-    .filter((p) => p.length > 0 && !/^\d/.test(p));
+    .filter((p) => p.length > 0 && !NON_LETTER_DIGIT_PREFIX.test(p) && /\p{L}/u.test(p));
+
   if (explicitParts.length >= 2) {
-    const first = explicitParts[0].charAt(0).toLocaleUpperCase('tr-TR');
-    const second = explicitParts[1].charAt(0).toLocaleUpperCase('tr-TR');
-    return `${first}.${second}`;
+    const first = extractLeadingInitial(explicitParts[0], upperLocale);
+    const second = extractLeadingInitial(explicitParts[1], upperLocale);
+    if (first && second) return `${first}.${second}`;
   }
+
   const words = clean
     .split(/\s+/)
     .map((w) => w.trim())
-    .filter((w) => w.length > 0 && !/^\d/.test(w));
+    .filter((w) => w.length > 0 && !NON_LETTER_DIGIT_PREFIX.test(w) && /\p{L}/u.test(w));
+
   if (words.length >= 2) {
-    const first = words[0].charAt(0).toLocaleUpperCase('tr-TR');
-    const second = words[words.length - 1].charAt(0).toLocaleUpperCase('tr-TR');
-    return `${first}.${second}`;
+    const first = extractLeadingInitial(words[0], upperLocale);
+    const second = extractLeadingInitial(words[words.length - 1], upperLocale);
+    if (first && second) return `${first}.${second}`;
   }
-  return words[0]?.charAt(0).toLocaleUpperCase('tr-TR') || 'D';
+
+  return (words[0] ? extractLeadingInitial(words[0], upperLocale) : null) || fallback;
 }
 
-export function splitNamesPair(names: string): [string, string | null] {
+export function splitNamesPair(
+  names: string,
+  fallback = 'Davetli'
+): [string, string | null] {
   const parts = names
-    .split(/\s*(?:&|\+|\bve\b)\s*/i)
+    .split(/(?:\s+(?:ve|and|und|y|e|и|و)\s+|\s*(?:&|\+)\s*)/iu)
     .map((p) => p.trim())
     .filter(Boolean);
   if (parts.length >= 2) {
     return [parts[0], parts.slice(1).join(' & ')];
   }
-  return [names.trim() || 'Davetli', null];
+  return [names.trim() || fallback, null];
 }
 
 export function getInvitationHeading(eventType: string): string {
@@ -1352,35 +1426,130 @@ export function getInvitationHeading(eventType: string): string {
   }
 }
 
+const WHATSAPP_DICTIONARIES: Record<InvitationLocale, InvitationDictionary> = {
+  tr: trInvitationCopy,
+  en: enInvitationCopy,
+  de: deInvitationCopy,
+  es: esInvitationCopy,
+  it: itInvitationCopy,
+  ar: arInvitationCopy,
+  ru: ruInvitationCopy,
+};
+
+function interpolateSimple(template: string, params: Record<string, string>): string {
+  return template.replace(/\{\{(\w+)\}\}/g, (match, key: string) =>
+    Object.prototype.hasOwnProperty.call(params, key) ? params[key] : match
+  );
+}
+
+const WHATSAPP_INTL_TAGS: Record<InvitationLocale, string> = {
+  tr: 'tr-TR',
+  en: 'en-US',
+  de: 'de-DE',
+  es: 'es-ES',
+  it: 'it-IT',
+  ar: 'ar-EG-u-ca-gregory-nu-latn',
+  ru: 'ru-RU',
+};
+
+function formatWhatsAppDate(data: InvitationData, locale: InvitationLocale): string {
+  const rawDate = data.date.trim();
+  const iso = data.eventDateIso?.trim();
+  if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const utcMidday = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+    if (
+      utcMidday.getUTCFullYear() === y &&
+      utcMidday.getUTCMonth() === m - 1 &&
+      utcMidday.getUTCDate() === d
+    ) {
+      return new Intl.DateTimeFormat(WHATSAPP_INTL_TAGS[locale], {
+        timeZone: 'UTC',
+        calendar: 'gregory',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(utcMidday);
+    }
+  }
+  return rawDate || '-';
+}
+
+function formatWhatsAppTime(data: InvitationData, locale: InvitationLocale): string {
+  const rawTime = data.time.trim();
+  const t24 = data.eventTime24?.trim();
+  if (t24 && /^([01]\d|2[0-3]):([0-5]\d)$/.test(t24)) {
+    const [h, min] = t24.split(':').map(Number);
+    const utcTime = new Date(Date.UTC(2027, 0, 1, h, min, 0));
+    const formatted = new Intl.DateTimeFormat(WHATSAPP_INTL_TAGS[locale], {
+      timeZone: 'UTC',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: locale === 'en' ? 'h12' : 'h23',
+    }).format(utcTime);
+    return formatted || rawTime || '-';
+  }
+  return rawTime || '-';
+}
+
 export function buildWhatsAppMessage(
   template: TemplateDefinition,
   data: InvitationData,
   sideChoice?: SplitSideChoice
 ): string {
-  const heading = getInvitationHeading(data.eventType);
+  const locale: InvitationLocale =
+    (typeof data.invitationLocale === 'string'
+      ? normalizeLocale(data.invitationLocale.trim())
+      : null) ?? 'tr';
+  const copy = WHATSAPP_DICTIONARIES[locale];
+  const heading = Object.prototype.hasOwnProperty.call(copy.headings, data.eventType)
+    ? copy.headings[data.eventType as InvitationEventTypeKey]
+    : copy.headings.default;
+
+  const displayDate = formatWhatsAppDate(data, locale);
+  const displayTime = formatWhatsAppTime(data, locale);
+
   const lines = [
-    `*${data.names.trim() || 'Davetiye'}*`,
+    `*${data.names.trim() || copy.common.invitationTitleFallback}*`,
     heading,
     '',
     data.subtitle.trim(),
     '',
-    `Tarih: ${data.date.trim() || '-'}`,
-    `Saat: ${data.time.trim() || '-'}`,
-    `Mekân: ${data.venue.trim() || '-'}`,
+    interpolateSimple(copy.share.dateLine, { date: displayDate }),
+    interpolateSimple(copy.share.timeLine, { time: displayTime }),
+    interpolateSimple(copy.share.venueLine, { venue: data.venue.trim() || '-' }),
   ];
 
   if (sideChoice) {
     if (template.splitVariant === 'baby-shower') {
-      lines.push(`Seçim: ${sideChoice === 'left' ? 'Erkek (Mavi Takım)' : 'Kız (Pembe Takım)'}`);
+      const value =
+        sideChoice === 'left'
+          ? copy.sideChoice.babyShower.leftShareValue
+          : copy.sideChoice.babyShower.rightShareValue;
+      lines.push(
+        interpolateSimple(copy.share.sideLine, {
+          label: copy.sideChoice.babyShower.sharePrefix,
+          value,
+        })
+      );
     } else if (
       data.eventType === 'Düğün' ||
       data.eventType === 'Nikah' ||
       template.splitVariant === 'wedding-sides'
     ) {
-      lines.push(`Taraf: ${sideChoice === 'left' ? 'Erkek Tarafı' : 'Kız Tarafı'}`);
+      const value =
+        sideChoice === 'left'
+          ? copy.sideChoice.wedding.leftLabel
+          : copy.sideChoice.wedding.rightLabel;
+      lines.push(
+        interpolateSimple(copy.share.sideLine, {
+          label: copy.sideChoice.wedding.sharePrefix,
+          value,
+        })
+      );
     }
   }
 
-  lines.push('', 'Sizi aramızda görmekten mutluluk duyarız.');
+  lines.push('', copy.share.whatsAppClosing);
   return lines.join('\n');
 }

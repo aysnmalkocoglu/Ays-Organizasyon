@@ -1,0 +1,522 @@
+{
+  "form": {
+    "panelAriaLabel": "Invitation personalization panel",
+    "eyebrow": "Personalize",
+    "resetTitle": "Restore sample details for this template",
+    "names": "Names",
+    "namesPlaceholder": "e.g. Elif & Mert",
+    "monogramGenerated": "Envelope seal generated automatically:",
+    "eventType": "Event Type",
+    "subtitle": "Invitation Message",
+    "subtitleLabel": "Subheading (Invitation Message)",
+    "subtitlePlaceholder": "Your short and warm invitation message...",
+    "date": "Date",
+    "datePlaceholder": "e.g. June 12, 2027",
+    "time": "Time",
+    "timePlaceholder": "e.g. Saturday 7:00 PM",
+    "venue": "Venue / Address",
+    "venueLabel": "Venue",
+    "venuePlaceholder": "e.g. Yalı Bahçesi - Istanbul",
+    "themeColor": "Theme Color",
+    "customThemeColor": "Choose custom theme color",
+    "backgroundColor": "Background Color",
+    "backgroundColorAria": "Background: {{label}}",
+    "customBackgroundColor": "Choose custom background color",
+    "showCountdown": "Live Countdown",
+    "countdownLabel": "Countdown Timer",
+    "countdownAutoHint": "Calculated automatically once a date is entered",
+    "countdown": {
+      "today": "The event is today!",
+      "past": "This date has passed",
+      "hoursLeft": "{{hours}}h {{minutes}}m left until the event",
+      "daysLeft": "{{days}}d {{hours}}h left until the event"
+    },
+    "showSideChoiceIntro": "Side Choice Curtain",
+    "sideChoiceLabel": "Bride / Groom Side choice at opening",
+    "sideChoiceHint": "Starts with an animated curtain reveal",
+    "photoUpload": "Upload Photo",
+    "photoSectionTitle": "Invitation Photo",
+    "photoSectionHint": "Appears on the final page",
+    "photoInputAria": "Upload invitation photo",
+    "photoAlt": "Uploaded photo",
+    "photoPreparing": "Preparing...",
+    "photoPreparingFull": "Preparing photo...",
+    "photoChange": "Change Photo",
+    "photoRemove": "Remove Photo",
+    "photoDropHint": "Select a photo from your gallery (displayed on the final revealed page)",
+    "fontSectionLabel": "Font",
+    "fontOptionsCount": "{{count}} options",
+    "fontOptionsCount_one": "{{count}} option",
+    "fontOptionsCount_other": "{{count}} options",
+    "fontDiscoverHint": "{{label}} · Explore all fonts",
+    "fontChange": "Change",
+    "transitionCardTitle": "Transition Effect & Speed",
+    "transitionIntensitySummary": "Intensity {{value}}%",
+    "select": "Select",
+    "addonLabel": "Animation Add-on",
+    "footerLiveNote": "All changes update live on the invitation card and are saved in your browser.",
+    "resetDefaults": "Reset to Defaults",
+    "invitationLanguageLabel": "Invitation Language",
+    "invitationLanguageHint": "Applies only to the invitation",
+    "sampleRefresh": {
+      "triggerButton": "Refresh sample texts in this language",
+      "confirmTitle": "Refresh sample texts in {{language}}?",
+      "confirmBodyEdited": "Your edited names, invitation message, date, time, and venue fields will be replaced with sample texts in this language.",
+      "confirmBodyClean": "The names, invitation message, date, time, and venue fields will be filled with default sample texts in this language.",
+      "preserveNotice": "Your photo, music, font, colors, animations, and time zone will remain untouched.",
+      "confirmAction": "Refresh Sample Texts",
+      "cancelAction": "Cancel",
+      "toastSuccess": "Sample invitation texts updated in the selected language."
+    },
+    "timeZoneLabel": "Event Time Zone (IANA)",
+    "timeZoneHint": "Global countdown accuracy",
+    "timeZonePlaceholder": "Select time zone (optional)",
+    "scheduleValidation": {
+      "missing-date": "Enter an event date to enable the countdown.",
+      "invalid-date": "The entered date is not a valid calendar day.",
+      "ambiguous-date": "Ambiguous numeric date (e.g. 05/06/2027). Write the month name or use YYYY-MM-DD.",
+      "missing-time": "Enter an event start time for the countdown (e.g. 19:00).",
+      "invalid-time": "The entered time is invalid (must be between 00:00 and 23:59).",
+      "ambiguous-time": "Multiple times detected; enter a single start time for the countdown.",
+      "missing-timezone": "Select an event time zone for an exact countdown.",
+      "invalid-timezone": "The selected time zone is not a valid IANA identifier.",
+      "dst-non-existent": "This local date and time does not exist due to a daylight saving spring-forward gap.",
+      "dst-ambiguous": "This local date and time occurs twice due to a daylight saving fall-back overlap.",
+      "missing-timezone-hint": "Choose an event time zone so guests in different countries see the exact same countdown."
+    },
+    "messageOptions": {
+      "groupAria": "Invitation message options",
+      "hint": "Choose a ready-made message or write your own.",
+      "tones": {
+        "classic": "Classic",
+        "emotional": "Emotional",
+        "warm": "Warm"
+      },
+      "customTitle": "I want to write my own message",
+      "customDescription": "Write your own invitation wording or edit the selected message.",
+      "storyPickerLabel": "Preset messages or your own wording"
+    }
+  },
+  "eventTypes": {
+    "Düğün": "Wedding",
+    "Nikah": "Civil Wedding",
+    "Nişan": "Engagement",
+    "Söz": "Promise Ceremony",
+    "Kına": "Henna Night",
+    "Baby Shower": "Baby Shower",
+    "Doğum Günü": "Birthday",
+    "Özel Kutlama": "Special Celebration"
+  },
+  "swatches": {
+    "theme": {
+      "champagne": "Champagne",
+      "eucalyptus": "Eucalyptus",
+      "olive": "Olive Garden",
+      "sky": "Sky Blue",
+      "blush": "Blush Pink",
+      "burgundy": "Burgundy",
+      "slate": "Midnight Blue"
+    },
+    "background": {
+      "cream": "Cream Paper",
+      "ivory": "Ivory",
+      "mist": "Mist Gray",
+      "sage": "Sage",
+      "powder": "Blush",
+      "ice": "Ice Blue",
+      "night": "Night"
+    }
+  },
+  "music": {
+    "title": "Background Music",
+    "panelTitle": "Invitation Music",
+    "presetCount": "({{count}} presets)",
+    "presetCount_one": "({{count}} preset)",
+    "presetCount_other": "({{count}} presets)",
+    "listen": "Listen",
+    "stop": "Stop",
+    "allMood": "All",
+    "moods": {
+      "romantic": "Romantic",
+      "cinematic": "Cinematic",
+      "fun": "Playful"
+    },
+    "tracks": {
+      "music-box": {
+        "label": "Music Box",
+        "subtitle": "Delicate and nostalgic"
+      },
+      "piano-waltz": {
+        "label": "Piano Waltz",
+        "subtitle": "Warm 3/4 rhythm"
+      },
+      "harp-serenade": {
+        "label": "Night Harp",
+        "subtitle": "Soft arpeggios"
+      },
+      "violin-romance": {
+        "label": "Violin Romance",
+        "subtitle": "Expressive string melody"
+      },
+      "sunset-guitar": {
+        "label": "Acoustic Guitar",
+        "subtitle": "Warm sunset tones"
+      },
+      "canon-strings": {
+        "label": "Ceremony Strings",
+        "subtitle": "Graceful processional flow"
+      },
+      "cinema-chimes": {
+        "label": "Cinema Chimes",
+        "subtitle": "Shimmering opening"
+      },
+      "moonlight-celesta": {
+        "label": "Moonlight Celesta",
+        "subtitle": "Enchanted night chime"
+      },
+      "royal-organ": {
+        "label": "Classic Ceremony",
+        "subtitle": "Noble harmony"
+      },
+      "garden-ukulele": {
+        "label": "Garden Joy",
+        "subtitle": "Lively acoustic rhythm"
+      },
+      "party-marimba": {
+        "label": "Celebration Marimba",
+        "subtitle": "Sweet and upbeat"
+      },
+      "confetti-swing": {
+        "label": "Joyful Celebration",
+        "subtitle": "Sparkling party tune"
+      },
+      "breeze-kalimba": {
+        "label": "Sweet Kalimba",
+        "subtitle": "Light and cheerful"
+      },
+      "bossa-garden": {
+        "label": "Garden Bossa",
+        "subtitle": "Breezy summer groove"
+      }
+    },
+    "custom": {
+      "sectionTitle": "Add Your Custom Music",
+      "formatsHint": "MP3 / M4A / WAV",
+      "inputAria": "Upload your custom music file",
+      "uploadButton": "Upload File",
+      "uploadFromDevice": "Upload Music from Device",
+      "replaceFile": "Replace File",
+      "uploading": "Adding...",
+      "linkButton": "Link",
+      "addButton": "Add",
+      "urlPlaceholder": "https://... audio file link",
+      "urlInputPlaceholder": "https://.../music.mp3",
+      "activePrefix": "Active · ",
+      "tapToSelectPrefix": "Tap to select · ",
+      "remove": "Remove",
+      "removeAria": "Remove custom music",
+      "defaultLinkName": "Custom Music Link",
+      "shareableLinkDetail": "Shareable link",
+      "storageNote": "Files uploaded from your device are stored in this browser (max 15 MB). Short shareable links play a direct HTTPS audio link or your selected preset melody."
+    }
+  },
+  "fonts": {
+    "title": "Font",
+    "presetsTitle": "Style Presets",
+    "dialogAria": "Font and text styles",
+    "closePanelAria": "Close font panel",
+    "tabs": {
+      "fonts": "Font",
+      "styles": "Text Styles"
+    },
+    "searchPlaceholder": "e.g. search “Calligraphy”, “Playfair”, or “Modern”",
+    "livePreview": "Live Preview · {{family}}",
+    "activeHeading": "Selected font",
+    "recommendedHeading": "Recommended fonts",
+    "allHeading": "All fonts",
+    "emptyTitle": "No fonts matched your search.",
+    "showAll": "Show all",
+    "stylesHint": "Apply a harmonious font and color pairing to your invitation with a single tap.",
+    "done": "Done",
+    "categories": {
+      "all": "All",
+      "serif": "Serif",
+      "script": "Calligraphy",
+      "sans": "Modern",
+      "display": "Classic"
+    },
+    "items": {
+      "cormorant": "Elegant Serif",
+      "playfair": "Classic Editorial",
+      "lora": "Soft Serif",
+      "eb-garamond": "Noble Book",
+      "bodoni-moda": "Fashion Editorial",
+      "libre-baskerville": "Timeless",
+      "great-vibes": "Fine Script",
+      "alex-brush": "Brush Calligraphy",
+      "parisienne": "Romantic Signature",
+      "allura": "Flowing Script",
+      "sacramento": "Minimal Signature",
+      "jakarta": "Modern Clean",
+      "dm-sans": "Crisp Minimal",
+      "montserrat": "Geometric Chic",
+      "outfit": "Contemporary",
+      "cinzel": "Palace Display",
+      "marcellus": "Classic Monumental",
+      "poiret-one": "Art Deco"
+    },
+    "presets": {
+      "palace": {
+        "label": "Palace Wedding",
+        "subtitle": "Cinzel · Champagne Gold"
+      },
+      "romance": {
+        "label": "Paris Calligraphy",
+        "subtitle": "Great Vibes · Blush"
+      },
+      "editorial": {
+        "label": "Vogue Editorial",
+        "subtitle": "Bodoni Moda · Burgundy"
+      },
+      "botanical": {
+        "label": "Botanical Grace",
+        "subtitle": "Cormorant Garamond · Eucalyptus"
+      },
+      "gala": {
+        "label": "Art Deco Gala",
+        "subtitle": "Poiret One · Midnight Blue"
+      },
+      "modern-nikah": {
+        "label": "Minimal Civil Wedding",
+        "subtitle": "DM Sans · Olive"
+      }
+    }
+  },
+  "animations": {
+    "title": "Animation & Transitions",
+    "panelTitle": "Transition Effects",
+    "dialogAria": "Animation transition settings",
+    "closePanelAria": "Close animation panel",
+    "replayAria": "Replay transition effect",
+    "replayLabel": "Replay",
+    "effect": "Transition Effect",
+    "direction": "Direction",
+    "intensity": "Intensity",
+    "intensityAria": "Transition intensity",
+    "intensityPresets": {
+      "light": "Light",
+      "medium": "Medium",
+      "strong": "Strong"
+    },
+    "speed": "Speed",
+    "speedCustomToggle": "Custom",
+    "speedPresetToggle": "Preset",
+    "speedMultiplierLabel": "Transition duration multiplier",
+    "speedMultiplierValue": "{{value}}× (slow)",
+    "speedSliderAria": "Custom transition speed",
+    "speedFastEnd": "Fast",
+    "speedVerySlowEnd": "Very Slow",
+    "speedOptions": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "normalMedium": "Medium",
+      "fast": "Fast"
+    },
+    "directions": {
+      "left": "Left",
+      "right": "Right",
+      "up": "Up",
+      "down": "Down"
+    },
+    "reverse": "Play in Reverse",
+    "reverseLabel": "Reverse transition direction",
+    "fullScreenPreview": "Full Screen Preview",
+    "resetAnimation": "Reset Animation",
+    "addons": "Overlay Effects",
+    "addonItems": {
+      "none": "None",
+      "sparkles": "Sparkles",
+      "petals": "Petals",
+      "butterflies": "Butterflies",
+      "confetti": "Confetti"
+    },
+    "groups": {
+      "basic": "Basic & Professional",
+      "motion": "Motion",
+      "cinematic": "Cinematic",
+      "creative": "Creative & Modern"
+    },
+    "transitions": {
+      "smooth-dissolve": {
+        "label": "Smooth Dissolve",
+        "description": "Fluid and velvety blend"
+      },
+      "fade": {
+        "label": "Fade",
+        "description": "Gentle fade in and out"
+      },
+      "dip-black": {
+        "label": "Dip to Black",
+        "description": "Cinematic fade through black"
+      },
+      "dip-white": {
+        "label": "Dip to White",
+        "description": "Luminous fade through white"
+      },
+      "cut": {
+        "label": "Cut",
+        "description": "Direct instant transition"
+      },
+      "slide": {
+        "label": "Slide",
+        "description": "Directional push reveal"
+      },
+      "swipe": {
+        "label": "Swipe",
+        "description": "Subtle curtain wipe"
+      },
+      "zoom-in": {
+        "label": "Zoom In",
+        "description": "Smooth zoom-in entrance"
+      },
+      "zoom-out": {
+        "label": "Zoom Out",
+        "description": "Wide settle toward center"
+      },
+      "whip-pan": {
+        "label": "Whip Pan",
+        "description": "Energetic camera sweep"
+      },
+      "spin": {
+        "label": "Spin",
+        "description": "Graceful rotating settle"
+      },
+      "glide": {
+        "label": "Glide",
+        "description": "Silky, fluid glide"
+      },
+      "blur": {
+        "label": "Blur",
+        "description": "Optical focus reveal"
+      },
+      "light-leak": {
+        "label": "Light Leak",
+        "description": "Warm golden light wash"
+      },
+      "lens-flare": {
+        "label": "Lens Flare",
+        "description": "Cinema lens gleam"
+      },
+      "film-burn": {
+        "label": "Film Burn",
+        "description": "Nostalgic warm film transition"
+      },
+      "circular-wipe": {
+        "label": "Circular Wipe",
+        "description": "Circular reveal from center"
+      },
+      "shape-wipe": {
+        "label": "Geometric Mask",
+        "description": "Diamond/shape mask transition"
+      },
+      "morph": {
+        "label": "Morph",
+        "description": "Soft shape and focus shift"
+      },
+      "parallax": {
+        "label": "Parallax",
+        "description": "Layered perspective depth"
+      }
+    }
+  },
+  "editor": {
+    "sectionAria": "Live preview and editing studio",
+    "storyEdit": "Story Editor",
+    "storyEditTitle": "Tap to edit in story mode",
+    "fullScreenPreview": "Full Screen Preview",
+    "fullScreenPreviewTitle": "Full screen phone preview",
+    "speedGroupAria": "Animation transition speed",
+    "animationButton": "Animation",
+    "deviceTabsAria": "Preview screen size",
+    "fullScreenOpenPlaceholder": "Full screen preview is open",
+    "downloadShare": "Export / Share",
+    "chooseTemplate": "Select this template",
+    "fullScreenDialogAria": "{{name}} full screen preview",
+    "backToEditing": "Back to Editing"
+  },
+  "storyEditor": {
+    "title": "Tap to Edit",
+    "dialogAria": "Story Editor",
+    "closeAria": "Close editor",
+    "tapHint": "Tap to edit",
+    "done": "Done",
+    "cancel": "Cancel",
+    "confirm": "OK",
+    "replay": "Replay",
+    "musicButton": "Upload Music",
+    "musicInputAria": "Upload your custom music",
+    "musicPanelTitle": "Background Music ({{count}} presets)",
+    "musicPanelTitle_one": "Background Music ({{count}} preset)",
+    "musicPanelTitle_other": "Background Music ({{count}} presets)",
+    "soundOff": "Mute",
+    "soundOn": "Play",
+    "seeAllCount": "See All ({{count}})",
+    "allCount": "All ({{count}})",
+    "accentColor": "Accent Color",
+    "backgroundColor": "Background Color",
+    "previewAnimation": "Preview Animation",
+    "downloadShare": "Export / Share",
+    "addCountdown": "+ Add Countdown",
+    "showCountdownTitle": "Show countdown",
+    "hideCountdownTitle": "Hide countdown",
+    "countdownShown": "Countdown enabled.",
+    "countdownHidden": "Countdown hidden.",
+    "photoAdded": "Your photo has been added to the invitation.",
+    "photoRemoved": "Photo removed.",
+    "emptyHints": {
+      "names": "Enter Names",
+      "subtitle": "Tap to add your invitation message...",
+      "date": "Add Date",
+      "time": "Add Time",
+      "venue": "Add Venue & Address"
+    },
+    "fields": {
+      "names": {
+        "label": "Names",
+        "placeholder": "Elif & Mert"
+      },
+      "subtitle": {
+        "label": "Invitation Message",
+        "placeholder": "Write your invitation message..."
+      },
+      "date": {
+        "label": "Date",
+        "placeholder": "June 19, 2027"
+      },
+      "time": {
+        "label": "Day & Time",
+        "placeholder": "Saturday 7:30 PM"
+      },
+      "venue": {
+        "label": "Venue & Address",
+        "placeholder": "Venue name - City"
+      }
+    },
+    "tools": {
+      "fontAria": "Choose font",
+      "fontTitle": "Font",
+      "colorAria": "Choose color",
+      "colorTitle": "Colors",
+      "effectAria": "Choose effect",
+      "effectTitle": "Effects",
+      "musicAria": "Choose music",
+      "musicTitle": "Music",
+      "animationAria": "Transition effects",
+      "animationTitle": "Animation",
+      "photoAria": "Upload photo",
+      "photoTitle": "Upload Photo",
+      "removePhotoAria": "Remove photo",
+      "removePhotoTitle": "Remove Photo"
+    }
+  }
+}

@@ -1,0 +1,528 @@
+{
+  "form": {
+    "panelAriaLabel": "Панель персонализации приглашения",
+    "eyebrow": "Персонализация",
+    "resetTitle": "Восстановить демонстрационные данные этого шаблона",
+    "names": "Имена",
+    "namesPlaceholder": "Напр., Elif & Mert",
+    "monogramGenerated": "Печать для конверта создана автоматически:",
+    "eventType": "Тип события",
+    "subtitle": "Текст приглашения",
+    "subtitleLabel": "Подзаголовок (текст приглашения)",
+    "subtitlePlaceholder": "Ваше короткое и тёплое приглашение...",
+    "date": "Дата",
+    "datePlaceholder": "Напр., 12 июня 2027",
+    "time": "Время",
+    "timePlaceholder": "Напр., Суббота 19:00",
+    "venue": "Место / Адрес",
+    "venueLabel": "Место",
+    "venuePlaceholder": "Напр., Yalı Bahçesi — Стамбул",
+    "themeColor": "Цвет темы",
+    "customThemeColor": "Выбрать свой цвет темы",
+    "backgroundColor": "Цвет фона",
+    "backgroundColorAria": "Фон: {{label}}",
+    "customBackgroundColor": "Выбрать свой цвет фона",
+    "showCountdown": "Живой обратный отсчёт",
+    "countdownLabel": "Счётчик обратного отсчёта",
+    "countdownAutoHint": "Рассчитывается автоматически после ввода даты",
+    "countdown": {
+      "today": "Событие уже сегодня!",
+      "past": "Эта дата уже прошла",
+      "hoursLeft": "До события {{hours}} ч {{minutes}} мин.",
+      "daysLeft": "До события {{days}} дн. {{hours}} ч"
+    },
+    "showSideChoiceIntro": "Занавес выбора стороны",
+    "sideChoiceLabel": "Выбор стороны невесты / жениха при открытии",
+    "sideChoiceHint": "Начинается с анимации раздвигающегося занавеса",
+    "photoUpload": "Загрузить фото",
+    "photoSectionTitle": "Фотография приглашения",
+    "photoSectionHint": "Отображается на финальной странице",
+    "photoInputAria": "Загрузить фотографию для приглашения",
+    "photoAlt": "Загруженная фотография",
+    "photoPreparing": "Подготовка...",
+    "photoPreparingFull": "Подготовка фотографии...",
+    "photoChange": "Заменить фото",
+    "photoRemove": "Удалить фото",
+    "photoDropHint": "Выберите фотографию из галереи (она отобразится на финальной открывающейся странице)",
+    "fontSectionLabel": "Шрифт",
+    "fontOptionsCount": "{{count}} вариантов",
+    "fontOptionsCount_one": "{{count}} вариант",
+    "fontOptionsCount_few": "{{count}} варианта",
+    "fontOptionsCount_many": "{{count}} вариантов",
+    "fontOptionsCount_other": "{{count}} варианта",
+    "fontDiscoverHint": "{{label}} · Посмотреть все шрифты",
+    "fontChange": "Изменить",
+    "transitionCardTitle": "Эффект перехода и скорость",
+    "transitionIntensitySummary": "Интенсивность {{value}}%",
+    "select": "Выбрать",
+    "addonLabel": "Дополнение анимации",
+    "footerLiveNote": "Все изменения обновляются на карточке приглашения в реальном времени и сохраняются в вашем браузере.",
+    "resetDefaults": "Сбросить по умолчанию",
+    "invitationLanguageLabel": "Язык приглашения",
+    "invitationLanguageHint": "Влияет только на приглашение",
+    "sampleRefresh": {
+      "triggerButton": "Обновить примеры текстов на этом языке",
+      "confirmTitle": "Обновить примеры текстов ({{language}})?",
+      "confirmBodyEdited": "Изменённые вами поля (имена, текст приглашения, дата, время и место) будут заменены примерами на этом языке.",
+      "confirmBodyClean": "Поля имён, текста приглашения, даты, времени и места будут заполнены примерами на этом языке.",
+      "preserveNotice": "Фото, музыка, шрифт, цвета, анимации и часовой пояс сохранятся.",
+      "confirmAction": "Обновить тексты",
+      "cancelAction": "Отмена",
+      "toastSuccess": "Примеры текстов приглашения обновлены на выбранном языке."
+    },
+    "timeZoneLabel": "Часовой пояс события (IANA)",
+    "timeZoneHint": "Точный обратный отсчёт",
+    "timeZonePlaceholder": "Выберите часовой пояс (необязательно)",
+    "scheduleValidation": {
+      "missing-date": "Укажите дату события для запуска обратного отсчёта.",
+      "invalid-date": "Указанная дата не является корректным календарным днём.",
+      "ambiguous-date": "Неоднозначный формат даты (напр. 05/06/2027). Напишите название месяца или ГГГГ-ММ-ДД.",
+      "missing-time": "Укажите время начала события для обратного отсчёта (напр. 19:00).",
+      "invalid-time": "Указано некорректное время (допустимо от 00:00 до 23:59).",
+      "ambiguous-time": "Обнаружено несколько значений времени; укажите одно время начала.",
+      "missing-timezone": "Выберите часовой пояс события для точного обратного отсчёта.",
+      "invalid-timezone": "Выбранный часовой пояс не является допустимым идентификатором IANA.",
+      "dst-non-existent": "Эта дата и время не существуют из-за перехода на летнее время.",
+      "dst-ambiguous": "Эта дата и время неоднозначны из-за перевода часов назад.",
+      "missing-timezone-hint": "Выберите часовой пояс события, чтобы гости в разных странах видели одинаковый обратный отсчёт."
+    },
+    "messageOptions": {
+      "groupAria": "Варианты текста приглашения",
+      "hint": "Выберите готовый текст или напишите собственное приглашение.",
+      "tones": {
+        "classic": "Классический",
+        "emotional": "Трогательный",
+        "warm": "Душевный"
+      },
+      "customTitle": "Я хочу написать свой текст",
+      "customDescription": "Напишите собственный текст приглашения или отредактируйте выбранный.",
+      "storyPickerLabel": "Готовые тексты или свой вариант"
+    }
+  },
+  "eventTypes": {
+    "Düğün": "Свадьба",
+    "Nikah": "Регистрация брака",
+    "Nişan": "Помолвка",
+    "Söz": "Обручение",
+    "Kına": "Вечер хны",
+    "Baby Shower": "Бейби-шауэр",
+    "Doğum Günü": "День рождения",
+    "Özel Kutlama": "Особое торжество"
+  },
+  "swatches": {
+    "theme": {
+      "champagne": "Шампань",
+      "eucalyptus": "Эвкалипт",
+      "olive": "Оливковый сад",
+      "sky": "Небесно-голубой",
+      "blush": "Пудрово-розовый",
+      "burgundy": "Бордовый",
+      "slate": "Ночной синий"
+    },
+    "background": {
+      "cream": "Кремовая бумага",
+      "ivory": "Слоновая кость",
+      "mist": "Туманно-серый",
+      "sage": "Шалфей",
+      "powder": "Пудровый",
+      "ice": "Ледяной голубой",
+      "night": "Ночной"
+    }
+  },
+  "music": {
+    "title": "Фоновая музыка",
+    "panelTitle": "Музыка для приглашения",
+    "presetCount": "({{count}} готовых мелодий)",
+    "presetCount_one": "({{count}} готовая мелодия)",
+    "presetCount_few": "({{count}} готовые мелодии)",
+    "presetCount_many": "({{count}} готовых мелодий)",
+    "presetCount_other": "({{count}} готовой мелодии)",
+    "listen": "Слушать",
+    "stop": "Остановить",
+    "allMood": "Все",
+    "moods": {
+      "romantic": "Романтичная",
+      "cinematic": "Кинематографичная",
+      "fun": "Весёлая"
+    },
+    "tracks": {
+      "music-box": {
+        "label": "Музыкальная шкатулка",
+        "subtitle": "Изящная и ностальгическая"
+      },
+      "piano-waltz": {
+        "label": "Фортепианный вальс",
+        "subtitle": "Тёплый ритм 3/4"
+      },
+      "harp-serenade": {
+        "label": "Ночная арфа",
+        "subtitle": "Мягкие арпеджио"
+      },
+      "violin-romance": {
+        "label": "Скрипичный романс",
+        "subtitle": "Чувственная струнная мелодия"
+      },
+      "sunset-guitar": {
+        "label": "Акустическая гитара",
+        "subtitle": "Тёплый закат"
+      },
+      "canon-strings": {
+        "label": "Церемониальные струнные",
+        "subtitle": "Торжественное звучание"
+      },
+      "cinema-chimes": {
+        "label": "Киноколокольчики",
+        "subtitle": "Сияющее вступление"
+      },
+      "moonlight-celesta": {
+        "label": "Лунная челеста",
+        "subtitle": "Волшебное ночное звучание"
+      },
+      "royal-organ": {
+        "label": "Классическая церемония",
+        "subtitle": "Благородная гармония"
+      },
+      "garden-ukulele": {
+        "label": "Радость сада",
+        "subtitle": "Живой акустический ритм"
+      },
+      "party-marimba": {
+        "label": "Праздничная маримба",
+        "subtitle": "Лёгкая и энергичная"
+      },
+      "confetti-swing": {
+        "label": "Весёлое торжество",
+        "subtitle": "Игривое праздничное настроение"
+      },
+      "breeze-kalimba": {
+        "label": "Нежная калимба",
+        "subtitle": "Лёгкая и радостная"
+      },
+      "bossa-garden": {
+        "label": "Садовая босса",
+        "subtitle": "Изящный летний ритм"
+      }
+    },
+    "custom": {
+      "sectionTitle": "Добавить свою музыку",
+      "formatsHint": "MP3 / M4A / WAV",
+      "inputAria": "Загрузите свой аудиофайл",
+      "uploadButton": "Загрузить файл",
+      "uploadFromDevice": "Загрузить музыку с устройства",
+      "replaceFile": "Заменить файл",
+      "uploading": "Добавление...",
+      "linkButton": "Ссылка",
+      "addButton": "Добавить",
+      "urlPlaceholder": "https://... ссылка на аудиофайл",
+      "urlInputPlaceholder": "https://.../music.mp3",
+      "activePrefix": "Активно · ",
+      "tapToSelectPrefix": "Нажмите для выбора · ",
+      "remove": "Удалить",
+      "removeAria": "Удалить свою музыку",
+      "defaultLinkName": "Ссылка на свою музыку",
+      "shareableLinkDetail": "Ссылка для общего доступа",
+      "storageNote": "Файлы, загруженные с устройства, сохраняются в этом браузере (макс. 15 МБ). В коротких ссылках для общего доступа воспроизводится прямая HTTPS-аудиоссылка или выбранная готовая мелодия."
+    }
+  },
+  "fonts": {
+    "title": "Шрифт",
+    "presetsTitle": "Подборки стилей",
+    "dialogAria": "Шрифт и стили текста",
+    "closePanelAria": "Закрыть панель шрифтов",
+    "tabs": {
+      "fonts": "Шрифт",
+      "styles": "Стили текста"
+    },
+    "searchPlaceholder": "Напр., «Каллиграфия», «Playfair» или «Современный»",
+    "livePreview": "Живой предпросмотр · {{family}}",
+    "activeHeading": "Выбранный шрифт",
+    "recommendedHeading": "Рекомендуемые шрифты",
+    "allHeading": "Все шрифты",
+    "emptyTitle": "Шрифты по вашему запросу не найдены.",
+    "showAll": "Показать все",
+    "stylesHint": "Примените гармоничное сочетание шрифта и цвета к вашему приглашению одним касанием.",
+    "done": "Готово",
+    "categories": {
+      "all": "Все",
+      "serif": "С засечками",
+      "script": "Каллиграфия",
+      "sans": "Современный",
+      "display": "Классический"
+    },
+    "items": {
+      "cormorant": "Изящный антиквенный",
+      "playfair": "Классический журнальный",
+      "lora": "Мягкий с засечками",
+      "eb-garamond": "Благородный книжный",
+      "bodoni-moda": "Модный журнал",
+      "libre-baskerville": "Вне времени",
+      "great-vibes": "Тонкий рукописный",
+      "alex-brush": "Каллиграфия кистью",
+      "parisienne": "Романтичная подпись",
+      "allura": "Плавный пригласительный",
+      "sacramento": "Минималистичная подпись",
+      "jakarta": "Современный лаконичный",
+      "dm-sans": "Чистый минимализм",
+      "montserrat": "Геометрический шик",
+      "outfit": "Актуальный",
+      "cinzel": "Дворцовый заголовок",
+      "marcellus": "Классический монументальный",
+      "poiret-one": "Ар-деко"
+    },
+    "presets": {
+      "palace": {
+        "label": "Дворцовая свадьба",
+        "subtitle": "Cinzel · Золото шампань"
+      },
+      "romance": {
+        "label": "Парижская каллиграфия",
+        "subtitle": "Great Vibes · Пудровый"
+      },
+      "editorial": {
+        "label": "Журнальный стиль Vogue",
+        "subtitle": "Bodoni Moda · Бордовый"
+      },
+      "botanical": {
+        "label": "Ботаническая элегантность",
+        "subtitle": "Cormorant Garamond · Эвкалипт"
+      },
+      "gala": {
+        "label": "Гала в стиле ар-деко",
+        "subtitle": "Poiret One · Ночной синий"
+      },
+      "modern-nikah": {
+        "label": "Минималистичная регистрация",
+        "subtitle": "DM Sans · Оливковый"
+      }
+    }
+  },
+  "animations": {
+    "title": "Анимация и переходы",
+    "panelTitle": "Эффекты переходов",
+    "dialogAria": "Настройки эффектов перехода",
+    "closePanelAria": "Закрыть панель анимации",
+    "replayAria": "Повторить эффект перехода",
+    "replayLabel": "Повторить",
+    "effect": "Эффект перехода",
+    "direction": "Направление",
+    "intensity": "Интенсивность",
+    "intensityAria": "Интенсивность перехода",
+    "intensityPresets": {
+      "light": "Лёгкая",
+      "medium": "Средняя",
+      "strong": "Сильная"
+    },
+    "speed": "Скорость",
+    "speedCustomToggle": "Своя",
+    "speedPresetToggle": "Готовый выбор",
+    "speedMultiplierLabel": "Множитель длительности перехода",
+    "speedMultiplierValue": "{{value}}× (медленно)",
+    "speedSliderAria": "Пользовательская скорость перехода",
+    "speedFastEnd": "Быстро",
+    "speedVerySlowEnd": "Очень медленно",
+    "speedOptions": {
+      "slow": "Медленно",
+      "normal": "Обычно",
+      "normalMedium": "Средне",
+      "fast": "Быстро"
+    },
+    "directions": {
+      "left": "Влево",
+      "right": "Вправо",
+      "up": "Вверх",
+      "down": "Вниз"
+    },
+    "reverse": "Воспроизвести обратно",
+    "reverseLabel": "Обратить направление перехода",
+    "fullScreenPreview": "Полноэкранный предпросмотр",
+    "resetAnimation": "Сбросить анимацию",
+    "addons": "Верхние эффекты",
+    "addonItems": {
+      "none": "Нет",
+      "sparkles": "Сияние",
+      "petals": "Лепестки",
+      "butterflies": "Бабочки",
+      "confetti": "Конфетти"
+    },
+    "groups": {
+      "basic": "Базовые и профессиональные",
+      "motion": "Динамичные",
+      "cinematic": "Кинематографичные",
+      "creative": "Креативные и современные"
+    },
+    "transitions": {
+      "smooth-dissolve": {
+        "label": "Плавное растворение",
+        "description": "Мягкое и бархатистое смешивание"
+      },
+      "fade": {
+        "label": "Затухание",
+        "description": "Плавное появление и исчезновение"
+      },
+      "dip-black": {
+        "label": "Через чёрный",
+        "description": "Кинематографичный переход через чёрный"
+      },
+      "dip-white": {
+        "label": "Через белый",
+        "description": "Светлый переход через белый"
+      },
+      "cut": {
+        "label": "Склейка",
+        "description": "Мгновенная прямая смена"
+      },
+      "slide": {
+        "label": "Сдвиг",
+        "description": "Направленное вытеснение"
+      },
+      "swipe": {
+        "label": "Шторка",
+        "description": "Тонкое скольжение шторки"
+      },
+      "zoom-in": {
+        "label": "Приближение",
+        "description": "Плавное появление с приближением"
+      },
+      "zoom-out": {
+        "label": "Отдаление",
+        "description": "Плавная посадка от широкого плана к центру"
+      },
+      "whip-pan": {
+        "label": "Быстрая панорама",
+        "description": "Энергичное движение камеры"
+      },
+      "spin": {
+        "label": "Вращение",
+        "description": "Изящное появление с поворотом"
+      },
+      "glide": {
+        "label": "Скольжение",
+        "description": "Шёлковое плавное скольжение"
+      },
+      "blur": {
+        "label": "Размытие",
+        "description": "Оптический эффект фокусировки"
+      },
+      "light-leak": {
+        "label": "Световая засветка",
+        "description": "Тёплая золотистая засветка"
+      },
+      "lens-flare": {
+        "label": "Блик объектива",
+        "description": "Кинематографичный блик оптики"
+      },
+      "film-burn": {
+        "label": "Прожиг плёнки",
+        "description": "Ностальгический тёплый кинопереход"
+      },
+      "circular-wipe": {
+        "label": "Круговое открытие",
+        "description": "Раскрытие кругом из центра"
+      },
+      "shape-wipe": {
+        "label": "Геометрическая маска",
+        "description": "Переход с ромбовидной маской"
+      },
+      "morph": {
+        "label": "Плавная трансформация",
+        "description": "Мягкая смена формы и фокуса"
+      },
+      "parallax": {
+        "label": "Глубина",
+        "description": "Многослойный переход с перспективой"
+      }
+    }
+  },
+  "editor": {
+    "sectionAria": "Студия редактирования и живого предпросмотра",
+    "storyEdit": "Редактор историй",
+    "storyEditTitle": "Редактировать касанием в стиле историй",
+    "fullScreenPreview": "Полноэкранный предпросмотр",
+    "fullScreenPreviewTitle": "Предпросмотр на телефоне в полноэкранном режиме",
+    "speedGroupAria": "Скорость эффекта перехода",
+    "animationButton": "Анимация",
+    "deviceTabsAria": "Размер экрана предпросмотра",
+    "fullScreenOpenPlaceholder": "Открыт полноэкранный предпросмотр",
+    "downloadShare": "Экспортировать / Поделиться",
+    "chooseTemplate": "Выбрать этот шаблон",
+    "fullScreenDialogAria": "Полноэкранный предпросмотр: {{name}}",
+    "backToEditing": "Вернуться к редактированию"
+  },
+  "storyEditor": {
+    "title": "Редактирование касанием",
+    "dialogAria": "Редактор историй",
+    "closeAria": "Закрыть редактор",
+    "tapHint": "Нажмите, чтобы изменить",
+    "done": "Готово",
+    "cancel": "Отмена",
+    "confirm": "ОК",
+    "replay": "Повторить",
+    "musicButton": "Загрузить музыку",
+    "musicInputAria": "Загрузите свою музыку",
+    "musicPanelTitle": "Фоновая музыка ({{count}} готовых мелодий)",
+    "musicPanelTitle_one": "Фоновая музыка ({{count}} готовая мелодия)",
+    "musicPanelTitle_few": "Фоновая музыка ({{count}} готовые мелодии)",
+    "musicPanelTitle_many": "Фоновая музыка ({{count}} готовых мелодий)",
+    "musicPanelTitle_other": "Фоновая музыка ({{count}} готовой мелодии)",
+    "soundOff": "Выкл.",
+    "soundOn": "Воспроизвести",
+    "seeAllCount": "Показать все ({{count}})",
+    "allCount": "Все ({{count}})",
+    "accentColor": "Акцентный цвет",
+    "backgroundColor": "Цвет фона",
+    "previewAnimation": "Предпросмотр анимации",
+    "downloadShare": "Экспортировать / Поделиться",
+    "addCountdown": "+ Добавить обратный отсчёт",
+    "showCountdownTitle": "Показать обратный отсчёт",
+    "hideCountdownTitle": "Скрыть обратный отсчёт",
+    "countdownShown": "Обратный отсчёт включён.",
+    "countdownHidden": "Обратный отсчёт скрыт.",
+    "photoAdded": "Ваша фотография добавлена в приглашение.",
+    "photoRemoved": "Фотография удалена.",
+    "emptyHints": {
+      "names": "Введите имена",
+      "subtitle": "Нажмите, чтобы добавить текст приглашения...",
+      "date": "Добавить дату",
+      "time": "Добавить время",
+      "venue": "Добавить место и адрес"
+    },
+    "fields": {
+      "names": {
+        "label": "Имена",
+        "placeholder": "Elif & Mert"
+      },
+      "subtitle": {
+        "label": "Текст приглашения",
+        "placeholder": "Введите текст приглашения..."
+      },
+      "date": {
+        "label": "Дата",
+        "placeholder": "19 июня 2027"
+      },
+      "time": {
+        "label": "День и время",
+        "placeholder": "Суббота 19:30"
+      },
+      "venue": {
+        "label": "Место и адрес",
+        "placeholder": "Название места — Город"
+      }
+    },
+    "tools": {
+      "fontAria": "Выбрать шрифт",
+      "fontTitle": "Шрифт",
+      "colorAria": "Выбрать цвет",
+      "colorTitle": "Цвета",
+      "effectAria": "Выбрать эффект",
+      "effectTitle": "Эффекты",
+      "musicAria": "Выбрать музыку",
+      "musicTitle": "Музыка",
+      "animationAria": "Эффекты переходов",
+      "animationTitle": "Анимация",
+      "photoAria": "Загрузить фото",
+      "photoTitle": "Загрузить фото",
+      "removePhotoAria": "Удалить фото",
+      "removePhotoTitle": "Удалить фото"
+    }
+  }
+}

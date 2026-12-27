@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
   Clock,
@@ -11,7 +12,9 @@ import {
   X,
 } from 'lucide-react';
 import { EVENT_CATEGORIES, type EventCategory, type TemplateId } from '../types/invitation';
+import { getLocalizedCategoryLabel } from '../i18n/catalogLabels';
 import { TemplateShowcaseCarousel } from './TemplateShowcaseCarousel';
+import { renderBidiText } from '../utils/bidi';
 
 type InfoModalId = 'about' | 'privacy' | 'kvkk' | 'terms';
 
@@ -22,141 +25,39 @@ interface SiteFooterProps {
 
 const PHONE_DISPLAY = '+90 541 283 18 74';
 const PHONE_HREF = 'tel:+905412831874';
-const WHATSAPP_URL =
-  'https://wa.me/905412831874?text=' +
-  encodeURIComponent('Merhaba Davetname, dijital davetiye hakkında bilgi almak istiyorum.');
+const WHATSAPP_NUMBER = '905412831874';
 const ADDRESS_DISPLAY = 'Edremit / Balıkesir';
 
-const FEATURES = [
-  {
-    icon: Sparkles,
-    title: 'Sinematik Açılışlar',
-    description:
-      'Mühür erimesi, ipek kurdele çözülmesi, perde ve tül animasyonlarıyla film gibi başlayan davet deneyimi.',
-  },
-  {
-    icon: Clock,
-    title: 'Canlı Geri Sayım',
-    description:
-      'Büyük güne kalan gün, saat, dakika ve saniyeyi misafirlerinizin ekranında anlık olarak gösteren zarif sayaç.',
-  },
-  {
-    icon: MapPin,
-    title: 'Mekân & Yol Tarifi',
-    description:
-      'Google, Apple ve Yandex Haritalar üzerinden tek dokunuşla etkinlik mekânına doğrudan yol tarifi ve adres kopyalama.',
-  },
-  {
-    icon: Music,
-    title: 'Müzik & Geçiş Stüdyosu',
-    description:
-      'Romantik ve eğlenceli fon müzikleri, 18 Türkçe yazı tipi ve özelleştirilebilir hız/yoğunlukta geçiş efektleri.',
-  },
-  {
-    icon: Share2,
-    title: 'Tek Linkle Paylaşım',
-    description:
-      'Uygulama indirmeden WhatsApp üzerinden gönderilebilen kısa bağlantı, indirilebilir görsel (PNG) ve takvim dosyası.',
-  },
-  {
-    icon: MessageCircle,
-    title: 'Kişiye Özel Tasarım',
-    description:
-      'Hikaye tarzında dokunarak düzenleme, Kişiye Özel şablonlara fotoğraf yükleme ve isimlerden otomatik monogram mührü.',
-  },
-];
+const FEATURE_ITEMS = [
+  { key: 'cinematic', icon: Sparkles },
+  { key: 'countdown', icon: Clock },
+  { key: 'maps', icon: MapPin },
+  { key: 'studio', icon: Music },
+  { key: 'sharing', icon: Share2 },
+  { key: 'custom', icon: MessageCircle },
+] as const;
 
-const HOW_IT_WORKS = [
-  {
-    step: '01',
-    title: 'Şablonunu Seç',
-    description:
-      'Düğün, nikah, baby shower, doğum günü veya kişiye özel fotoğraflı koleksiyonlardan tarzına en yakın tasarımı aç.',
-  },
-  {
-    step: '02',
-    title: 'Kendi Hikayene Uyarla',
-    description:
-      'İsimleri, tarih ve mekân bilgilerini, yazı tipini, renkleri, fon müziğini ve geçiş animasyonunu saniyeler içinde düzenle.',
-  },
-  {
-    step: '03',
-    title: 'Tek Linkle Paylaş',
-    description:
-      'Kısa bağlantı, WhatsApp, indirilebilir görsel (PNG) ve takvim dosyasıyla (.ics) davetlilerine zarif bir açılış deneyimi sun.',
-  },
-];
+const HOW_IT_WORKS_STEPS = [
+  { step: '01', key: 'select' },
+  { step: '02', key: 'customize' },
+  { step: '03', key: 'share' },
+] as const;
 
-const FAQ_ITEMS = [
-  {
-    q: 'Davetiyeyi nasıl hazırlayıp paylaşabilirim?',
-    a: 'Katalogdan beğendiğiniz şablonu seçip bilgilerinizi, müziğinizi ve geçiş animasyonunuzu düzenleyin. Ardından “İndir / Paylaş” menüsünden kısa bağlantı oluşturarak WhatsApp üzerinden tek dokunuşla gönderebilirsiniz.',
-  },
-  {
-    q: 'Davetlilerin uygulama indirmesi gerekiyor mu?',
-    a: 'Hayır. Paylaştığınız kısa bağlantı tüm telefon, tablet ve bilgisayarlarda doğrudan tarayıcı üzerinden uygulama gerektirmeden açılır.',
-  },
-  {
-    q: 'Siteden doğrudan online satış veya ödeme yapılıyor mu?',
-    a: 'Şu anda sitemiz üzerinden online satış ve ödeme alınmamaktadır. Tüm tasarımları özgürce inceleyebilir, kişiselleştirebilir ve özel tasarım talepleriniz için WhatsApp hattımızdan bize ulaşabilirsiniz.',
-  },
-  {
-    q: 'Kişiye özel fotoğraf yükleyebilir miyim?',
-    a: 'Evet. “Kişiye Özel” kategorisindeki şablonlarda kendi fotoğrafınızı yükleyebilirsiniz; fotoğrafınız açılış animasyonunun ardından son davetiye sayfasında yer alır.',
-  },
-  {
-    q: 'Müzik, yazı tipi ve geçiş animasyonlarını değiştirebilir miyim?',
-    a: 'Evet. Romantik ve eğlenceli fon müzikleri arasından seçim yapabilir, Türkçe karakter destekli 18 farklı yazı tipi ve Canva tarzı geçiş animasyonu paneliyle hız ve yoğunluğu kendiniz belirleyebilirsiniz.',
-  },
-  {
-    q: 'Konum ve yol tarifi özelliği nasıl çalışır?',
-    a: 'Paylaşılan davetiyede sol üstteki “Seçenekler” menüsünden davetliler tek dokunuşla adresi kopyalayabilir veya Google, Apple ve Yandex Haritalar üzerinden mekâna yol tarifi alabilir.',
-  },
-];
+const FAQ_KEYS = [
+  'prepare',
+  'noApp',
+  'onlineSales',
+  'customPhoto',
+  'customize',
+  'directions',
+] as const;
 
-const INFO_CONTENT: Record<
-  InfoModalId,
-  { title: string; subtitle: string; paragraphs: string[] }
-> = {
-  about: {
-    title: 'Hakkımızda',
-    subtitle: 'Davetname · Edremit / Balıkesir',
-    paragraphs: [
-      'Davetname, en özel günleriniz için sinematik açılışlara, zarif tipografiye ve akıcı animasyonlara sahip dijital davetiyeler hazırlamanızı sağlayan modern bir tasarım platformudur.',
-      'Düğün, nikah, baby shower, doğum günü ve kişiye özel fotoğraflı şablonlarımız; kâğıt israfı olmadan tüm cihazlarda zahmetsizce açılabilecek şekilde tasarlanır.',
-      'Şu an platformumuz üzerinden online satış yapılmamaktadır. Tasarımlarımızla ilgili sorularınız ve özel talepleriniz için Edremit / Balıkesir merkezli ekibimize +90 541 283 18 74 numaralı telefon ve WhatsApp hattımızdan ulaşabilirsiniz.',
-    ],
-  },
-  privacy: {
-    title: 'Gizlilik Politikası',
-    subtitle: 'Verileriniz ve güvenliğiniz hakkında',
-    paragraphs: [
-      'Davetname’de düzenlediğiniz taslak bilgiler öncelikle kendi tarayıcınızda saklanır; siz paylaşım bağlantısı oluşturmayı seçmediğiniz sürece dışarıya aktarılmaz.',
-      'Kısa davetiye bağlantısı oluşturduğunuzda yalnızca davetiyenin misafirlerinize gösterilmesi için gerekli olan etkinlik bilgileri (isimler, tarih, saat, mekân, seçilen tema/müzik ve varsa kişiye özel fotoğraf) paylaşım kaydına eklenir.',
-      'Online satış veya kredi kartı ödemesi alınmadığından sitemizde herhangi bir ödeme ya da kart bilgisi toplanmamaktadır. İletişim ve destek talepleriniz için +90 541 283 18 74 numaralı hattımızdan bize ulaşabilirsiniz.',
-    ],
-  },
-  kvkk: {
-    title: 'KVKK Aydınlatma Metni',
-    subtitle: '6698 Sayılı Kişisel Verilerin Korunması Kanunu kapsamında',
-    paragraphs: [
-      'Veri Sorumlusu olarak Davetname (Edremit / Balıkesir), kullanıcı gizliliğine ve 6698 sayılı KVKK hükümlerine uygun hareket etmeyi esas alır.',
-      'Paylaşım bağlantısı oluşturulurken girdiğiniz etkinlik bilgileri ve görseller yalnızca talep ettiğiniz dijital davetiye önizleme ve paylaşım hizmetinin sunulması amacıyla işlenir.',
-      'KVKK kapsamındaki bilgi alma, düzeltme veya silme talepleriniz için +90 541 283 18 74 numaralı WhatsApp ve telefon hattımız üzerinden bizimle doğrudan iletişime geçebilirsiniz.',
-    ],
-  },
-  terms: {
-    title: 'Kullanım Koşulları',
-    subtitle: 'Davetname kullanım esasları',
-    paragraphs: [
-      'Davetname üzerinde yer alan şablon tasarımları kişisel etkinliklerinizin dijital davetiyelerini hazırlamanız ve paylaşmanız için sunulmaktadır.',
-      'Sitemiz üzerinden şu anda doğrudan online satış, abonelik veya ödeme işlemi gerçekleştirilmemektedir. Paylaştığınız davetiye içeriklerinde yer alan metin ve fotoğrafların kullanım hakkının tarafınıza ait olduğunu beyan etmiş sayılırsınız.',
-      'Platformdaki tüm görsel ve yazılı tasarımların izinsiz ticari kopyalanması veya yeniden dağıtılması uygun değildir. Sorularınız için +90 541 283 18 74 üzerinden bize ulaşabilirsiniz.',
-    ],
-  },
-};
+const MODAL_PARAGRAPH_KEYS = ['p1', 'p2', 'p3'] as const;
 
 export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterProps) {
+  const { t } = useTranslation('footer');
+  const { t: tCommon } = useTranslation('common');
+  const { t: tCatalog } = useTranslation('catalog');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [activeInfoModal, setActiveInfoModal] = useState<InfoModalId | null>(null);
 
@@ -178,7 +79,19 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const modalData = activeInfoModal ? INFO_CONTENT[activeInfoModal] : null;
+  const whatsappUrl =
+    `https://wa.me/${WHATSAPP_NUMBER}?text=` +
+    encodeURIComponent(t('contact.whatsappMessage'));
+
+  const modalData = activeInfoModal
+    ? {
+        title: t(`modals.${activeInfoModal}.title`),
+        subtitle: t(`modals.${activeInfoModal}.subtitle`),
+        paragraphs: MODAL_PARAGRAPH_KEYS.map((pKey) =>
+          t(`modals.${activeInfoModal}.paragraphs.${pKey}`)
+        ),
+      }
+    : null;
 
   return (
     <div className="mt-12 w-full sm:mt-16">
@@ -191,40 +104,36 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
         <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 sm:py-16 lg:px-10">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#8E7342] uppercase">
-              Neden Davetname?
+              {renderBidiText(t('features.eyebrow'))}
             </p>
             <h2
               id="ozellikler-baslik"
               className="mt-2 font-serif text-3xl font-medium leading-tight text-[#1A1613] sm:text-[40px]"
             >
-              Kâğıt davetiyenin zarafeti, dijitalin hızıyla
+              {t('features.title')}
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-[#675E53] sm:text-[13.5px]">
-              Sade bir bağlantıdan fazlası: her detayı özenle düşünülmüş, tüm cihazlarda
-              akıcı çalışan modern bir davetiye deneyimi.
+              {t('features.subtitle')}
             </p>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {FEATURES.map((feat) => {
-              const Icon = feat.icon;
-              return (
-                <div
-                  key={feat.title}
-                  className="flex flex-col rounded-2xl border border-[#EFEAE0] bg-[#FAF8F4] p-6 transition-all duration-300 hover:border-[#D4C5AA] hover:bg-white hover:shadow-[0_16px_36px_-26px_rgba(26,22,19,0.22)]"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5DAC6] bg-white text-[#8E7342] shadow-xs">
-                    <Icon className="h-[18px] w-[18px]" />
-                  </span>
-                  <h3 className="mt-4 font-serif text-[22px] font-medium leading-snug text-[#1A1613]">
-                    {feat.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#635A4F] sm:text-[12.5px]">
-                    {feat.description}
-                  </p>
-                </div>
-              );
-            })}
+            {FEATURE_ITEMS.map(({ key, icon: Icon }) => (
+              <div
+                key={key}
+                className="flex flex-col rounded-2xl border border-[#EFEAE0] bg-[#FAF8F4] p-6 transition-all duration-300 hover:border-[#D4C5AA] hover:bg-white hover:shadow-[0_16px_36px_-26px_rgba(26,22,19,0.22)]"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5DAC6] bg-white text-[#8E7342] shadow-xs">
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <h3 className="mt-4 font-serif text-[22px] font-medium leading-snug text-[#1A1613]">
+                  {t(`features.items.${key}.title`)}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#635A4F] sm:text-[12.5px]">
+                  {renderBidiText(t(`features.items.${key}.description`))}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -238,30 +147,30 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
         <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 sm:py-16 lg:px-10">
           <div className="mx-auto max-w-xl text-center">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#8E7342] uppercase">
-              Nasıl Çalışır?
+              {t('howItWorks.eyebrow')}
             </p>
             <h2
               id="nasil-calisir-baslik"
               className="mt-2 font-serif text-3xl font-medium leading-tight text-[#171513] sm:text-[38px]"
             >
-              Üç zarif adımda davetiyeniz hazır
+              {t('howItWorks.title')}
             </h2>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
-            {HOW_IT_WORKS.map((item) => (
+            {HOW_IT_WORKS_STEPS.map(({ step, key }) => (
               <div
-                key={item.step}
+                key={step}
                 className="flex flex-col rounded-2xl border border-[#E6E0D6] bg-white p-6 shadow-[0_14px_34px_-28px_rgba(23,21,19,0.22)] transition-transform duration-300 hover:-translate-y-0.5"
               >
                 <span className="font-serif text-3xl font-medium leading-none text-[#B4945B]">
-                  {item.step}
+                  <bdi dir="ltr">{step}</bdi>
                 </span>
                 <h3 className="mt-4 font-serif text-2xl font-medium text-[#171513]">
-                  {item.title}
+                  {t(`howItWorks.steps.${key}.title`)}
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#625A50] sm:text-[13px]">
-                  {item.description}
+                  {renderBidiText(t(`howItWorks.steps.${key}.description`))}
                 </p>
               </div>
             ))}
@@ -278,29 +187,29 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
         <div className="mx-auto max-w-[920px] px-4 py-14 sm:px-6 sm:py-16 lg:px-10">
           <div className="text-center">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#8E7342] uppercase">
-              Merak Edilenler
+              {t('faq.eyebrow')}
             </p>
             <h2
               id="sss-baslik"
               className="mt-2 font-serif text-3xl font-medium leading-tight text-[#171513] sm:text-[38px]"
             >
-              Sıkça Sorulan Sorular
+              {t('faq.title')}
             </h2>
           </div>
 
           <div className="mt-9 divide-y divide-[#E2DBD0] overflow-hidden rounded-2xl border border-[#E2DBD0] bg-white shadow-[0_14px_34px_-28px_rgba(23,21,19,0.18)]">
-            {FAQ_ITEMS.map((item, idx) => {
+            {FAQ_KEYS.map((faqKey, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
-                <div key={item.q}>
+                <div key={faqKey}>
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="flex min-h-[58px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#FAF8F4] sm:px-6"
+                    className="flex min-h-[58px] w-full items-center justify-between gap-4 px-5 py-4 text-start transition-colors hover:bg-[#FAF8F4] sm:px-6"
                   >
                     <span className="text-[13.5px] font-medium text-[#171513] sm:text-sm">
-                      {item.q}
+                      {t(`faq.items.${faqKey}.q`)}
                     </span>
                     <ChevronDown
                       className={`h-4 w-4 shrink-0 text-[#8E7342] transition-transform duration-200 ${
@@ -310,7 +219,7 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
                   </button>
                   {isOpen && (
                     <div className="px-5 pb-5 pt-0 text-xs leading-relaxed text-[#625A50] sm:px-6 sm:text-[13px] animate-fade-in-soft">
-                      {item.a}
+                      {t(`faq.items.${faqKey}.a`)}
                     </div>
                   )}
                 </div>
@@ -336,30 +245,29 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
             <div className="lg:col-span-4">
               <div className="inline-flex items-center gap-2">
                 <span className="font-serif text-[32px] font-medium leading-none tracking-[0.04em] text-[#171513]">
-                  Davetname
+                  <bdi dir="ltr">{tCommon('brand')}</bdi>
                 </span>
               </div>
               <div className="mt-3 h-px w-12 bg-[#8E7342]/75" />
               <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#5B5247] sm:text-[13px]">
-                Düğün, nikah, baby shower, doğum günü ve kişiye özel kutlamalar için
-                sinematik, zarif ve akıcı dijital davetiyeler.
+                {t('brand.description')}
               </p>
 
               <a
-                href={WHATSAPP_URL}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#171513] px-5 py-2.5 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#2E2822]"
               >
                 <MessageCircle className="h-4 w-4 shrink-0 text-[#DFC48D]" />
-                <span>WhatsApp&apos;tan Bize Ulaşın</span>
+                <span>{t('contact.whatsappButton')}</span>
               </a>
             </div>
 
             {/* Categories Column */}
             <div className="lg:col-span-2">
               <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#8E7342] uppercase">
-                Koleksiyonlar
+                {t('columns.collections')}
               </h3>
               <ul className="mt-4 space-y-2.5">
                 {EVENT_CATEGORIES.map((cat) => (
@@ -367,9 +275,9 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
                     <button
                       type="button"
                       onClick={() => onSelectCategory(cat.id)}
-                      className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
+                      className="text-start text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                     >
-                      {cat.label}
+                      {getLocalizedCategoryLabel(tCatalog, cat.id)}
                     </button>
                   </li>
                 ))}
@@ -379,61 +287,61 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
             {/* Quick Links & Legal Column (No e-commerce/sales contracts) */}
             <div className="lg:col-span-3">
               <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#8E7342] uppercase">
-                Bilgi & Kurumsal
+                {t('columns.info')}
               </h3>
               <ul className="mt-4 space-y-2.5">
                 <li>
                   <button
                     type="button"
                     onClick={() => scrollToSection('nasil-calisir')}
-                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
+                    className="text-start text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
-                    Nasıl Çalışır?
+                    {t('nav.howItWorks')}
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
                     onClick={() => scrollToSection('sss')}
-                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
+                    className="text-start text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
-                    Sıkça Sorulan Sorular
+                    {t('nav.faq')}
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
                     onClick={() => setActiveInfoModal('about')}
-                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
+                    className="text-start text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
-                    Hakkımızda
+                    {t('nav.about')}
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
                     onClick={() => setActiveInfoModal('kvkk')}
-                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
+                    className="text-start text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
-                    KVKK Aydınlatma Metni
+                    {renderBidiText(t('nav.kvkk'))}
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
                     onClick={() => setActiveInfoModal('privacy')}
-                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
+                    className="text-start text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
-                    Gizlilik Politikası
+                    {t('nav.privacy')}
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
                     onClick={() => setActiveInfoModal('terms')}
-                    className="text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
+                    className="text-start text-xs text-[#4F463C] transition-colors hover:text-[#171513]"
                   >
-                    Kullanım Koşulları
+                    {t('nav.terms')}
                   </button>
                 </li>
               </ul>
@@ -442,7 +350,7 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
             {/* Contact Column */}
             <div className="lg:col-span-3">
               <h3 className="text-[11px] font-semibold tracking-[0.16em] text-[#8E7342] uppercase">
-                İletişim
+                {t('columns.contact')}
               </h3>
               <ul className="mt-4 space-y-3.5 text-xs text-[#4F463C]">
                 <li>
@@ -455,16 +363,16 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
                     </span>
                     <span>
                       <span className="block font-medium text-[#171513] group-hover:text-[#8E7342] tabular-nums">
-                        {PHONE_DISPLAY}
+                        <bdi dir="ltr">{PHONE_DISPLAY}</bdi>
                       </span>
-                      <span className="text-[11px] text-[#726759]">Telefon & Destek</span>
+                      <span className="text-[11px] text-[#726759]">{t('contact.phoneLabel')}</span>
                     </span>
                   </a>
                 </li>
 
                 <li>
                   <a
-                    href={WHATSAPP_URL}
+                    href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group flex items-start gap-2.5 transition-colors hover:text-[#171513]"
@@ -474,9 +382,9 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
                     </span>
                     <span>
                       <span className="block font-medium text-[#171513] group-hover:text-[#8E7342] tabular-nums">
-                        {PHONE_DISPLAY}
+                        <bdi dir="ltr">{PHONE_DISPLAY}</bdi>
                       </span>
-                      <span className="text-[11px] text-[#726759]">WhatsApp Hattı</span>
+                      <span className="text-[11px] text-[#726759]">{t('contact.whatsappLabel')}</span>
                     </span>
                   </a>
                 </li>
@@ -487,53 +395,58 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
                   </span>
                   <span>
                     <span className="block font-medium text-[#171513]">
-                      {ADDRESS_DISPLAY}
+                      <bdi dir="ltr">{ADDRESS_DISPLAY}</bdi>
                     </span>
-                    <span className="text-[11px] text-[#726759]">Türkiye</span>
+                    <span className="text-[11px] text-[#726759]">{t('contact.country')}</span>
                   </span>
                 </li>
               </ul>
 
               <p className="mt-4 inline-flex items-start gap-2 rounded-xl border border-[#D9CDBA] bg-[#FAF8F4]/85 px-3 py-2.5 text-[11px] leading-relaxed text-[#5D5348]">
                 <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8E7342]" />
-                <span>
-                  Şu an siteden online satış yapılmamaktadır; bilgi ve özel tasarım talepleriniz için WhatsApp&apos;tan yazabilirsiniz.
-                </span>
+                <span>{t('contact.notice')}</span>
               </p>
             </div>
           </div>
 
           {/* Bottom Copyright Bar */}
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#D6C9B7] pt-6 text-[11px] text-[#6C6154] sm:flex-row">
-            <p>© {new Date().getFullYear()} Davetname · {ADDRESS_DISPLAY}. Tüm hakları saklıdır.</p>
+            <p className="text-center sm:text-start">
+              {renderBidiText(
+                t('contact.copyright', {
+                  year: new Date().getFullYear(),
+                  address: ADDRESS_DISPLAY,
+                })
+              )}
+            </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={() => setActiveInfoModal('about')}
                 className="transition-colors hover:text-[#171513]"
               >
-                Hakkımızda
+                {t('links.about')}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveInfoModal('kvkk')}
                 className="transition-colors hover:text-[#171513]"
               >
-                KVKK
+                {t('links.kvkk')}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveInfoModal('privacy')}
                 className="transition-colors hover:text-[#171513]"
               >
-                Gizlilik
+                {t('links.privacy')}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveInfoModal('terms')}
                 className="transition-colors hover:text-[#171513]"
               >
-                Koşullar
+                {t('links.terms')}
               </button>
             </div>
           </div>
@@ -556,14 +469,14 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
             <div className="flex items-start justify-between gap-3 border-b border-[#E7E1D7] px-5 py-4 sm:px-6">
               <div>
                 <h2 className="font-serif text-2xl font-medium leading-tight text-[#171513]">
-                  {modalData.title}
+                  {renderBidiText(modalData.title)}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#7D7466]">{modalData.subtitle}</p>
+                <p className="mt-0.5 text-xs text-[#7D7466]">{renderBidiText(modalData.subtitle)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveInfoModal(null)}
-                aria-label="Kapat"
+                aria-label={tCommon('actions.close')}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DFD8CC] bg-white text-[#171513] transition-colors hover:bg-[#F2EDE5]"
               >
                 <X className="h-4 w-4" />
@@ -572,22 +485,22 @@ export function SiteFooter({ onSelectCategory, onSelectTemplate }: SiteFooterPro
 
             <div className="preview-scroll flex-1 space-y-3.5 overflow-y-auto px-5 py-5 text-[13px] leading-relaxed text-[#433D35] sm:px-6">
               {modalData.paragraphs.map((text, idx) => (
-                <p key={idx}>{text}</p>
+                <p key={idx}>{renderBidiText(text)}</p>
               ))}
 
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E7E1D7] pt-4 text-xs text-[#6B6358]">
                 <a
-                  href={WHATSAPP_URL}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#171513] px-4 font-medium text-[#FAF7F2] transition-colors hover:bg-[#312C27]"
                 >
                   <MessageCircle className="h-3.5 w-3.5 text-[#DFC48D]" />
-                  <span>{PHONE_DISPLAY}</span>
+                  <bdi dir="ltr">{PHONE_DISPLAY}</bdi>
                 </a>
                 <span className="inline-flex items-center gap-1 px-2 text-[#6B6358]">
                   <MapPin className="h-3.5 w-3.5 text-[#8E7342]" />
-                  <span>{ADDRESS_DISPLAY}</span>
+                  <bdi dir="ltr">{ADDRESS_DISPLAY}</bdi>
                 </span>
               </div>
             </div>

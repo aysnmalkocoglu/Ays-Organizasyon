@@ -1,13 +1,13 @@
 import {
   ADDON_OPTIONS,
   FONT_OPTIONS,
-  getInvitationHeading,
   MUSIC_TRACKS,
   TEMPLATES,
   TRANSITION_OPTIONS,
   type AnimationAddonId,
   type InvitationData,
   type InvitationFontId,
+  type InvitationLocale,
   type MusicTrackId,
   type SplitSideChoice,
   type TemplateDefinition,
@@ -15,22 +15,38 @@ import {
   type TransitionDirection,
   type TransitionEffectId,
 } from '../types/invitation';
+import {
+  formatInvitationMessage,
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationLocale,
+  type CalendarDate,
+  type ClockTime,
+  type InvitationEventTypeKey,
+} from '../i18n/invitation';
+import {
+  resolveCountdownTarget,
+  type CountdownTargetFailureReason,
+} from './countdown';
+import {
+  HEX_COLOR_RE,
+  isSafePublicHttpsUrl,
+  MAX_PHOTO_DATA_URL_LENGTH,
+  parseDraftSchemaVersion,
+  parseStrictIsoDate,
+  parseStrictIsoTime24,
+  parseWhitelistedInvitationLocale,
+  PHOTO_DATA_URL_RE,
+  validateIanaTimeZoneStrict,
+} from './sharePayload';
 
 const SHARE_PARAM = 'davet';
-const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const SHORT_PATH_RE = /^\/d\/([a-z0-9]{6,10})\/?$/i;
-const PHOTO_DATA_URL_RE = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-const MAX_PHOTO_DATA_URL_LENGTH = 360_000;
 
 function safeHttpsAudioUrl(val: unknown): string | undefined {
-  if (typeof val !== 'string') return undefined;
-  const trimmed = val.trim();
-  if (!trimmed || trimmed.length > 320) return undefined;
-  try {
-    return new URL(trimmed).protocol === 'https:' ? trimmed : undefined;
-  } catch {
-    return undefined;
-  }
+  return isSafePublicHttpsUrl(val) ? String(val).trim() : undefined;
 }
 
 const VALID_TEMPLATE_IDS = new Set<string>(TEMPLATES.map((t) => t.id));
@@ -39,7 +55,7 @@ const VALID_ADDON_IDS = new Set<string>(ADDON_OPTIONS.map((a) => a.id));
 const VALID_MUSIC_IDS = new Set<string>(MUSIC_TRACKS.map((m) => m.id));
 const VALID_TRANSITION_IDS = new Set<string>(TRANSITION_OPTIONS.map((t) => t.id));
 
-interface SharedPayloadV1 {
+export interface SharedPayloadV1 {
   v: 1;
   t: TemplateId;
   et: string;
@@ -63,6 +79,16 @@ interface SharedPayloadV1 {
   cd?: boolean;
   mu?: string;
   mn?: string;
+  /** Independent invitation language (`tr | en | de | es | it | ar | ru`). */
+  il?: InvitationLocale;
+  /** Exact Gregorian ISO event date (`YYYY-MM-DD`). */
+  ed?: string;
+  /** Exact 24-hour event time (`HH:MM`). */
+  etm?: string;
+  /** Validated IANA event time zone identifier. */
+  tz?: string;
+  /** Schema version (>= 2) distinguishing new timezone-aware records from legacy payloads. */
+  sv?: number;
 }
 
 export interface DecodedSharedInvitation {
@@ -97,7 +123,7 @@ function clampString(value: unknown, fallback: string, maxLen: number): string {
   return value.trim().slice(0, maxLen) || fallback;
 }
 
-function buildPayload(
+export function buildSharedPayload(
   templateId: TemplateId,
   data: InvitationData,
   sideChoice: SplitSideChoice,
@@ -110,6 +136,17 @@ function buildPayload(
     PHOTO_DATA_URL_RE.test(data.customPhoto)
       ? data.customPhoto
       : undefined;
+
+  const safeSchemaVersion = parseDraftSchemaVersion(data.draftSchemaVersion);
+  const safeLocale = parseWhitelistedInvitationLocale(data.invitationLocale);
+  // Keep legacy Turkish payloads bit-for-bit identical (no unnecessary `il` key)
+  // while preserving explicit `il` for non-Turkish invitations and v2+ records.
+  const includeLocale =
+    safeLocale !== undefined &&
+    (safeLocale !== 'tr' || safeSchemaVersion !== undefined);
+  const safeEventDateIso = parseStrictIsoDate(data.eventDateIso);
+  const safeEventTime24 = parseStrictIsoTime24(data.eventTime24);
+  const safeEventTimeZone = validateIanaTimeZoneStrict(data.eventTimeZone);
 
   return {
     v: 1,
@@ -139,11 +176,16 @@ function buildPayload(
           ...(data.customMusicName ? { mn: data.customMusicName.trim().slice(0, 60) } : {}),
         }
       : {}),
+    ...(includeLocale ? { il: safeLocale } : {}),
+    ...(safeEventDateIso ? { ed: safeEventDateIso } : {}),
+    ...(safeEventTime24 ? { etm: safeEventTime24 } : {}),
+    ...(safeEventTimeZone ? { tz: safeEventTimeZone } : {}),
+    ...(safeSchemaVersion !== undefined ? { sv: safeSchemaVersion } : {}),
   };
 }
 
-function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
-  if (!raw || typeof raw !== 'object') return null;
+export function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const parsed = raw as Partial<SharedPayloadV1>;
   if (typeof parsed.t !== 'string' || !VALID_TEMPLATE_IDS.has(parsed.t)) {
     return null;
@@ -202,6 +244,15 @@ function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
   const safeTransitionReverse =
     typeof parsed.tr === 'boolean' ? parsed.tr : undefined;
 
+  // Decode optional multilingual and schedule/timezone fields strictly.
+  // Legacy payloads without `il` keep `invitationLocale` undefined (resolved to 'tr')
+  // and never receive an automatic `eventTimeZone` or `draftSchemaVersion`.
+  const safeLocale = parseWhitelistedInvitationLocale(parsed.il);
+  const safeEventDateIso = parseStrictIsoDate(parsed.ed);
+  const safeEventTime24 = parseStrictIsoTime24(parsed.etm);
+  const safeEventTimeZone = validateIanaTimeZoneStrict(parsed.tz);
+  const safeSchemaVersion = parseDraftSchemaVersion(parsed.sv);
+
   return {
     template,
     data: {
@@ -231,6 +282,11 @@ function parseValidatedPayload(raw: unknown): DecodedSharedInvitation | null {
             useCustomMusic: true,
           }
         : {}),
+      ...(safeLocale ? { invitationLocale: safeLocale } : {}),
+      ...(safeEventDateIso ? { eventDateIso: safeEventDateIso } : {}),
+      ...(safeEventTime24 ? { eventTime24: safeEventTime24 } : {}),
+      ...(safeEventTimeZone ? { eventTimeZone: safeEventTimeZone } : {}),
+      ...(safeSchemaVersion !== undefined ? { draftSchemaVersion: safeSchemaVersion } : {}),
     },
     sideChoice: safeSide,
   };
@@ -251,12 +307,13 @@ export function parseShortCodeFromUrl(
 export function encodeInvitationUrl(
   templateId: TemplateId,
   data: InvitationData,
-  sideChoice: SplitSideChoice
+  sideChoice: SplitSideChoice,
+  origin: string = typeof window !== 'undefined' ? window.location.origin : 'https://aysiva.com'
 ): string {
-  const payload = buildPayload(templateId, data, sideChoice, false);
+  const payload = buildSharedPayload(templateId, data, sideChoice, false);
   const json = JSON.stringify(payload);
   const encoded = bytesToBase64Url(new TextEncoder().encode(json));
-  const url = new URL('/', window.location.origin);
+  const url = new URL('/', origin);
   url.searchParams.set(SHARE_PARAM, encoded);
   return url.toString();
 }
@@ -266,7 +323,7 @@ export async function createShortShareUrl(
   data: InvitationData,
   sideChoice: SplitSideChoice
 ): Promise<string> {
-  const payload = buildPayload(templateId, data, sideChoice);
+  const payload = buildSharedPayload(templateId, data, sideChoice);
   try {
     const res = await fetch('/api/links', {
       method: 'POST',
@@ -321,27 +378,64 @@ export function buildShareTextWithUrl(
   sideChoice: SplitSideChoice,
   shareUrl: string
 ): string {
-  const heading = getInvitationHeading(data.eventType);
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const heading = Object.prototype.hasOwnProperty.call(copy.headings, data.eventType)
+    ? copy.headings[data.eventType as InvitationEventTypeKey]
+    : copy.headings.default;
+
+  const resolvedDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const resolvedTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+
+  const displayDate = resolvedDate.text || data.date.trim() || '-';
+  const displayTime = resolvedTime.text || data.time.trim() || '-';
+
   const lines = [
-    `*${data.names.trim() || 'Davetiye'}*`,
+    `*${data.names.trim() || copy.common.invitationTitleFallback}*`,
     heading,
     '',
     data.subtitle.trim(),
     '',
-    `Tarih: ${data.date.trim() || '-'}`,
-    `Saat: ${data.time.trim() || '-'}`,
-    `Mekân: ${data.venue.trim() || '-'}`,
+    formatInvitationMessage(copy.share.dateLine, { date: displayDate }),
+    formatInvitationMessage(copy.share.timeLine, { time: displayTime }),
+    formatInvitationMessage(copy.share.venueLine, { venue: data.venue.trim() || '-' }),
   ];
 
   if (sideChoice) {
     if (template.splitVariant === 'baby-shower') {
-      lines.push(`Seçim: ${sideChoice === 'left' ? 'Erkek (Mavi Takım)' : 'Kız (Pembe Takım)'}`);
+      const value =
+        sideChoice === 'left'
+          ? copy.sideChoice.babyShower.leftShareValue
+          : copy.sideChoice.babyShower.rightShareValue;
+      lines.push(
+        formatInvitationMessage(copy.share.sideLine, {
+          label: copy.sideChoice.babyShower.sharePrefix,
+          value,
+        })
+      );
     } else if (template.splitVariant === 'wedding-sides') {
-      lines.push(`Taraf: ${sideChoice === 'left' ? 'Erkek Tarafı' : 'Kız Tarafı'}`);
+      const value =
+        sideChoice === 'left'
+          ? copy.sideChoice.wedding.leftLabel
+          : copy.sideChoice.wedding.rightLabel;
+      lines.push(
+        formatInvitationMessage(copy.share.sideLine, {
+          label: copy.sideChoice.wedding.sharePrefix,
+          value,
+        })
+      );
     }
   }
 
-  lines.push('', 'Animasyonlu davetiyeyi açmak için:', shareUrl);
+  lines.push('', copy.share.openAnimatedPrompt, shareUrl);
   return lines.join('\n');
 }
 
@@ -369,69 +463,41 @@ export function slugifyFilename(names: string, eventType: string): string {
   return base || 'davetname-davetiye';
 }
 
-const TURKISH_MONTHS: Record<string, number> = {
-  ocak: 0,
-  subat: 1,
-  şubat: 1,
-  mart: 2,
-  nisan: 3,
-  mayis: 4,
-  mayıs: 4,
-  haziran: 5,
-  temmuz: 6,
-  agustos: 7,
-  ağustos: 7,
-  eylul: 8,
-  eylül: 8,
-  ekim: 9,
-  kasim: 10,
-  kasım: 10,
-  aralik: 11,
-  aralık: 11,
-};
+const ICS_DURATION_MS = 3 * 60 * 60 * 1000;
+const ICS_MAX_LINE_OCTETS = 75;
+const utf8Encoder = new TextEncoder();
 
-function parseEventDateTime(dateStr: string, timeStr: string): Date | null {
-  let day = 0;
-  let month = -1;
-  let year = 0;
-
-  const trimmed = dateStr.trim();
-  const numeric = trimmed.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
-  if (numeric) {
-    day = parseInt(numeric[1], 10);
-    month = parseInt(numeric[2], 10) - 1;
-    year = parseInt(numeric[3], 10);
-    if (year < 100) year += 2000;
-  } else {
-    const lower = trimmed.toLocaleLowerCase('tr-TR');
-    const yearMatch = lower.match(/\b(20\d{2})\b/);
-    const dayMatch = lower.match(/\b([0-3]?\d)\b/);
-    for (const [mName, idx] of Object.entries(TURKISH_MONTHS)) {
-      if (lower.includes(mName)) {
-        month = idx;
-        break;
-      }
-    }
-    if (yearMatch) year = parseInt(yearMatch[1], 10);
-    if (dayMatch) day = parseInt(dayMatch[1], 10);
-  }
-
-  if (!year || month < 0 || month > 11 || !day || day > 31) return null;
-
-  let hour = 19;
-  let minute = 0;
-  const timeMatch = timeStr.match(/([01]?\d|2[0-3])[:.]([0-5]\d)/);
-  if (timeMatch) {
-    hour = parseInt(timeMatch[1], 10);
-    minute = parseInt(timeMatch[2], 10);
-  }
-
-  return new Date(year, month, day, hour, minute, 0);
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
 }
 
-function formatIcsLocal(dt: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+function formatIcsFloatingLocalParts(date: CalendarDate, time: ClockTime): string {
+  return `${String(date.year).padStart(4, '0')}${pad2(date.month)}${pad2(date.day)}T${pad2(time.hour)}${pad2(time.minute)}00`;
+}
+
+function addDurationToFloatingLocal(
+  date: CalendarDate,
+  time: ClockTime,
+  durationMs: number
+): { date: CalendarDate; time: ClockTime } {
+  const shifted = new Date(
+    Date.UTC(date.year, date.month - 1, date.day, time.hour, time.minute, 0) + durationMs
+  );
+  return {
+    date: {
+      year: shifted.getUTCFullYear(),
+      month: shifted.getUTCMonth() + 1,
+      day: shifted.getUTCDate(),
+    },
+    time: {
+      hour: shifted.getUTCHours(),
+      minute: shifted.getUTCMinutes(),
+    },
+  };
+}
+
+function formatIcsUtc(dt: Date): string {
+  return `${String(dt.getUTCFullYear()).padStart(4, '0')}${pad2(dt.getUTCMonth() + 1)}${pad2(dt.getUTCDate())}T${pad2(dt.getUTCHours())}${pad2(dt.getUTCMinutes())}${pad2(dt.getUTCSeconds())}Z`;
 }
 
 function escapeIcsText(value: string): string {
@@ -442,37 +508,166 @@ function escapeIcsText(value: string): string {
     .replace(/\r?\n/g, '\\n');
 }
 
-export function buildCalendarIcs(
+/**
+ * RFC 5545 Section 3.1 UTF-8 octet-safe line folding (max 75 octets per line,
+ * CRLF + single space continuation), never splitting inside multi-byte UTF-8
+ * code points (Turkish, Arabic, Cyrillic, emojis).
+ */
+export function foldIcsLine(line: string): string {
+  if (utf8Encoder.encode(line).length <= ICS_MAX_LINE_OCTETS) {
+    return line;
+  }
+
+  const segments: string[] = [];
+  let current = '';
+  let currentBytes = 0;
+
+  for (const ch of line) {
+    const chBytes = utf8Encoder.encode(ch).length;
+    const limit = segments.length === 0 ? ICS_MAX_LINE_OCTETS : ICS_MAX_LINE_OCTETS - 1;
+    if (currentBytes + chBytes > limit && current.length > 0) {
+      segments.push(current);
+      current = ch;
+      currentBytes = chBytes;
+    } else {
+      current += ch;
+      currentBytes += chBytes;
+    }
+  }
+
+  if (current.length > 0) {
+    segments.push(current);
+  }
+
+  return segments.join('\r\n ');
+}
+
+export type CalendarIcsResult =
+  | {
+      status: 'ready';
+      ics: string;
+      mode: 'zoned-utc' | 'legacy-floating-local';
+      timeZone?: string;
+    }
+  | {
+      status: 'unavailable';
+      reason: CountdownTargetFailureReason;
+    };
+
+export function getCalendarWarningMessage(
+  reason: CountdownTargetFailureReason,
+  invitationLocale?: InvitationLocale
+): string {
+  const copy = getInvitationCopy(resolveInvitationLocale(invitationLocale));
+  if (reason === 'missing-timezone' || reason === 'invalid-timezone') {
+    return copy.calendar.missingTimezoneWarning;
+  }
+  if (reason === 'dst-non-existent' || reason === 'dst-ambiguous') {
+    return copy.calendar.dstWarning;
+  }
+  if (
+    reason === 'missing-date' ||
+    reason === 'invalid-date' ||
+    reason === 'ambiguous-date' ||
+    reason === 'missing-time' ||
+    reason === 'invalid-time' ||
+    reason === 'ambiguous-time'
+  ) {
+    return copy.calendar.invalidDateTimeWarning;
+  }
+  return copy.calendar.failedWarning;
+}
+
+export function buildCalendarIcsResult(
   template: TemplateDefinition,
   data: InvitationData,
   shareUrl: string
-): string | null {
-  const start = parseEventDateTime(data.date, data.time);
-  if (!start) return null;
-  const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-  const title = `${data.names.trim() || template.name} — ${data.eventType}`;
-  const description = [data.subtitle.trim(), shareUrl ? `Davetiye: ${shareUrl}` : '']
+): CalendarIcsResult {
+  const resolved = resolveCountdownTarget({
+    date: data.date,
+    time: data.time,
+    eventDateIso: data.eventDateIso,
+    eventTime24: data.eventTime24,
+    eventTimeZone: data.eventTimeZone,
+    invitationLocale: data.invitationLocale,
+    draftSchemaVersion: data.draftSchemaVersion,
+  });
+
+  if (resolved.status !== 'ready') {
+    return {
+      status: 'unavailable',
+      reason: resolved.reason,
+    };
+  }
+
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const localizedEventType = getLocalizedInvitationEventType(data.eventType, locale);
+
+  const dtStartLine =
+    resolved.mode === 'zoned-utc'
+      ? `DTSTART:${formatIcsUtc(resolved.targetDate)}`
+      : `DTSTART:${formatIcsFloatingLocalParts(resolved.calendarDate, resolved.clockTime)}`;
+
+  const dtEndLine =
+    resolved.mode === 'zoned-utc'
+      ? `DTEND:${formatIcsUtc(new Date(resolved.targetMs + ICS_DURATION_MS))}`
+      : (() => {
+          const endParts = addDurationToFloatingLocal(
+            resolved.calendarDate,
+            resolved.clockTime,
+            ICS_DURATION_MS
+          );
+          return `DTEND:${formatIcsFloatingLocalParts(endParts.date, endParts.time)}`;
+        })();
+
+  const stamp = formatIcsUtc(new Date());
+  const title = formatInvitationMessage(copy.calendar.summary, {
+    names: data.names.trim() || template.name,
+    eventType: localizedEventType,
+  });
+  const description = [
+    data.subtitle.trim(),
+    shareUrl ? formatInvitationMessage(copy.calendar.invitationLinkLine, { url: shareUrl }) : '',
+  ]
     .filter(Boolean)
     .join('\n\n');
 
-  return [
+  const rawLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Davetname//Digital Invitation//TR',
+    `PRODID:-//Davetname//Digital Invitation//${locale.toUpperCase()}`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${Date.now()}@davetname`,
     `DTSTAMP:${stamp}`,
-    `DTSTART:${formatIcsLocal(start)}`,
-    `DTEND:${formatIcsLocal(end)}`,
+    dtStartLine,
+    dtEndLine,
     `SUMMARY:${escapeIcsText(title)}`,
     `LOCATION:${escapeIcsText(data.venue.trim())}`,
     `DESCRIPTION:${escapeIcsText(description)}`,
     'END:VEVENT',
     'END:VCALENDAR',
-  ].join('\r\n');
+  ];
+
+  const ics = `${rawLines.map(foldIcsLine).join('\r\n')}\r\n`;
+
+  return {
+    status: 'ready',
+    ics,
+    mode: resolved.mode,
+    ...(resolved.mode === 'zoned-utc' ? { timeZone: resolved.timeZone } : {}),
+  };
+}
+
+export function buildCalendarIcs(
+  template: TemplateDefinition,
+  data: InvitationData,
+  shareUrl: string
+): string | null {
+  const result = buildCalendarIcsResult(template, data, shareUrl);
+  return result.status === 'ready' ? result.ics : null;
 }
 
 export function triggerFileDownload(blob: Blob, filename: string): void {

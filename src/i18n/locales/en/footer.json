@@ -1,0 +1,151 @@
+{
+  "features": {
+    "eyebrow": "Why Aysiva.com?",
+    "title": "The elegance of paper invitations, at the speed of digital",
+    "subtitle": "More than a simple link: a thoughtfully crafted digital invitation experience that runs smoothly on every device.",
+    "items": {
+      "cinematic": {
+        "title": "Cinematic Openings",
+        "description": "An invitation experience that opens like a film, with melting seals, untying silk ribbons, curtains, and veil animations."
+      },
+      "countdown": {
+        "title": "Live Countdown",
+        "description": "An elegant timer that displays the remaining days, hours, minutes, and seconds to the big day on your guests’ screens."
+      },
+      "maps": {
+        "title": "Venue & Directions",
+        "description": "One-tap directions to the event venue via Google, Apple, and Yandex Maps, plus instant address copying."
+      },
+      "studio": {
+        "title": "Music & Transition Studio",
+        "description": "Romantic and playful background music, 18 Turkish-ready fonts, and transition effects with customizable speed and intensity."
+      },
+      "sharing": {
+        "title": "Single-Link Sharing",
+        "description": "A short shareable link for WhatsApp requiring no app download, plus a downloadable PNG image and calendar file."
+      },
+      "custom": {
+        "title": "Personalized Design",
+        "description": "Tap-to-edit Story Editor, photo upload on Personalized templates, and automatic monogram seals crafted from your initials."
+      }
+    }
+  },
+  "howItWorks": {
+    "eyebrow": "How It Works?",
+    "title": "Your invitation is ready in three graceful steps",
+    "steps": {
+      "select": {
+        "title": "Choose Your Template",
+        "description": "Open the design that best reflects your style from our wedding, civil wedding, baby shower, birthday, or personalized photo collections."
+      },
+      "customize": {
+        "title": "Tailor It to Your Story",
+        "description": "Update names, date, venue details, font, colors, background music, and transition effect in seconds."
+      },
+      "share": {
+        "title": "Share with One Link",
+        "description": "Offer your guests an elegant opening experience via a short link, WhatsApp, downloadable image (PNG), and calendar file (.ics)."
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "Frequently Asked",
+    "title": "Frequently Asked Questions",
+    "items": {
+      "prepare": {
+        "q": "How can I create and share an invitation?",
+        "a": "Choose your favorite template from the catalog, then customize your details, music, and transition effect. Afterward, create a short link from the “Export / Share” menu and send it via WhatsApp with a single tap."
+      },
+      "noApp": {
+        "q": "Do guests need to download an app?",
+        "a": "No. The short link you share opens directly in the browser on phones, tablets, and computers with no app required."
+      },
+      "onlineSales": {
+        "q": "Is online purchasing or payment available directly on the site?",
+        "a": "Online sales and payments are not currently available on our website. You are welcome to browse and personalize all designs freely and reach out on WhatsApp for custom design requests."
+      },
+      "customPhoto": {
+        "q": "Can I upload a personal photo?",
+        "a": "Yes. Templates in the “Personalized” category let you upload your own photo, which appears on the final invitation page after the opening animation."
+      },
+      "customize": {
+        "q": "Can I change the music, font, and transition effects?",
+        "a": "Yes. You can choose from romantic and playful background music, 18 Turkish-ready fonts, and control speed and intensity from the transition effect panel inside the Visual Editing Studio."
+      },
+      "directions": {
+        "q": "How does the location and directions feature work?",
+        "a": "Inside a shared invitation, guests can open the top-left “Options” menu to copy the address with one tap or get directions via Google, Apple, or Yandex Maps."
+      }
+    }
+  },
+  "brand": {
+    "description": "Cinematic, refined, and fluid digital invitations for weddings, civil weddings, baby showers, birthdays, and personalized celebrations."
+  },
+  "columns": {
+    "collections": "Collections",
+    "info": "Info & Legal",
+    "contact": "Contact"
+  },
+  "nav": {
+    "howItWorks": "How It Works?",
+    "faq": "FAQ",
+    "about": "About Us",
+    "kvkk": "KVKK Privacy Notice",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use"
+  },
+  "contact": {
+    "whatsappButton": "Message Us on WhatsApp",
+    "whatsappLabel": "WhatsApp Line",
+    "whatsappMessage": "Hello Aysiva.com, I would like to learn more about digital invitations.",
+    "phoneLabel": "Phone & Support",
+    "country": "Türkiye",
+    "notice": "Online sales are not currently available on the website; feel free to message us on WhatsApp for inquiries and custom design requests.",
+    "copyright": "© {{year}} Aysiva.com · {{address}}. All rights reserved."
+  },
+  "links": {
+    "about": "About Us",
+    "kvkk": "KVKK",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "modals": {
+    "about": {
+      "title": "About Us",
+      "subtitle": "Aysiva.com · Edremit / Balıkesir",
+      "paragraphs": {
+        "p1": "Aysiva.com is a modern design platform that lets you create digital invitations with cinematic openings, refined typography, and fluid animations for your most special occasions.",
+        "p2": "Our wedding, civil wedding, baby shower, birthday, and personalized photo templates are crafted to open effortlessly on every device without paper waste.",
+        "p3": "Online sales are not currently offered through our platform. For questions about our designs or custom requests, you can reach our Edremit / Balıkesir-based team by phone or WhatsApp at +90 541 283 18 74."
+      }
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "subtitle": "About your data and privacy",
+      "paragraphs": {
+        "p1": "Draft details you edit on Aysiva.com are stored primarily in your own browser and are not transmitted externally unless you choose to create a shareable link.",
+        "p2": "When you generate a short invitation link, only the event details required to display the invitation to your guests (names, date, time, venue, selected theme/music, and any uploaded personal photo) are saved with the share record.",
+        "p3": "Because online sales and credit card payments are not processed, no payment or card information is collected on our website. For contact and support inquiries, you can reach us at +90 541 283 18 74."
+      }
+    },
+    "kvkk": {
+      "title": "KVKK Privacy Notice",
+      "subtitle": "Pursuant to Turkish Law No. 6698 on the Protection of Personal Data (KVKK)",
+      "paragraphs": {
+        "p1": "As the Data Controller, Aysiva.com (Edremit / Balıkesir) operates in accordance with user privacy and the provisions of Turkish Law No. 6698 on the Protection of Personal Data (KVKK).",
+        "p2": "Event details and images entered when creating a shareable link are processed solely for the purpose of providing the digital invitation preview and sharing service you requested.",
+        "p3": "For access, rectification, or deletion requests under KVKK, you may contact us directly via our WhatsApp and phone line at +90 541 283 18 74."
+      }
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "subtitle": "Aysiva.com terms and conditions",
+      "paragraphs": {
+        "p1": "Template designs on Aysiva.com are provided for creating and sharing digital invitations for your personal events.",
+        "p2": "Direct online sales, subscriptions, and payment transactions are not currently conducted on our website. You confirm that you hold the right to use any text and photos included in the invitation content you share.",
+        "p3": "Unauthorized commercial copying or redistribution of any visual or written designs on the platform is not permitted. For questions, please reach us at +90 541 283 18 74."
+      }
+    }
+  },
+  "legalStatusNote": "Draft English legal translations are subject to expert legal review prior to publication."
+}

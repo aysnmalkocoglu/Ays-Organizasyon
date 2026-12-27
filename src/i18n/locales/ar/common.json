@@ -1,0 +1,84 @@
+{
+  "brand": "Aysiva.com",
+  "header": {
+    "openCategories": "فتح الفئات",
+    "closeMenu": "إغلاق القائمة",
+    "backToTemplates": "القوالب",
+    "languageSwitcherLabel": "اختيار اللغة: {{language}}",
+    "languageOptionsLabel": "خيارات لغة الواجهة",
+    "selectLanguage": "اختر لغة الواجهة",
+    "selected": "محدد"
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español",
+    "it": "Italiano",
+    "ar": "العربية",
+    "ru": "Русский"
+  },
+  "actions": {
+    "close": "إغلاق",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "reset": "إعادة تعيين",
+    "apply": "تطبيق",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "download": "تنزيل",
+    "share": "مشاركة",
+    "preview": "معاينة",
+    "fullScreen": "ملء الشاشة",
+    "edit": "تحرير",
+    "backHome": "العودة إلى الرئيسية",
+    "understood": "حسنًا"
+  },
+  "status": {
+    "openingInvitation": "جارٍ فتح الدعوة...",
+    "offline": "وضع عدم الاتصال — يتم عرض المسودات المحفوظة.",
+    "pwaInstall": "تثبيت التطبيق"
+  },
+  "pwa": {
+    "install": "تثبيت التطبيق",
+    "addToHomeScreen": "إضافة إلى الشاشة الرئيسية",
+    "iosTitle": "التثبيت على iPhone / iPad",
+    "iosStep1Before": "انقر على أيقونة",
+    "iosStep1Action": "مشاركة",
+    "iosStep1After": "في الشريط السفلي لمتصفح Safari.",
+    "iosStep2Before": "مرر القائمة وانقر على",
+    "iosStep2Action": "إضافة إلى الشاشة الرئيسية",
+    "iosStep2After": ".",
+    "iosStep3Before": "انقر على",
+    "iosStep3Action": "إضافة",
+    "iosStep3After": "في الزاوية العلوية لتشغيل التطبيق."
+  },
+  "devices": {
+    "mobile": "هاتف",
+    "tablet": "جهاز لوحي",
+    "desktop": "سطح المكتب",
+    "web": "الويب"
+  },
+  "speeds": {
+    "slow": "بطيئة",
+    "normal": "عادية",
+    "fast": "سريعة"
+  },
+  "notFound": {
+    "eyebrow": "404 · الصفحة غير موجودة",
+    "title": "تعذر العثور على الصفحة المطلوبة",
+    "description": "قد يكون الرابط غير صحيح أو تم نقله. يمكنك العودة إلى الصفحة الرئيسية لاستعراض جميع قوالب الدعوات.",
+    "invalidLocale": "«/{{code}}» ليس عنوان لغة صالحًا. يمكنك العودة إلى الصفحة الرئيسية التركية عبر الرابط أدناه.",
+    "invalidResource": "تعذر العثور على {{label}} أو ربما تمت إزالته. يمكنك العودة إلى كتالوج القوالب للمتابعة.",
+    "invalidCategoryLabel": "الفئة «{{slug}}»",
+    "invalidTemplateLabel": "القالب «{{id}}»",
+    "requestedTemplateLabel": "القالب المطلوب",
+    "backButton": "العودة إلى الرئيسية ({{path}})"
+  },
+  "toast": {
+    "fullScreenOpened": "جارٍ فتح «{{name}}» بملء الشاشة.",
+    "customAudioAdded": "تمت إضافة الموسيقى المخصصة «{{name}}» وتشغيلها.",
+    "customAudioUrlAdded": "تمت إضافة رابط الصوت.",
+    "customAudioRemoved": "تمت إزالة الموسيقى المخصصة."
+  }
+}

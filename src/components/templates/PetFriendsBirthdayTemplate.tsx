@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -267,15 +274,36 @@ export function PetFriendsBirthdayTemplate({
     setStage('idle');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.petFriendsBirthday;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#FAF6EE';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#A5875A';
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = data.eventType
+    ? getLocalizedInvitationEventType(data.eventType, locale)
+    : heading;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
 
   return (
     <div
@@ -289,10 +317,10 @@ export function PetFriendsBirthdayTemplate({
       <TemplateTopBar
         label={
           stage === 'idle'
-            ? 'Pati & Civciv'
+            ? tplCopy.stageClosed
             : stage === 'opening'
-              ? 'Sürpriz Açılıyor'
-              : 'Doğum Günü Kartı'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -300,6 +328,7 @@ export function PetFriendsBirthdayTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'idle'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -345,7 +374,7 @@ export function PetFriendsBirthdayTemplate({
             className="text-[11px] font-semibold tracking-[0.18em] uppercase"
             style={{ color: readableAccent }}
           >
-            {heading}
+            <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
           </p>
 
           <h2
@@ -354,7 +383,7 @@ export function PetFriendsBirthdayTemplate({
             }`}
             style={{ fontFamily: fontCss }}
           >
-            {data.names}
+            <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
           </h2>
 
           {/* Main watercolor illustration framed cleanly */}
@@ -368,7 +397,7 @@ export function PetFriendsBirthdayTemplate({
             >
               <img
                 src={ASSETS.puppyBirthday}
-                alt="Parti şapkalı yavru köpek, kedi ve civciv doğum günü illüstrasyonu"
+                alt={tplCopy.illustrationAlt}
                 referrerPolicy="no-referrer"
                 className="h-auto w-full rounded-xl object-cover"
                 style={{ maxHeight: isCompact ? '205px' : '245px', objectPosition: 'center 70%' }}
@@ -385,7 +414,7 @@ export function PetFriendsBirthdayTemplate({
           </div>
 
           <p className="mx-auto mt-6 max-w-[260px] text-sm leading-relaxed opacity-85 sm:max-w-xs">
-            {data.subtitle}
+            <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
           </p>
 
           <div
@@ -393,18 +422,32 @@ export function PetFriendsBirthdayTemplate({
             style={{ borderColor: dark ? 'rgba(255,255,255,0.18)' : 'rgba(46,38,30,0.14)' }}
           >
             <span className="text-left text-[11px] font-medium uppercase opacity-75">
-              {monthYear || data.date}
+              <InvitationText
+                text={displayDate.monthYear || displayDate.text}
+                invitationLocale={locale}
+                dirMode={dateDirMode}
+                isolateLtrTokens
+              />
             </span>
             <span
               className="text-3xl leading-none font-medium"
               style={{ fontFamily: fontCss, color: readableAccent }}
             >
-              {day || '•'}
+              <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
             </span>
-            <span className="text-right font-semibold">{data.time}</span>
+            <span className="text-right font-semibold">
+              <InvitationText
+                text={displayTime.text}
+                invitationLocale={locale}
+                dirMode={timeDirMode}
+                isolateLtrTokens
+              />
+            </span>
           </div>
 
-          <p className="mt-3.5 text-xs font-medium tracking-wide opacity-85">{data.venue}</p>
+          <p className="mt-3.5 text-xs font-medium tracking-wide opacity-85">
+            <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+          </p>
         </div>
       </div>
 
@@ -474,7 +517,7 @@ export function PetFriendsBirthdayTemplate({
               className="mt-4 text-[10px] font-semibold tracking-[0.2em] uppercase"
               style={{ color: readableAccent }}
             >
-              {data.eventType}
+              <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
             </p>
             <h2
               className={`mt-1.5 font-normal leading-tight ${
@@ -482,10 +525,10 @@ export function PetFriendsBirthdayTemplate({
               }`}
               style={{ fontFamily: fontCss, color: dark ? '#FAF6EE' : '#2E261E' }}
             >
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
             <p className="mt-2 max-w-[240px] text-xs opacity-75">
-              Küçük dostlarımız bir sürpriz hazırladı
+              <InvitationText text={tplCopy.introCopy} invitationLocale={locale} dirMode="locale" />
             </p>
 
             <button
@@ -494,7 +537,7 @@ export function PetFriendsBirthdayTemplate({
               className="mt-6 rounded-full px-7 py-2.5 text-xs font-semibold tracking-[0.14em] shadow-md transition-transform hover:-translate-y-0.5"
               style={{ backgroundColor: accent, color: buttonText }}
             >
-              Sürprizi Aç
+              <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
             </button>
           </div>
         </div>

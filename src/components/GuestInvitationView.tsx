@@ -11,17 +11,28 @@ import {
   Share2,
   X,
 } from 'lucide-react';
+import {
+  formatInvitationMessage,
+  getInvitationCopy,
+  getInvitationDir,
+  getLocalizedInvitationEventType,
+  resolveInvitationBaseFonts,
+  resolveInvitationLocale,
+} from '../i18n/invitation';
 import { isDarkColor, type InvitationData, type SplitSideChoice, type TemplateDefinition } from '../types/invitation';
 import { GuestViewProvider } from '../context/GuestViewContext';
 import { CountdownTimer } from './CountdownTimer';
+import { InvitationCanvasBoundary } from './InvitationCanvasBoundary';
 import { renderInvitationPngBlob } from '../utils/exportImage';
 import {
-  buildCalendarIcs,
+  buildCalendarIcsResult,
   buildShareTextWithUrl,
   createShortShareUrl,
+  getCalendarWarningMessage,
   slugifyFilename,
   triggerFileDownload,
 } from '../utils/share';
+import { renderBidiText } from '../utils/bidi';
 
 interface GuestInvitationViewProps {
   template: TemplateDefinition;
@@ -42,6 +53,16 @@ export function GuestInvitationView({
   onExitToStudio,
   onNotify,
 }: GuestInvitationViewProps) {
+  const invitationLocale = resolveInvitationLocale(data.invitationLocale);
+  const invitationDir = getInvitationDir(invitationLocale);
+  const isInvitationRtl = invitationDir === 'rtl';
+  const copy = getInvitationCopy(invitationLocale);
+  const localizedEventType = getLocalizedInvitationEventType(data.eventType, invitationLocale);
+  const guestFonts = resolveInvitationBaseFonts({
+    locale: invitationLocale,
+    text: `${copy.guest.directionsTitle} ${data.venue}`,
+  });
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [directionsOpen, setDirectionsOpen] = useState(false);
   const [copiedAddress, setCopiedAddress] = useState(false);
@@ -57,7 +78,11 @@ export function GuestInvitationView({
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = `${data.names} — ${data.eventType} | Davetname`;
+    const formattedTitle = formatInvitationMessage(copy.share.documentTitle, {
+      names: data.names.trim() || copy.common.invitationTitleFallback,
+      eventType: localizedEventType,
+    });
+    document.title = `${formattedTitle} | Aysiva.com`;
 
     const themeBg =
       template.id === 'custom-cinema-shimmer'
@@ -119,7 +144,14 @@ export function GuestInvitationView({
       bodyEl.style.height = prevStyles.bodyHeight;
       bodyEl.style.backgroundColor = prevStyles.bodyBg;
     };
-  }, [data.names, data.eventType, data.backgroundColor, template.id]);
+  }, [
+    data.names,
+    data.backgroundColor,
+    template.id,
+    copy.share.documentTitle,
+    copy.common.invitationTitleFallback,
+    localizedEventType,
+  ]);
 
   useEffect(() => {
     if (shareUrl) {
@@ -182,7 +214,7 @@ export function GuestInvitationView({
       document.body.removeChild(textarea);
     }
     setCopiedAddress(true);
-    onNotify('Mekân adresi kopyalandı.');
+    onNotify(copy.guest.addressCopiedToast);
     window.setTimeout(() => setCopiedAddress(false), 2400);
   };
 
@@ -192,9 +224,9 @@ export function GuestInvitationView({
     try {
       const blob = await renderInvitationPngBlob(template, data);
       triggerFileDownload(blob, `${slugifyFilename(data.names, data.eventType)}.png`);
-      onNotify('Davetiye görseli indirildi.');
+      onNotify(copy.guest.pngDownloaded);
     } catch {
-      onNotify('Görsel indirilemedi.');
+      onNotify(copy.guest.pngDownloadFailed);
     } finally {
       setDownloading(false);
     }
@@ -203,16 +235,16 @@ export function GuestInvitationView({
   const handleCalendar = async () => {
     setMenuOpen(false);
     const url = await getEffectiveUrl();
-    const ics = buildCalendarIcs(template, data, url);
-    if (!ics) {
-      onNotify('Takvim dosyası hazırlanamadı.');
+    const icsResult = buildCalendarIcsResult(template, data, url);
+    if (icsResult.status !== 'ready') {
+      onNotify(getCalendarWarningMessage(icsResult.reason, invitationLocale));
       return;
     }
     triggerFileDownload(
-      new Blob([ics], { type: 'text/calendar;charset=utf-8' }),
+      new Blob([icsResult.ics], { type: 'text/calendar;charset=utf-8' }),
       `${slugifyFilename(data.names, data.eventType)}.ics`
     );
-    onNotify('Takvim dosyası (.ics) indirildi.');
+    onNotify(copy.calendar.downloadedToast);
   };
 
   const handleShare = async () => {
@@ -222,7 +254,10 @@ export function GuestInvitationView({
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `${data.names} — ${data.eventType}`,
+          title: formatInvitationMessage(copy.share.webShareTitle, {
+            names: data.names.trim() || copy.common.invitationTitleFallback,
+            eventType: localizedEventType,
+          }),
           text,
           url,
         });
@@ -236,7 +271,7 @@ export function GuestInvitationView({
     } catch {
       // Ignore clipboard failure
     }
-    onNotify('Kısa davetiye bağlantısı kopyalandı.');
+    onNotify(copy.guest.shortLinkCopied);
   };
 
   const viewBg =
@@ -248,6 +283,9 @@ export function GuestInvitationView({
 
   return (
     <div
+      lang={invitationLocale}
+      data-invitation-locale={invitationLocale}
+      data-invitation-dir={invitationDir}
       className="fixed inset-0 z-50 flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden overscroll-none"
       style={{ backgroundColor: viewBg }}
     >
@@ -257,34 +295,48 @@ export function GuestInvitationView({
         {/* Live Countdown Pill */}
         {data.showCountdown !== false && (
           <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.65rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3">
-            <CountdownTimer
-              date={data.date}
-              time={data.time}
-              accentColor={data.themeColor}
-              isDark={
-                template.id === 'custom-cinema-shimmer' ||
-                template.id === 'villa-candlelight-wedding' ||
-                template.id === 'cinema-gala-birthday' ||
-                template.id === 'starry-lantern-wedding' ||
-                isDarkColor(viewBg)
-              }
-            />
+            <InvitationCanvasBoundary
+              className="inline-flex"
+              invitationLocale={data.invitationLocale}
+              fontFamily={data.fontFamily}
+            >
+              <CountdownTimer
+                date={data.date}
+                time={data.time}
+                invitationLocale={data.invitationLocale}
+                eventDateIso={data.eventDateIso}
+                eventTime24={data.eventTime24}
+                eventTimeZone={data.eventTimeZone}
+                draftSchemaVersion={data.draftSchemaVersion}
+                accentColor={data.themeColor}
+                isDark={
+                  template.id === 'custom-cinema-shimmer' ||
+                  template.id === 'villa-candlelight-wedding' ||
+                  template.id === 'cinema-gala-birthday' ||
+                  template.id === 'starry-lantern-wedding' ||
+                  isDarkColor(viewBg)
+                }
+              />
+            </InvitationCanvasBoundary>
           </div>
         )}
 
-        {/* Top-left Dropdown Menu (replaces stage label & bottom bar) */}
+        {/* Top-left Dropdown Menu — intentionally anchored at physical left-3 to stay opposite TemplateTopBar's LTR top-right sound/replay controls */}
         <div
           ref={menuRef}
           className="fixed left-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-50"
+          style={{ fontFamily: guestFonts.sans }}
         >
           <button
             type="button"
+            dir={invitationDir}
+            lang={invitationLocale}
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
             className="inline-flex h-8 items-center gap-1 rounded-full border border-white/25 bg-black/45 px-3 text-[11px] font-medium text-white backdrop-blur-md transition-colors hover:bg-black/65 whitespace-nowrap"
           >
-            <span>Seçenekler</span>
+            <span>{copy.guest.options}</span>
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`}
             />
@@ -293,8 +345,10 @@ export function GuestInvitationView({
           {menuOpen && (
             <div
               role="menu"
-              aria-label="Davetiye seçenekleri"
-              className="mt-2 w-56 overflow-hidden rounded-xl border border-white/20 bg-[#1B1A18]/92 p-1.5 text-white shadow-2xl backdrop-blur-md animate-fade-in-soft"
+              dir={invitationDir}
+              lang={invitationLocale}
+              aria-label={copy.guest.menuAria}
+              className="absolute left-0 top-full mt-2 w-56 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-white/20 bg-[#1B1A18]/92 p-1.5 text-white shadow-2xl backdrop-blur-md animate-fade-in-soft"
             >
               {venue && (
                 <button
@@ -304,10 +358,10 @@ export function GuestInvitationView({
                     setMenuOpen(false);
                     setDirectionsOpen(true);
                   }}
-                  className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-white/15"
+                  className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium transition-colors hover:bg-white/15"
                 >
                   <MapPin className="h-3.5 w-3.5 shrink-0 opacity-85" />
-                  <span>Konum / Yol Tarifi</span>
+                  <span>{copy.guest.directionsMenu}</span>
                 </button>
               )}
 
@@ -315,10 +369,10 @@ export function GuestInvitationView({
                 type="button"
                 role="menuitem"
                 onClick={handleCalendar}
-                className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-white/15"
+                className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium transition-colors hover:bg-white/15"
               >
                 <CalendarPlus className="h-3.5 w-3.5 shrink-0 opacity-85" />
-                <span>Takvime Ekle (.ics)</span>
+                <span>{renderBidiText(copy.guest.calendar)}</span>
               </button>
 
               <button
@@ -326,20 +380,20 @@ export function GuestInvitationView({
                 role="menuitem"
                 onClick={handleDownload}
                 disabled={downloading}
-                className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-white/15 disabled:opacity-60"
+                className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium transition-colors hover:bg-white/15 disabled:opacity-60"
               >
                 <Download className="h-3.5 w-3.5 shrink-0 opacity-85" />
-                <span>Görseli İndir (PNG)</span>
+                <span>{renderBidiText(copy.guest.downloadPng)}</span>
               </button>
 
               <button
                 type="button"
                 role="menuitem"
                 onClick={handleShare}
-                className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-white/15"
+                className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium transition-colors hover:bg-white/15"
               >
                 <Share2 className="h-3.5 w-3.5 shrink-0 opacity-85" />
-                <span>Paylaş</span>
+                <span>{copy.guest.share}</span>
               </button>
 
               <div className="my-1 h-px bg-white/15" />
@@ -351,10 +405,10 @@ export function GuestInvitationView({
                   setMenuOpen(false);
                   onExitToStudio();
                 }}
-                className="flex min-h-[38px] w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-[11px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                className="flex min-h-[38px] w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-start text-[11px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" />
-                <span>Davetname ile hazırla</span>
+                <span>{renderBidiText(copy.guest.createWithBrand)}</span>
               </button>
             </div>
           )}
@@ -365,7 +419,10 @@ export function GuestInvitationView({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Etkinlik konumu ve yol tarifi"
+            aria-label={copy.guest.directionsDialogAria}
+            dir={invitationDir}
+            lang={invitationLocale}
+            style={{ fontFamily: guestFonts.sans }}
             className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
             onClick={() => setDirectionsOpen(false)}
           >
@@ -376,14 +433,17 @@ export function GuestInvitationView({
               <div className="flex items-center justify-between border-b border-[#E5E2DA] px-5 py-4">
                 <div className="flex min-w-0 items-center gap-2">
                   <MapPin className="h-4 w-4 shrink-0 text-[#7A3B46]" />
-                  <h2 className="truncate font-serif text-lg font-medium text-[#1D1C1A]">
-                    Konum & Yol Tarifi
+                  <h2
+                    className="truncate text-lg font-medium text-[#1D1C1A]"
+                    style={{ fontFamily: guestFonts.serif }}
+                  >
+                    {copy.guest.directionsTitle}
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDirectionsOpen(false)}
-                  aria-label="Kapat"
+                  aria-label={copy.guest.closeAria}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DFDDD6] bg-white text-[#1D1C1A] transition-colors hover:bg-[#F2F1EC]"
                 >
                   <X className="h-4 w-4" />
@@ -392,11 +452,15 @@ export function GuestInvitationView({
 
               <div className="p-5">
                 <div className="rounded-xl border border-[#E5E2DA] bg-white px-4 py-3.5">
-                  <p className="text-[10px] font-semibold tracking-wide text-[#6B665D] uppercase">
-                    Etkinlik Mekânı
+                  <p
+                    className={`text-[10px] font-semibold text-[#6B665D] ${
+                      isInvitationRtl ? '' : 'tracking-wide uppercase'
+                    }`}
+                  >
+                    {copy.guest.venueLabel}
                   </p>
                   <p className="mt-1 text-sm leading-relaxed font-medium text-[#1D1C1A]">
-                    {venue}
+                    <bdi dir="auto">{venue}</bdi>
                   </p>
                   <button
                     type="button"
@@ -406,12 +470,12 @@ export function GuestInvitationView({
                     {copiedAddress ? (
                       <>
                         <Check className="h-3.5 w-3.5 text-[#3F6A4A]" />
-                        <span>Adres kopyalandı</span>
+                        <span>{copy.guest.addressCopied}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" />
-                        <span>Adresi kopyala</span>
+                        <span>{copy.guest.copyAddressInline}</span>
                       </>
                     )}
                   </button>
@@ -425,7 +489,7 @@ export function GuestInvitationView({
                     className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D1C1A] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#35332E]"
                   >
                     <Navigation className="h-4 w-4 shrink-0" />
-                    <span>Google Haritalar&apos;da Yol Tarifi</span>
+                    <span>{renderBidiText(copy.guest.googleMapsDirections)}</span>
                   </a>
 
                   <a
@@ -435,7 +499,7 @@ export function GuestInvitationView({
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#CFCBC1] bg-white px-4 py-2.5 text-sm font-medium text-[#1D1C1A] transition-colors hover:border-[#1D1C1A]"
                   >
                     <MapPin className="h-4 w-4 shrink-0" />
-                    <span>Apple Haritalar&apos;da Aç</span>
+                    <span>{renderBidiText(copy.guest.appleMapsOpen)}</span>
                   </a>
 
                   <a
@@ -445,7 +509,7 @@ export function GuestInvitationView({
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#CFCBC1] bg-white px-4 py-2.5 text-sm font-medium text-[#1D1C1A] transition-colors hover:border-[#1D1C1A]"
                   >
                     <ExternalLink className="h-4 w-4 shrink-0" />
-                    <span>Yandex Haritalar&apos;da Aç</span>
+                    <span>{renderBidiText(copy.guest.yandexMapsOpen)}</span>
                   </a>
                 </div>
               </div>

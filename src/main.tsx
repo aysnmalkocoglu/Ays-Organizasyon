@@ -1,6 +1,9 @@
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
 import { registerSW } from 'virtual:pwa-register';
+import './i18n/index.ts';
 import App from './App.tsx';
+import { LocaleProvider } from './routing/LocaleContext.tsx';
 import './index.css';
 
 if (import.meta.env.PROD) {
@@ -48,4 +51,10 @@ if (import.meta.env.PROD) {
   }
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <BrowserRouter>
+    <LocaleProvider>
+      <App />
+    </LocaleProvider>
+  </BrowserRouter>
+);

@@ -1,0 +1,84 @@
+{
+  "brand": "Aysiva.com",
+  "header": {
+    "openCategories": "Kategorileri aç",
+    "closeMenu": "Menüyü kapat",
+    "backToTemplates": "Şablonlar",
+    "languageSwitcherLabel": "Dil seçimi: {{language}}",
+    "languageOptionsLabel": "Arayüz dili seçenekleri",
+    "selectLanguage": "Arayüz dilini seçin",
+    "selected": "Seçili"
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español",
+    "it": "Italiano",
+    "ar": "العربية",
+    "ru": "Русский"
+  },
+  "actions": {
+    "close": "Kapat",
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "reset": "Sıfırla",
+    "apply": "Uygula",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "download": "İndir",
+    "share": "Paylaş",
+    "preview": "Önizleme",
+    "fullScreen": "Tam Ekran",
+    "edit": "Düzenle",
+    "backHome": "Ana Sayfaya Dön",
+    "understood": "Anladım"
+  },
+  "status": {
+    "openingInvitation": "Davetiye açılıyor...",
+    "offline": "Çevrimdışı mod — kayıtlı taslaklarınız gösteriliyor.",
+    "pwaInstall": "Uygulamayı Yükle"
+  },
+  "pwa": {
+    "install": "Uygulamayı Yükle",
+    "addToHomeScreen": "Ana Ekrana Ekle",
+    "iosTitle": "iPhone / iPad’e Yükle",
+    "iosStep1Before": "Safari alt çubuğundaki",
+    "iosStep1Action": "Paylaş",
+    "iosStep1After": "simgesine dokunun.",
+    "iosStep2Before": "Listeyi kaydırıp",
+    "iosStep2Action": "Ana Ekrana Ekle",
+    "iosStep2After": "seçeneğine dokunun.",
+    "iosStep3Before": "Sağ üstten",
+    "iosStep3Action": "Ekle",
+    "iosStep3After": "diyerek uygulamayı başlatın."
+  },
+  "devices": {
+    "mobile": "Telefon",
+    "tablet": "Tablet",
+    "desktop": "Masaüstü",
+    "web": "Web"
+  },
+  "speeds": {
+    "slow": "Yavaş",
+    "normal": "Normal",
+    "fast": "Hızlı"
+  },
+  "notFound": {
+    "eyebrow": "404 · Sayfa Bulunamadı",
+    "title": "Aradığınız sayfa bulunamadı",
+    "description": "Bağlantı yanlış yazılmış veya taşınmış olabilir. Ana sayfaya dönerek tüm davetiye şablonlarını inceleyebilirsiniz.",
+    "invalidLocale": "“/{{code}}” geçerli bir dil adresi değil. Aşağıdaki bağlantıdan Türkçe ana sayfaya dönebilirsiniz.",
+    "invalidResource": "{{label}} bulunamadı veya kaldırılmış olabilir. Şablon kataloğuna dönerek devam edebilirsiniz.",
+    "invalidCategoryLabel": "“{{slug}}” kategorisi",
+    "invalidTemplateLabel": "“{{id}}” şablonu",
+    "requestedTemplateLabel": "İstenen şablon",
+    "backButton": "Ana Sayfaya Dön ({{path}})"
+  },
+  "toast": {
+    "fullScreenOpened": "“{{name}}” tam ekran açılıyor.",
+    "customAudioAdded": "\"{{name}}\" müziği eklendi ve çalınıyor.",
+    "customAudioUrlAdded": "Ses bağlantısı eklendi.",
+    "customAudioRemoved": "Özel müzik kaldırıldı."
+  }
+}

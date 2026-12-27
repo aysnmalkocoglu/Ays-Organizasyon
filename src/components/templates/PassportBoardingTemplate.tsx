@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Compass } from 'lucide-react';
 import {
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   extractMonogram,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -67,16 +74,35 @@ export function PassportBoardingTemplate({
     setStage('cover');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.passportBoarding;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#FFFDF9';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#4B5D3E';
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const monogram = extractMonogram(data.names);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = getLocalizedInvitationEventType(data.eventType, locale);
+  const monogram = data.names.trim() ? extractMonogram(data.names) : copy.common.monogramFallback;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
 
   return (
     <div
@@ -90,10 +116,10 @@ export function PassportBoardingTemplate({
       <TemplateTopBar
         label={
           stage === 'cover'
-            ? 'Seyahat Pasaportu'
+            ? tplCopy.stageClosed
             : stage === 'opening'
-              ? 'Sayfa Açılıyor'
-              : 'Biniş Kartı'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -101,6 +127,7 @@ export function PassportBoardingTemplate({
         isCompact={isCompact}
         isDark={dark || stage === 'cover'}
         showReplay={stage !== 'cover'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -127,8 +154,16 @@ export function PassportBoardingTemplate({
               className="flex items-center justify-between px-5 py-3.5 text-xs"
               style={{ backgroundColor: accent, color: buttonText }}
             >
-              <span className="font-semibold tracking-[0.16em] uppercase">Biniş Kartı</span>
-              <span className="font-medium opacity-90">{monogram}</span>
+              <span className="font-semibold tracking-[0.16em] uppercase">
+                <InvitationText
+                  text={tplCopy.boardingPassTitle}
+                  invitationLocale={locale}
+                  dirMode="locale"
+                />
+              </span>
+              <span className="font-medium opacity-90">
+                <InvitationLtrToken>{monogram}</InvitationLtrToken>
+              </span>
             </div>
 
             <div className="px-5 pt-5 pb-4 text-left">
@@ -136,32 +171,66 @@ export function PassportBoardingTemplate({
                 className="text-[10px] font-semibold tracking-[0.18em] uppercase"
                 style={{ color: readableAccent }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
               <h2
                 className="mt-1.5 text-3xl font-normal leading-tight"
                 style={{ fontFamily: fontCss }}
               >
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
-              <p className="mt-2.5 text-xs leading-relaxed opacity-80">{data.subtitle}</p>
+              <p className="mt-2.5 text-xs leading-relaxed opacity-80">
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+              </p>
 
               <div className="mt-4 grid grid-cols-2 gap-3 text-xs tabular-nums">
                 <div>
-                  <p className="text-[10px] uppercase opacity-60">Tarih</p>
+                  <p className="text-[10px] uppercase opacity-60">
+                    <InvitationText
+                      text={copy.common.dateLabel}
+                      invitationLocale={locale}
+                      dirMode="locale"
+                    />
+                  </p>
                   <p className="mt-0.5 font-semibold">
-                    {day ? `${day} ${monthYear}` : data.date}
+                    <InvitationText
+                      text={displayDate.text}
+                      invitationLocale={locale}
+                      dirMode={dateDirMode}
+                      isolateLtrTokens
+                    />
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase opacity-60">Saat</p>
-                  <p className="mt-0.5 font-semibold">{data.time}</p>
+                  <p className="text-[10px] uppercase opacity-60">
+                    <InvitationText
+                      text={copy.common.timeLabel}
+                      invitationLocale={locale}
+                      dirMode="locale"
+                    />
+                  </p>
+                  <p className="mt-0.5 font-semibold">
+                    <InvitationText
+                      text={displayTime.text}
+                      invitationLocale={locale}
+                      dirMode={timeDirMode}
+                      isolateLtrTokens
+                    />
+                  </p>
                 </div>
               </div>
 
               <div className="mt-3 text-xs">
-                <p className="text-[10px] uppercase opacity-60">Rota / Mekân</p>
-                <p className="mt-0.5 font-semibold">{data.venue}</p>
+                <p className="text-[10px] uppercase opacity-60">
+                  <InvitationText
+                    text={copy.common.routeVenueLabel}
+                    invitationLocale={locale}
+                    dirMode="locale"
+                  />
+                </p>
+                <p className="mt-0.5 font-semibold">
+                  <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+                </p>
               </div>
             </div>
 
@@ -191,7 +260,7 @@ export function PassportBoardingTemplate({
             <div className="flex items-center justify-between gap-3 px-5 py-3">
               <img
                 src={ASSETS.olivePassport}
-                alt="Pusula ve zeytin dalı"
+                alt={tplCopy.illustrationAlt}
                 referrerPolicy="no-referrer"
                 className={`h-14 w-20 object-contain ${
                   dark ? 'rounded bg-[#FAF8F4]/95 p-1' : 'edge-feather-mask scale-[1.08] mix-blend-multiply'
@@ -202,7 +271,11 @@ export function PassportBoardingTemplate({
                   className="inline-block rotate-[-4deg] rounded border px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase"
                   style={{ borderColor: readableAccent, color: readableAccent }}
                 >
-                  Davet Onaylı
+                  <InvitationText
+                    text={tplCopy.approvedStamp}
+                    invitationLocale={locale}
+                    dirMode="locale"
+                  />
                 </p>
               </div>
             </div>
@@ -222,7 +295,7 @@ export function PassportBoardingTemplate({
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') handleOpen();
           }}
-          aria-label="Pasaport kapağını aç"
+          aria-label={tplCopy.openAria}
         >
           <div
             className="backface-hidden flex h-[430px] w-full max-w-[300px] origin-left flex-col items-center justify-between rounded-r-xl rounded-l-sm border-2 px-6 py-10 text-center shadow-2xl transition-all"
@@ -237,7 +310,11 @@ export function PassportBoardingTemplate({
             }}
           >
             <p className="text-[10px] font-semibold tracking-[0.28em] uppercase opacity-85">
-              Davetiye Pasaportu
+              <InvitationText
+                text={tplCopy.coverTitle}
+                invitationLocale={locale}
+                dirMode="locale"
+              />
             </p>
 
             <div className="flex flex-col items-center">
@@ -245,10 +322,10 @@ export function PassportBoardingTemplate({
                 <Compass className="h-9 w-9 stroke-[1.4]" />
               </div>
               <h2 className="mt-5 text-4xl font-normal" style={{ fontFamily: fontCss }}>
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
               <p className="mt-2 text-[11px] tracking-[0.18em] uppercase opacity-80">
-                {data.eventType}
+                <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
               </p>
             </div>
 
@@ -261,7 +338,7 @@ export function PassportBoardingTemplate({
                 }}
                 className="rounded-full border border-[#F4E5C1]/65 bg-white/10 px-6 py-2.5 text-xs font-semibold tracking-[0.16em] text-[#FBF2DB] backdrop-blur-xs transition-colors hover:bg-white/20"
               >
-                PASAPORTU AÇ
+                <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
               </button>
             )}
           </div>

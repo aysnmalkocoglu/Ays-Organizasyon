@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -65,15 +72,36 @@ export function CloudCradleTemplate({
     setStage('clouded');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.cloudCradle;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#EEF5FA';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#4E82AE';
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = data.eventType
+    ? getLocalizedInvitationEventType(data.eventType, locale)
+    : heading;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
   const parting = stage === 'parting';
 
   return (
@@ -88,10 +116,10 @@ export function CloudCradleTemplate({
       <TemplateTopBar
         label={
           stage === 'clouded'
-            ? 'Bulut Masalı'
+            ? tplCopy.stageClosed
             : stage === 'parting'
-              ? 'Bulutlar Aralanıyor'
-              : 'Kutlama Kartı'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -99,6 +127,7 @@ export function CloudCradleTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'clouded'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -120,7 +149,7 @@ export function CloudCradleTemplate({
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
               style={{ color: readableAccent }}
             >
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
             <h2
               className={`mt-2 font-normal leading-tight ${
@@ -128,10 +157,10 @@ export function CloudCradleTemplate({
               }`}
               style={{ fontFamily: fontCss }}
             >
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
             <p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed opacity-80 sm:text-sm">
-              {data.subtitle}
+              <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
 
             <div
@@ -139,24 +168,38 @@ export function CloudCradleTemplate({
               style={{ borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(38,48,56,0.12)' }}
             >
               <span className="text-left text-[11px] font-medium uppercase opacity-75">
-                {monthYear || data.date}
+                <InvitationText
+                  text={displayDate.monthYear || displayDate.text}
+                  invitationLocale={locale}
+                  dirMode={dateDirMode}
+                  isolateLtrTokens
+                />
               </span>
               <span
                 className="text-3xl leading-none font-medium"
                 style={{ fontFamily: fontCss, color: readableAccent }}
               >
-                {day || '•'}
+                <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
               </span>
-              <span className="text-right font-semibold">{data.time}</span>
+              <span className="text-right font-semibold">
+                <InvitationText
+                  text={displayTime.text}
+                  invitationLocale={locale}
+                  dirMode={timeDirMode}
+                  isolateLtrTokens
+                />
+              </span>
             </div>
 
-            <p className="mt-2.5 text-xs font-medium opacity-85">{data.venue}</p>
+            <p className="mt-2.5 text-xs font-medium opacity-85">
+              <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+            </p>
           </div>
 
           <div className="relative z-10 mt-4 w-full max-w-[330px]">
             <img
               src={ASSETS.cloudBaby}
-              alt="Bulutlar ve hilal suluboya illüstrasyonu"
+              alt={tplCopy.illustrationAlt}
               referrerPolicy="no-referrer"
               className={`h-auto w-full rounded-xl object-contain ${
                 dark ? 'bg-[#FAF8F4]/95 p-2 shadow-md' : 'shadow-sm'
@@ -178,7 +221,7 @@ export function CloudCradleTemplate({
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') handleOpen();
           }}
-          aria-label="Bulutları arala ve davetiyeyi aç"
+          aria-label={tplCopy.openAria}
         >
           {/* Left cloud bank */}
           <div
@@ -219,10 +262,10 @@ export function CloudCradleTemplate({
               />
             </svg>
             <p className="mt-4 text-[10px] font-semibold tracking-[0.2em] text-[#5B7287] uppercase">
-              {data.eventType}
+              <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
             </p>
             <h2 className="mt-2 text-3xl font-normal" style={{ fontFamily: fontCss }}>
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
             <button
               type="button"
@@ -233,7 +276,7 @@ export function CloudCradleTemplate({
               className="mt-5 rounded-full px-6 py-2.5 text-xs font-semibold tracking-[0.16em] shadow-sm transition-transform hover:-translate-y-0.5"
               style={{ backgroundColor: accent, color: buttonText }}
             >
-              BULUTLARI ARALA
+              <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
             </button>
           </div>
         </div>

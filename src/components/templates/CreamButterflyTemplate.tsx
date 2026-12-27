@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import {
+  getInvitationCopy,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   extractMonogram,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
   splitNamesPair,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 import { WatercolorButterfly } from './WatercolorButterfly';
@@ -70,24 +77,47 @@ export function CreamButterflyTemplate({
     detailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const monogram = extractMonogram(data.names);
-  const [firstName, secondName] = splitNamesPair(data.names);
-  const heading = getInvitationHeading(data.eventType);
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.creamButterfly;
+  const monogram = extractMonogram(data.names, {
+    locale,
+    fallback: copy.common.monogramFallback,
+  });
+  const [rawFirstName, secondName] = splitNamesPair(data.names);
+  const firstName = data.names.trim() ? rawFirstName : copy.common.guestFallbackName;
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
   const isCompact = deviceMode === 'mobile';
   const accent = data.themeColor || '#A5875A';
   const bg = data.backgroundColor || '#FAF6EE';
   const dark = isDarkColor(bg);
   const readableAccent = getReadableAccent(accent, bg);
   const sealAccent = getReadableAccent(accent, '#EFE4D2');
-  const fontCss = getFontCss(data.fontFamily);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
   const isFlapsOpen = stage === 'unfolding' || stage === 'revealed';
 
   const stageLabel =
     stage === 'sealed'
-      ? 'Mühürlü Zarf'
+      ? tplCopy.stageClosed
       : stage === 'revealed'
-        ? 'Bilgi Kartı'
-        : 'Kelebek Geçişi';
+        ? tplCopy.stageRevealed
+        : tplCopy.stageOpening;
 
   return (
     <div
@@ -105,6 +135,7 @@ export function CreamButterflyTemplate({
         onReplay={handleReplay}
         isCompact={isCompact}
         isDark={dark}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -143,7 +174,7 @@ export function CreamButterflyTemplate({
                 className="text-xl italic tracking-wide sm:text-2xl"
                 style={{ fontFamily: fontCss, color: readableAccent }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
 
               <div
@@ -157,7 +188,7 @@ export function CreamButterflyTemplate({
                 } leading-[1.06] font-normal`}
                 style={{ fontFamily: fontCss }}
               >
-                {firstName}
+                <InvitationText text={firstName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
               {secondName && (
                 <>
@@ -173,7 +204,7 @@ export function CreamButterflyTemplate({
                     } leading-[1.06] font-normal`}
                     style={{ fontFamily: fontCss }}
                   >
-                    {secondName}
+                    <InvitationText text={secondName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                   </h2>
                 </>
               )}
@@ -184,15 +215,27 @@ export function CreamButterflyTemplate({
               />
 
               <p className="text-xs font-semibold tracking-[0.2em] uppercase tabular-nums">
-                {data.date}
+                <InvitationText
+                  text={displayDate.text}
+                  invitationLocale={locale}
+                  dirMode={dateDirMode}
+                  isolateLtrTokens
+                />
               </p>
               <p className="mt-1.5 text-sm opacity-80 tabular-nums">
-                {data.time}
+                <InvitationText
+                  text={displayTime.text}
+                  invitationLocale={locale}
+                  dirMode={timeDirMode}
+                  isolateLtrTokens
+                />
               </p>
-              <p className="mt-1 text-sm opacity-85">{data.venue}</p>
+              <p className="mt-1 text-sm opacity-85">
+                <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+              </p>
 
               <p className="mx-auto mt-5 max-w-[270px] text-xs leading-relaxed opacity-75">
-                {data.subtitle}
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
             </div>
 
@@ -203,7 +246,11 @@ export function CreamButterflyTemplate({
                 stage === 'revealed' ? 'opacity-75' : 'opacity-0'
               }`}
             >
-              <span>Aşağı kaydırın</span>
+              <InvitationText
+                text={copy.common.scrollDownHint}
+                invitationLocale={locale}
+                dirMode="locale"
+              />
               <ChevronDown className="h-4 w-4 animate-gentle-float" style={{ color: readableAccent }} />
             </button>
           </div>
@@ -222,25 +269,57 @@ export function CreamButterflyTemplate({
                 className="text-[11px] font-semibold tracking-[0.2em] uppercase"
                 style={{ color: readableAccent }}
               >
-                Katılım Notu
+                <InvitationText
+                  text={copy.common.rsvpNoteLabel}
+                  invitationLocale={locale}
+                  dirMode="locale"
+                />
               </p>
               <h3 className="mt-2 text-3xl" style={{ fontFamily: fontCss }}>
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h3>
               <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed opacity-80">
-                {data.subtitle}
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
               <div className="mx-auto mt-6 grid max-w-xs grid-cols-2 gap-4 border-y border-current/15 py-4 text-xs">
                 <div>
-                  <p className="opacity-65">Tarih</p>
-                  <p className="mt-1 font-semibold tabular-nums">{data.date}</p>
+                  <p className="opacity-65">
+                    <InvitationText
+                      text={copy.common.dateLabel}
+                      invitationLocale={locale}
+                      dirMode="locale"
+                    />
+                  </p>
+                  <p className="mt-1 font-semibold tabular-nums">
+                    <InvitationText
+                      text={displayDate.text}
+                      invitationLocale={locale}
+                      dirMode={dateDirMode}
+                      isolateLtrTokens
+                    />
+                  </p>
                 </div>
                 <div>
-                  <p className="opacity-65">Saat</p>
-                  <p className="mt-1 font-semibold tabular-nums">{data.time}</p>
+                  <p className="opacity-65">
+                    <InvitationText
+                      text={copy.common.timeLabel}
+                      invitationLocale={locale}
+                      dirMode="locale"
+                    />
+                  </p>
+                  <p className="mt-1 font-semibold tabular-nums">
+                    <InvitationText
+                      text={displayTime.text}
+                      invitationLocale={locale}
+                      dirMode={timeDirMode}
+                      isolateLtrTokens
+                    />
+                  </p>
                 </div>
               </div>
-              <p className="mt-4 text-xs font-medium opacity-85">{data.venue}</p>
+              <p className="mt-4 text-xs font-medium opacity-85">
+                <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+              </p>
             </div>
           )}
 
@@ -268,7 +347,7 @@ export function CreamButterflyTemplate({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') triggerOpen();
               }}
-              aria-label="Mühürlü krem zarfı aç"
+              aria-label={tplCopy.openAria}
               className={`absolute inset-0 z-30 overflow-hidden perspective-1200 ${
                 isFlapsOpen ? 'pointer-events-none' : 'cursor-pointer'
               }`}
@@ -338,13 +417,17 @@ export function CreamButterflyTemplate({
                 }}
               >
                 <div className="flex h-[74px] w-[74px] items-center justify-center rounded-full border border-dashed border-[#C7B399]/70">
-                  {monogram}
+                  <InvitationLtrToken>{monogram}</InvitationLtrToken>
                 </div>
               </div>
 
               {stage === 'sealed' && (
                 <p className="absolute inset-x-0 bottom-8 z-30 text-center font-serif text-base italic text-[#6D5C48] animate-gentle-float">
-                  Açmak için mühre dokunun
+                  <InvitationText
+                    text={tplCopy.openPrompt}
+                    invitationLocale={locale}
+                    dirMode="locale"
+                  />
                 </p>
               )}
             </div>

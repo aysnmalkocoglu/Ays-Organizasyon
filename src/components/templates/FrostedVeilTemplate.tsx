@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -68,14 +75,33 @@ export function FrostedVeilTemplate({
     setStage('veiled');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.frostedVeil;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#F2F3F5';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#2F4156';
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const heading = getInvitationHeading(data.eventType);
-  const fontCss = getFontCss(data.fontFamily);
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
 
   return (
     <div
@@ -89,10 +115,10 @@ export function FrostedVeilTemplate({
       <TemplateTopBar
         label={
           stage === 'veiled'
-            ? 'Cam Tül Açılışı'
+            ? tplCopy.stageClosed
             : stage === 'clearing'
-              ? 'Buğu Çözülüyor'
-              : 'Modern Davet Kartı'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -100,6 +126,7 @@ export function FrostedVeilTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'veiled'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -115,7 +142,7 @@ export function FrostedVeilTemplate({
               className="text-[11px] font-semibold tracking-[0.2em] uppercase"
               style={{ color: readableAccent }}
             >
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
 
             <h2
@@ -124,7 +151,7 @@ export function FrostedVeilTemplate({
               } leading-tight`}
               style={{ fontFamily: fontCss }}
             >
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
 
             <div
@@ -136,7 +163,7 @@ export function FrostedVeilTemplate({
               className="mx-auto max-w-xs text-sm leading-relaxed"
               style={{ color: dark ? '#CBD3DC' : '#4B5560' }}
             >
-              {data.subtitle}
+              <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
 
             <div
@@ -144,16 +171,30 @@ export function FrostedVeilTemplate({
               style={{ borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(30,36,43,0.12)' }}
             >
               <p className="font-semibold">
-                {data.date} · {data.time}
+                <InvitationText
+                  text={displayDate.text}
+                  invitationLocale={locale}
+                  dirMode={dateDirMode}
+                  isolateLtrTokens
+                />
+                {' · '}
+                <InvitationText
+                  text={displayTime.text}
+                  invitationLocale={locale}
+                  dirMode={timeDirMode}
+                  isolateLtrTokens
+                />
               </p>
-              <p className="mt-1 text-xs opacity-80">{data.venue}</p>
+              <p className="mt-1 text-xs opacity-80">
+                <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+              </p>
             </div>
           </div>
 
           <div className="mt-4 w-full max-w-[310px] overflow-hidden">
             <img
               src={ASSETS.eucalyptusCouple}
-              alt="Minimalist çift illüstrasyonu"
+              alt={tplCopy.illustrationAlt}
               referrerPolicy="no-referrer"
               className={`h-auto w-full object-contain ${
                 dark
@@ -186,13 +227,13 @@ export function FrostedVeilTemplate({
               className="text-[10px] font-semibold tracking-[0.22em] uppercase"
               style={{ color: readableAccent }}
             >
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
             <h2
               className="mt-3 text-4xl font-normal"
               style={{ fontFamily: fontCss }}
             >
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
             {stage === 'veiled' && (
               <button
@@ -204,7 +245,7 @@ export function FrostedVeilTemplate({
                 className="mt-6 rounded-full px-6 py-2.5 text-xs font-semibold tracking-[0.16em] shadow-sm transition-transform hover:-translate-y-0.5"
                 style={{ backgroundColor: accent, color: buttonText }}
               >
-                TÜLÜ ARALA
+                <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
               </button>
             )}
           </div>

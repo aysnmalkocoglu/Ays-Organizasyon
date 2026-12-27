@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
-  getFontCss,
-  getInvitationHeading,
   isScriptFont,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -74,10 +81,31 @@ export function CustomCinemaShimmerTemplate({
     setStage('intro');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.customCinemaShimmer;
   const isCompact = deviceMode === 'mobile';
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = data.eventType
+    ? getLocalizedInvitationEventType(data.eventType, locale)
+    : heading;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
   const accent = data.themeColor || '#C5A56A';
   const finalPhoto = data.customPhoto || ASSETS.customCinemaShimmer;
 
@@ -93,10 +121,10 @@ export function CustomCinemaShimmerTemplate({
       <TemplateTopBar
         label={
           stage === 'intro'
-            ? 'Sinematik Işıltı'
+            ? tplCopy.stageClosed
             : stage === 'flare'
-              ? 'Açılıyor'
-              : 'Davetiye'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -104,6 +132,7 @@ export function CustomCinemaShimmerTemplate({
         isCompact={isCompact}
         isDark
         showReplay={stage !== 'intro'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent="#F3D99F" />
@@ -193,7 +222,7 @@ export function CustomCinemaShimmerTemplate({
           />
 
           <p className="animate-cinema-line text-[10px] font-medium tracking-[0.28em] text-[#EED59D] uppercase">
-            Size Özel Bir Davet
+            <InvitationText text={tplCopy.prologue} invitationLocale={locale} dirMode="locale" />
           </p>
 
           <div
@@ -213,11 +242,11 @@ export function CustomCinemaShimmerTemplate({
               textShadow: '0 4px 28px rgba(212, 175, 105, 0.35)',
             }}
           >
-            {data.names}
+            <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
           </h2>
 
           <p className="mt-2.5 text-xs tracking-[0.18em] text-[#E9DFCD]/75 uppercase">
-            {data.eventType}
+            <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
           </p>
 
           <button
@@ -229,7 +258,9 @@ export function CustomCinemaShimmerTemplate({
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer"
             />
-            <span className="relative z-10">Davetiyeyi Aç</span>
+            <span className="relative z-10">
+              <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
+            </span>
           </button>
         </div>
       )}
@@ -245,7 +276,7 @@ export function CustomCinemaShimmerTemplate({
             }`}
           >
             <p className="text-[10px] font-semibold tracking-[0.24em] text-[#EED59D] uppercase">
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
 
             <h2
@@ -259,7 +290,7 @@ export function CustomCinemaShimmerTemplate({
                 textShadow: '0 4px 24px rgba(0,0,0,0.6)',
               }}
             >
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
 
             {/* Responsive Arched Golden Portrait Frame displaying the uploaded photo */}
@@ -274,7 +305,7 @@ export function CustomCinemaShimmerTemplate({
               <div className="relative aspect-[4/4.65] max-h-[34dvh] w-full overflow-hidden rounded-t-[114px] rounded-b-xl bg-[#1A1713] sm:aspect-[3/3.8] sm:max-h-[40dvh] sm:rounded-t-[128px]">
                 <img
                   src={finalPhoto}
-                  alt={data.names}
+                  alt={data.names.trim() || copy.common.invitationTitleFallback}
                   referrerPolicy="no-referrer"
                   className="animate-ken-burns h-full w-full object-cover object-[center_24%]"
                 />
@@ -286,30 +317,40 @@ export function CustomCinemaShimmerTemplate({
             </div>
 
             <p className="mx-auto mt-3.5 max-w-[268px] text-[12.5px] leading-snug text-[#F5EDE0]/92 sm:mt-4 sm:max-w-[300px] sm:text-[13.5px] sm:leading-relaxed">
-              {data.subtitle}
+              <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
 
-            {/* Symmetric Date Band — center numeral auto-sized so Turkish weekday & time never clip */}
+            {/* Symmetric Date Band — center numeral auto-sized so weekday & time never clip */}
             <div
               className="mx-auto mt-3.5 grid w-full max-w-[288px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 border-y py-2.5 text-[11px] tabular-nums sm:mt-4 sm:max-w-[320px] sm:py-3 sm:text-xs"
               style={{ borderColor: 'rgba(238, 213, 157, 0.35)' }}
             >
               <span className="min-w-0 break-words text-left font-medium leading-tight text-[#EFE6D4]/85 uppercase">
-                {monthYear || data.date}
+                <InvitationText
+                  text={displayDate.monthYear || displayDate.text}
+                  invitationLocale={locale}
+                  dirMode={dateDirMode}
+                  isolateLtrTokens
+                />
               </span>
               <span
                 className="px-1 text-[28px] leading-none font-medium sm:text-3xl"
                 style={{ fontFamily: fontCss, color: '#F0D598' }}
               >
-                {day || '•'}
+                <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
               </span>
               <span className="min-w-0 break-words text-right font-semibold leading-tight text-[#FFF9EE]">
-                {data.time}
+                <InvitationText
+                  text={displayTime.text}
+                  invitationLocale={locale}
+                  dirMode={timeDirMode}
+                  isolateLtrTokens
+                />
               </span>
             </div>
 
             <p className="mx-auto mt-2.5 max-w-[276px] break-words text-[11.5px] font-medium tracking-[0.04em] text-[#FFF9EE]/92 sm:mt-3 sm:text-xs">
-              {data.venue}
+              <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
 
             <span

@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   extractMonogram,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -62,24 +68,41 @@ export function EucalyptusEnvelopeTemplate({
     setStage('sealed');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.eucalyptusEnvelope;
   const isCompact = deviceMode === 'mobile';
   const accent = data.themeColor || '#546E5A';
   const bg = data.backgroundColor || '#FAF9F6';
   const dark = isDarkColor(bg);
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const monogram = extractMonogram(data.names);
-  const heading = getInvitationHeading(data.eventType);
-
-  const { day: dayNumber, rest: monthLabel } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const monogram = data.names.trim() ? extractMonogram(data.names) : copy.common.monogramFallback;
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
 
   const stageLabel =
     stage === 'sealed'
-      ? 'Mühürlü Zarf'
+      ? tplCopy.stageClosed
       : stage === 'revealed'
-        ? 'Bilgi Kartı'
-        : 'Kart Çıkıyor';
+        ? tplCopy.stageRevealed
+        : tplCopy.stageOpening;
 
   return (
     <div
@@ -98,6 +121,7 @@ export function EucalyptusEnvelopeTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'sealed'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -195,20 +219,20 @@ export function EucalyptusEnvelopeTemplate({
                   background: `radial-gradient(circle at 35% 30%, color-mix(in srgb, ${accent} 65%, white) 0%, ${accent} 72%, color-mix(in srgb, ${accent} 78%, black) 100%)`,
                 }}
               >
-                {monogram}
+                <InvitationLtrToken>{monogram}</InvitationLtrToken>
               </div>
             </div>
 
             {stage === 'sealed' && (
               <div className="relative z-30 -mt-5 w-full max-w-[290px] rounded-2xl border border-[#E5E2DA] bg-[#FCFBF8]/95 px-6 py-5 text-center text-[#252A25] shadow-[0_20px_45px_-24px_rgba(32,36,32,0.28)] backdrop-blur-sm animate-fade-in-soft">
                 <p className="text-[10px] font-semibold tracking-[0.18em] text-[#7D786F] uppercase">
-                  {heading}
+                  <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
                 </p>
                 <h2
                   className="mt-2 text-3xl font-normal sm:text-4xl"
                   style={{ fontFamily: fontCss }}
                 >
-                  {data.names}
+                  <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                 </h2>
 
                 <button
@@ -217,7 +241,7 @@ export function EucalyptusEnvelopeTemplate({
                   className="mt-4 w-full rounded-full px-6 py-3 text-xs font-semibold tracking-[0.16em] shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95"
                   style={{ backgroundColor: accent, color: buttonText }}
                 >
-                  DAVETİYEYİ AÇ
+                  <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
                 </button>
 
                 <button
@@ -228,7 +252,11 @@ export function EucalyptusEnvelopeTemplate({
                   }}
                   className="mt-2.5 text-[11px] font-medium text-[#7C776E] underline-offset-4 hover:underline"
                 >
-                  Doğrudan aç
+                  <InvitationText
+                    text={copy.common.openDirectly}
+                    invitationLocale={locale}
+                    dirMode="locale"
+                  />
                 </button>
               </div>
             )}
@@ -240,7 +268,7 @@ export function EucalyptusEnvelopeTemplate({
                 className="text-[11px] font-medium tracking-[0.16em] uppercase"
                 style={{ color: readableAccent }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
 
               <h2
@@ -253,16 +281,21 @@ export function EucalyptusEnvelopeTemplate({
                 }`}
                 style={{ fontFamily: fontCss }}
               >
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
 
               <p className="mx-auto mt-3 max-w-[270px] text-sm leading-relaxed opacity-80">
-                {data.subtitle}
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
 
               <div className="mx-auto mt-6 grid max-w-[270px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-y border-current/12 py-3.5">
                 <div className="text-left text-[11px] font-medium tracking-wider opacity-75 uppercase">
-                  {monthLabel || data.date}
+                  <InvitationText
+                    text={displayDate.monthYear || displayDate.text}
+                    invitationLocale={locale}
+                    dirMode={dateDirMode}
+                    isolateLtrTokens
+                  />
                 </div>
 
                 <div className="flex flex-col items-center">
@@ -270,24 +303,29 @@ export function EucalyptusEnvelopeTemplate({
                     className="text-4xl leading-none font-medium tabular-nums"
                     style={{ fontFamily: fontCss, color: readableAccent }}
                   >
-                    {dayNumber || '•'}
+                    <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
                   </span>
                 </div>
 
                 <div className="text-right text-xs font-semibold tabular-nums">
-                  {data.time}
+                  <InvitationText
+                    text={displayTime.text}
+                    invitationLocale={locale}
+                    dirMode={timeDirMode}
+                    isolateLtrTokens
+                  />
                 </div>
               </div>
 
               <p className="mt-3 text-xs font-medium tracking-wide opacity-80">
-                {data.venue}
+                <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
             </div>
 
             <div className="mt-4 w-full max-w-[330px] overflow-hidden px-6 pb-4">
               <img
                 src={ASSETS.eucalyptusCouple}
-                alt="Okaliptüs dalları arasında çift illüstrasyonu"
+                alt={tplCopy.illustrationAlt}
                 referrerPolicy="no-referrer"
                 className={`h-auto w-full object-contain ${
                   dark

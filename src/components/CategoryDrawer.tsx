@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { getLocalizedCategoryLabel } from '../i18n/catalogLabels';
 import {
   EVENT_CATEGORIES,
   TEMPLATES,
@@ -20,10 +22,16 @@ export function CategoryDrawer({
   onClose,
   onSelectCategory,
 }: CategoryDrawerProps) {
+  const { t } = useTranslation('common');
+  const { t: tCatalog } = useTranslation('catalog');
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const currentCount = Number(document.body.dataset.aysivaScrollLockCount || '0');
+    if (currentCount === 0) {
+      document.body.dataset.aysivaScrollLockPrev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    document.body.dataset.aysivaScrollLockCount = String(currentCount + 1);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -31,8 +39,19 @@ export function CategoryDrawer({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      const nextCount = Math.max(
+        0,
+        Number(document.body.dataset.aysivaScrollLockCount || '1') - 1
+      );
+      if (nextCount === 0) {
+        document.body.style.overflow = document.body.dataset.aysivaScrollLockPrev ?? '';
+        delete document.body.dataset.aysivaScrollLockCount;
+        delete document.body.dataset.aysivaScrollLockPrev;
+      } else {
+        document.body.dataset.aysivaScrollLockCount = String(nextCount);
+        document.body.style.overflow = 'hidden';
+      }
     };
   }, [open, onClose]);
 
@@ -42,19 +61,19 @@ export function CategoryDrawer({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Kategori menüsü"
+      aria-label={tCatalog('drawer.dialogAriaLabel')}
       className="fixed inset-0 z-50 flex"
     >
       {/* Frosted dark backdrop */}
       <button
         type="button"
-        aria-label="Menüyü kapat"
+        aria-label={t('header.closeMenu')}
         onClick={onClose}
         className="absolute inset-0 bg-[#12100E]/55 backdrop-blur-[3px] animate-drawer-backdrop"
       />
 
       {/* Luxury slide-over drawer */}
-      <aside className="relative z-10 flex h-full w-[min(86vw,360px)] flex-col bg-[#141210] text-[#F7F4EE] shadow-[24px_0_60px_-12px_rgba(0,0,0,0.45)] animate-drawer-slide-in">
+      <aside className="relative z-10 flex h-full w-[min(86vw,360px)] flex-col bg-[#141210] text-[#F7F4EE] shadow-[24px_0_60px_-12px_rgba(0,0,0,0.45)] rtl:shadow-[-24px_0_60px_-12px_rgba(0,0,0,0.45)] animate-drawer-slide-in">
         {/* Subtle champagne ambient highlight at top */}
         <div
           aria-hidden="true"
@@ -68,13 +87,13 @@ export function CategoryDrawer({
         {/* Drawer Header */}
         <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-6 pt-[env(safe-area-inset-top)]">
           <span className="font-serif text-[23px] font-medium tracking-[0.04em] text-[#FAF7F2]">
-            Davetname
+            {t('brand')}
           </span>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Menüyü kapat"
-            className="flex h-11 w-11 -mr-2 items-center justify-center rounded-full text-[#C9C1B4] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A56A]"
+            aria-label={t('header.closeMenu')}
+            className="flex h-11 w-11 -me-2 items-center justify-center rounded-full text-[#C9C1B4] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A56A]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -82,11 +101,11 @@ export function CategoryDrawer({
 
         {/* Category Navigation */}
         <nav
-          aria-label="Davetiye kategorileri"
+          aria-label={tCatalog('drawer.navAriaLabel')}
           className="relative flex-1 overflow-y-auto px-6 py-7"
         >
           <p className="mb-4 text-[11px] font-medium tracking-[0.14em] text-[#A89E8E]">
-            Koleksiyonlar
+            {tCatalog('drawer.title')}
           </p>
 
           <ul className="divide-y divide-white/10">
@@ -104,7 +123,7 @@ export function CategoryDrawer({
                       onSelectCategory(cat.id);
                       onClose();
                     }}
-                    className={`group flex min-h-[64px] w-full items-center justify-between gap-4 py-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A56A] ${
+                    className={`group flex min-h-[64px] w-full items-center justify-between gap-4 py-4 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A56A] ${
                       active
                         ? 'text-[#FAF7F2]'
                         : 'text-[#C8C0B4] hover:text-white'
@@ -118,10 +137,10 @@ export function CategoryDrawer({
                             : 'font-normal group-hover:text-white'
                         }`}
                       >
-                        {cat.label}
+                        {getLocalizedCategoryLabel(tCatalog, cat.id)}
                       </span>
                       <span className="mt-1 block text-xs text-[#9C9385] tabular-nums">
-                        {count} tasarım
+                        {tCatalog('drawer.designCount', { count })}
                       </span>
                     </div>
 
@@ -129,13 +148,13 @@ export function CategoryDrawer({
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
                         active
                           ? 'border-[#C5A56A]/60 bg-[#C5A56A]/15 text-[#E8CFA0]'
-                          : 'border-white/15 text-[#9C9385] group-hover:border-white/35 group-hover:translate-x-0.5 group-hover:text-white'
+                          : 'border-white/15 text-[#9C9385] group-hover:border-white/35 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-white'
                       }`}
                     >
                       {active ? (
                         <Check className="h-4 w-4" />
                       ) : (
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                       )}
                     </span>
                   </button>
@@ -150,7 +169,7 @@ export function CategoryDrawer({
           <div className="flex flex-col gap-3">
             <PWAInstallButton />
             <p className="text-xs leading-relaxed text-[#8E8679]">
-              Dilediğiniz koleksiyonu seçerek animasyonlu davetiyeleri keşfedin.
+              {tCatalog('drawer.footerNote')}
             </p>
           </div>
         </div>

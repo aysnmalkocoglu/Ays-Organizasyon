@@ -1,0 +1,516 @@
+{
+  "form": {
+    "panelAriaLabel": "Davetiye kişiselleştirme paneli",
+    "eyebrow": "Kişiselleştir",
+    "resetTitle": "Bu şablonun örnek bilgilerini geri yükle",
+    "names": "İsimler",
+    "namesPlaceholder": "Örn. Elif & Mert",
+    "monogramGenerated": "Zarf mührü otomatik oluşturuldu:",
+    "eventType": "Etkinlik Türü",
+    "subtitle": "Davetiye Metni",
+    "subtitleLabel": "Ara Cümle (Davet Metni)",
+    "subtitlePlaceholder": "Kısa ve samimi davet mesajınız...",
+    "date": "Tarih",
+    "datePlaceholder": "Örn. 12 Haziran 2027",
+    "time": "Saat",
+    "timePlaceholder": "Örn. Cumartesi 19.00",
+    "venue": "Mekân / Adres",
+    "venueLabel": "Mekân",
+    "venuePlaceholder": "Örn. Yalı Bahçesi - İstanbul",
+    "themeColor": "Tema Rengi",
+    "customThemeColor": "Özel tema rengi seç",
+    "backgroundColor": "Arka Plan Rengi",
+    "backgroundColorAria": "Arka plan: {{label}}",
+    "customBackgroundColor": "Özel arka plan rengi seç",
+    "showCountdown": "Canlı Geri Sayım",
+    "countdownLabel": "Geri Sayım Sayacı",
+    "countdownAutoHint": "Tarih girildiğinde otomatik hesaplanır",
+    "countdown": {
+      "today": "Etkinlik bugün!",
+      "past": "Bu tarih geçti",
+      "hoursLeft": "Etkinliğe {{hours}} saat {{minutes}} dk kaldı",
+      "daysLeft": "Etkinliğe {{days}} gün {{hours}} saat kaldı"
+    },
+    "showSideChoiceIntro": "Taraf Seçim Perdesi",
+    "sideChoiceLabel": "Açılışta Kız / Erkek Tarafı seçimi",
+    "sideChoiceHint": "Hareketli perde açılışıyla başlar",
+    "photoUpload": "Fotoğraf Yükle",
+    "photoSectionTitle": "Davetiye Fotoğrafı",
+    "photoSectionHint": "Son sayfada görünür",
+    "photoInputAria": "Davetiye fotoğrafı yükle",
+    "photoAlt": "Yüklenen fotoğraf",
+    "photoPreparing": "Hazırlanıyor...",
+    "photoPreparingFull": "Fotoğraf hazırlanıyor...",
+    "photoChange": "Fotoğrafı Değiştir",
+    "photoRemove": "Fotoğrafı Kaldır",
+    "photoDropHint": "Galerinizden bir fotoğraf seçin (açılan son sayfada yer alır)",
+    "fontSectionLabel": "Yazı Tipi",
+    "fontOptionsCount": "{{count}} seçenek",
+    "fontDiscoverHint": "{{label}} · Tüm yazı tiplerini keşfet",
+    "fontChange": "Değiştir",
+    "transitionCardTitle": "Geçiş Animasyonu & Hız",
+    "transitionIntensitySummary": "Yoğunluk %{{value}}",
+    "select": "Seç",
+    "addonLabel": "Animasyon Eklentisi",
+    "footerLiveNote": "Tüm değişiklikler davet kartında canlı güncellenir ve tarayıcınızda saklanır.",
+    "resetDefaults": "Varsayılana Dön",
+    "invitationLanguageLabel": "Davetiye Dili",
+    "invitationLanguageHint": "Yalnızca davetiyeyi etkiler",
+    "sampleRefresh": {
+      "triggerButton": "Örnek metinleri bu dilde yenile",
+      "confirmTitle": "Örnek metinler {{language}} olarak yenilensin mi?",
+      "confirmBodyEdited": "Düzenlediğiniz isimler, davet mesajı, tarih, saat ve mekân alanları bu dildeki örnek metinlerle değiştirilecektir.",
+      "confirmBodyClean": "İsimler, davet mesajı, tarih, saat ve mekân alanları bu dildeki varsayılan örnek metinlerle doldurulacaktır.",
+      "preserveNotice": "Fotoğraf, müzik, yazı tipi, renkler, animasyonlar ve saat dilimi korunur.",
+      "confirmAction": "Örnek Metinleri Yenile",
+      "cancelAction": "Vazgeç",
+      "toastSuccess": "Örnek davetiye metinleri seçili dilde yenilendi."
+    },
+    "timeZoneLabel": "Etkinlik Saat Dilimi (IANA)",
+    "timeZoneHint": "Uluslararası geri sayım",
+    "timeZonePlaceholder": "Saat dilimi seçin (isteğe bağlı)",
+    "scheduleValidation": {
+      "missing-date": "Geri sayım için bir etkinlik tarihi girin.",
+      "invalid-date": "Girilen tarih geçerli bir takvim günü değil.",
+      "ambiguous-date": "Tarih biçimi belirsiz (örn. 05/06/2027). Ay adını yazarak veya YYYY-AA-GG biçiminde girin.",
+      "missing-time": "Geri sayım için etkinlik saatini girin (örn. 19:00).",
+      "invalid-time": "Girilen saat geçerli değil (00:00–23:59 aralığında olmalı).",
+      "ambiguous-time": "Birden fazla saat algılandı; geri sayım için tek bir başlangıç saati yazın.",
+      "missing-timezone": "Kesin geri sayım için etkinlik saat dilimini seçin.",
+      "invalid-timezone": "Seçilen saat dilimi geçerli bir IANA tanımlayıcısı değil.",
+      "dst-non-existent": "Bu tarih ve saat, seçili saat dilimindeki yaz saati ileri geçişi nedeniyle mevcut değil.",
+      "dst-ambiguous": "Bu tarih ve saat, seçili saat dilimindeki saat geri alımı nedeniyle belirsiz.",
+      "missing-timezone-hint": "Farklı ülkelerdeki davetlilerin aynı geri sayımı görmesi için etkinlik saat dilimini seçebilirsiniz."
+    },
+    "messageOptions": {
+      "groupAria": "Davetiye mesajı seçenekleri",
+      "hint": "Hazır mesaj seçin veya kendi davet mesajınızı yazın.",
+      "tones": {
+        "classic": "Klasik",
+        "emotional": "Duygusal",
+        "warm": "Samimi"
+      },
+      "customTitle": "Kendi mesajımı yazmak istiyorum",
+      "customDescription": "Kendi davet metninizi yazın veya seçili mesajı düzenleyin.",
+      "storyPickerLabel": "Hazır mesajlar veya kendi mesajınız"
+    }
+  },
+  "eventTypes": {
+    "Düğün": "Düğün",
+    "Nikah": "Nikah",
+    "Nişan": "Nişan",
+    "Söz": "Söz",
+    "Kına": "Kına",
+    "Baby Shower": "Baby Shower",
+    "Doğum Günü": "Doğum Günü",
+    "Özel Kutlama": "Özel Kutlama"
+  },
+  "swatches": {
+    "theme": {
+      "champagne": "Şampanya",
+      "eucalyptus": "Okaliptüs",
+      "olive": "Zeytin Bahçesi",
+      "sky": "Gök Mavisi",
+      "blush": "Pudra Pembe",
+      "burgundy": "Bordo",
+      "slate": "Gece Mavisi"
+    },
+    "background": {
+      "cream": "Krem Kâğıt",
+      "ivory": "Fildişi",
+      "mist": "Sis Grisi",
+      "sage": "Adaçayı",
+      "powder": "Pudra",
+      "ice": "Buz Mavisi",
+      "night": "Gece"
+    }
+  },
+  "music": {
+    "title": "Fon Müziği",
+    "panelTitle": "Davetiye Müziği",
+    "presetCount": "({{count}} hazır)",
+    "listen": "Dinle",
+    "stop": "Durdur",
+    "allMood": "Tümü",
+    "moods": {
+      "romantic": "Romantik",
+      "cinematic": "Sinematik",
+      "fun": "Eğlenceli"
+    },
+    "tracks": {
+      "music-box": {
+        "label": "Müzik Kutusu",
+        "subtitle": "Zarif ve nostaljik"
+      },
+      "piano-waltz": {
+        "label": "Piyano Valsi",
+        "subtitle": "Sıcak 3/4 ritim"
+      },
+      "harp-serenade": {
+        "label": "Gece Arpı",
+        "subtitle": "Yumuşak arpejler"
+      },
+      "violin-romance": {
+        "label": "Keman Romansı",
+        "subtitle": "Duygusal yaylı ezgi"
+      },
+      "sunset-guitar": {
+        "label": "Akustik Gitar",
+        "subtitle": "Sıcak gün batımı"
+      },
+      "canon-strings": {
+        "label": "Nikah Yaylıları",
+        "subtitle": "Görkemli tören akışı"
+      },
+      "cinema-chimes": {
+        "label": "Sinema Çanları",
+        "subtitle": "Işıltılı açılış"
+      },
+      "moonlight-celesta": {
+        "label": "Ay Işığı Celesta",
+        "subtitle": "Büyülü gece tınısı"
+      },
+      "royal-organ": {
+        "label": "Klasik Tören",
+        "subtitle": "Asil armoni"
+      },
+      "garden-ukulele": {
+        "label": "Bahçe Neşesi",
+        "subtitle": "Canlı akustik ritim"
+      },
+      "party-marimba": {
+        "label": "Kutlama Marimbası",
+        "subtitle": "Tatlı ve hareketli"
+      },
+      "confetti-swing": {
+        "label": "Neşeli Kutlama",
+        "subtitle": "Köpüklü parti tınısı"
+      },
+      "breeze-kalimba": {
+        "label": "Tatlı Kalimba",
+        "subtitle": "Hafif ve neşeli"
+      },
+      "bossa-garden": {
+        "label": "Bahçe Bossa",
+        "subtitle": "Zarif yaz ritmi"
+      }
+    },
+    "custom": {
+      "sectionTitle": "Kendi Müziğini Ekle",
+      "formatsHint": "MP3 / M4A / WAV",
+      "inputAria": "Kendi müzik dosyanızı yükleyin",
+      "uploadButton": "Dosya Yükle",
+      "uploadFromDevice": "Cihazdan Müzik Yükle",
+      "replaceFile": "Dosyayı Değiştir",
+      "uploading": "Ekleniyor...",
+      "linkButton": "Bağlantı",
+      "addButton": "Ekle",
+      "urlPlaceholder": "https://... ses dosyası bağlantısı",
+      "urlInputPlaceholder": "https://.../muzik.mp3",
+      "activePrefix": "Aktif · ",
+      "tapToSelectPrefix": "Seçmek için dokunun · ",
+      "remove": "Kaldır",
+      "removeAria": "Özel müziği kaldır",
+      "defaultLinkName": "Özel Müzik Bağlantısı",
+      "shareableLinkDetail": "Paylaşılabilir bağlantı",
+      "storageNote": "Cihazdan yüklenen dosyalar bu tarayıcıda saklanır (maks. 15 MB). Paylaşılan kısa bağlantılarda doğrudan HTTPS ses bağlantısı veya seçili hazır melodi çalar."
+    }
+  },
+  "fonts": {
+    "title": "Yazı Tipi",
+    "presetsTitle": "Stil Önerileri",
+    "dialogAria": "Yazı tipi ve metin stilleri",
+    "closePanelAria": "Yazı tipi panelini kapat",
+    "tabs": {
+      "fonts": "Yazı Tipi",
+      "styles": "Metin Stilleri"
+    },
+    "searchPlaceholder": "Örn. \"Kaligrafi\", \"Playfair\" veya \"Modern\" ara",
+    "livePreview": "Canlı Önizleme · {{family}}",
+    "activeHeading": "Seçili yazı tipi",
+    "recommendedHeading": "Önerilen yazı tipleri",
+    "allHeading": "Tüm yazı tipleri",
+    "emptyTitle": "Aramanızla eşleşen yazı tipi bulunamadı.",
+    "showAll": "Tümünü göster",
+    "stylesHint": "Tek dokunuşla uyumlu yazı tipi ve renk kombinasyonunu davetiyenize uygulayın.",
+    "done": "Tamam",
+    "categories": {
+      "all": "Tümü",
+      "serif": "Serif",
+      "script": "Kaligrafi",
+      "sans": "Modern",
+      "display": "Klasik"
+    },
+    "items": {
+      "cormorant": "Zarif Serif",
+      "playfair": "Klasik Editoryal",
+      "lora": "Yumuşak Serif",
+      "eb-garamond": "Asil Kitap",
+      "bodoni-moda": "Moda Dergisi",
+      "libre-baskerville": "Zamansız",
+      "great-vibes": "İnce El Yazısı",
+      "alex-brush": "Fırça Kaligrafi",
+      "parisienne": "Romantik İmza",
+      "allura": "Akıcı Davet",
+      "sacramento": "Minimal İmza",
+      "jakarta": "Modern Sade",
+      "dm-sans": "Temiz Minimal",
+      "montserrat": "Geometrik Şık",
+      "outfit": "Çağdaş",
+      "cinzel": "Saray Başlık",
+      "marcellus": "Klasik Anıtsal",
+      "poiret-one": "Art Deco"
+    },
+    "presets": {
+      "palace": {
+        "label": "Saray Düğünü",
+        "subtitle": "Cinzel · Şampanya Altın"
+      },
+      "romance": {
+        "label": "Paris Kaligrafi",
+        "subtitle": "Great Vibes · Pudra"
+      },
+      "editorial": {
+        "label": "Vogue Editoryal",
+        "subtitle": "Bodoni Moda · Bordo"
+      },
+      "botanical": {
+        "label": "Botanik Zarafet",
+        "subtitle": "Cormorant Garamond · Okaliptüs"
+      },
+      "gala": {
+        "label": "Art Deco Gala",
+        "subtitle": "Poiret One · Gece Mavisi"
+      },
+      "modern-nikah": {
+        "label": "Minimal Nikah",
+        "subtitle": "DM Sans · Zeytin"
+      }
+    }
+  },
+  "animations": {
+    "title": "Animasyon & Geçişler",
+    "panelTitle": "Animasyon Geçişleri",
+    "dialogAria": "Animasyon geçiş ayarları",
+    "closePanelAria": "Animasyon panelini kapat",
+    "replayAria": "Geçiş efektini tekrar oynat",
+    "replayLabel": "Tekrar oynat",
+    "effect": "Geçiş Efekti",
+    "direction": "Yön",
+    "intensity": "Yoğunluk",
+    "intensityAria": "Geçiş yoğunluğu",
+    "intensityPresets": {
+      "light": "Hafif",
+      "medium": "Orta",
+      "strong": "Güçlü"
+    },
+    "speed": "Hız",
+    "speedCustomToggle": "Özel",
+    "speedPresetToggle": "Hazır Seçim",
+    "speedMultiplierLabel": "Geçiş süresi çarpanı",
+    "speedMultiplierValue": "{{value}}× (yavaş)",
+    "speedSliderAria": "Özel geçiş hızı",
+    "speedFastEnd": "Hızlı",
+    "speedVerySlowEnd": "Çok Yavaş",
+    "speedOptions": {
+      "slow": "Yavaş",
+      "normal": "Normal",
+      "normalMedium": "Orta",
+      "fast": "Hızlı"
+    },
+    "directions": {
+      "left": "Sola",
+      "right": "Sağa",
+      "up": "Yukarı",
+      "down": "Aşağı"
+    },
+    "reverse": "Tersine Oynat",
+    "reverseLabel": "Geçiş yönünü tersine çevir",
+    "fullScreenPreview": "Tam Ekran Önizle",
+    "resetAnimation": "Animasyonu Sıfırla",
+    "addons": "Üst Katman Efektleri",
+    "addonItems": {
+      "none": "Yok",
+      "sparkles": "Işıltı",
+      "petals": "Yapraklar",
+      "butterflies": "Kelebekler",
+      "confetti": "Konfeti"
+    },
+    "groups": {
+      "basic": "Temel & Profesyonel",
+      "motion": "Hareketli",
+      "cinematic": "Sinematik",
+      "creative": "Yaratıcı & Modern"
+    },
+    "transitions": {
+      "smooth-dissolve": {
+        "label": "Yumuşak Geçiş",
+        "description": "Akıcı ve kadifemsi karışım"
+      },
+      "fade": {
+        "label": "Kararma",
+        "description": "Yumuşak açılıp kapanma"
+      },
+      "dip-black": {
+        "label": "Siyaha Geçiş",
+        "description": "Sinematik siyah geçiş"
+      },
+      "dip-white": {
+        "label": "Beyaza Geçiş",
+        "description": "Işıklı beyaz geçiş"
+      },
+      "cut": {
+        "label": "Kesme",
+        "description": "Doğrudan anlık geçiş"
+      },
+      "slide": {
+        "label": "Kayma",
+        "description": "Yönlü iterek açılış"
+      },
+      "swipe": {
+        "label": "Süpürme",
+        "description": "İnce perde süpürmesi"
+      },
+      "zoom-in": {
+        "label": "Yakınlaşma",
+        "description": "Yumuşak yakınlaşarak giriş"
+      },
+      "zoom-out": {
+        "label": "Uzaklaşma",
+        "description": "Genişten merkeze oturuş"
+      },
+      "whip-pan": {
+        "label": "Hızlı Pan",
+        "description": "Enerjik kamera kayışı"
+      },
+      "spin": {
+        "label": "Döndürme",
+        "description": "Zarif dönerek yerleşme"
+      },
+      "glide": {
+        "label": "Süzülme",
+        "description": "İpek gibi akıcı süzülüş"
+      },
+      "blur": {
+        "label": "Bulanıklık",
+        "description": "Optik netleşme efekti"
+      },
+      "light-leak": {
+        "label": "Işık Sızıntısı",
+        "description": "Sıcak altın ışık sızıntısı"
+      },
+      "lens-flare": {
+        "label": "Lens Parlaması",
+        "description": "Sinema mercek parlaması"
+      },
+      "film-burn": {
+        "label": "Film Yanması",
+        "description": "Nostaljik sıcak film geçişi"
+      },
+      "circular-wipe": {
+        "label": "Dairesel Açılış",
+        "description": "Merkezden dairesel açılma"
+      },
+      "shape-wipe": {
+        "label": "Geometrik Maske",
+        "description": "Baklava/şekil maske geçişi"
+      },
+      "morph": {
+        "label": "Akışkan Dönüşüm",
+        "description": "Yumuşak şekil ve odak dönüşümü"
+      },
+      "parallax": {
+        "label": "Derinlik",
+        "description": "Katmanlı perspektif geçişi"
+      }
+    }
+  },
+  "editor": {
+    "sectionAria": "Canlı önizleme ve kişiselleştirme stüdyosu",
+    "storyEdit": "Hikâye Düzenle",
+    "storyEditTitle": "Hikâye tarzında dokunarak düzenle",
+    "fullScreenPreview": "Tam Ekran Önizle",
+    "fullScreenPreviewTitle": "Tam ekran telefon önizlemesi",
+    "speedGroupAria": "Animasyon geçiş hızı",
+    "animationButton": "Animasyon",
+    "deviceTabsAria": "Önizleme ekran boyutu",
+    "fullScreenOpenPlaceholder": "Tam ekran önizleme açık",
+    "downloadShare": "İndir / Paylaş",
+    "chooseTemplate": "Bu şablonu seç",
+    "fullScreenDialogAria": "{{name}} tam ekran önizleme",
+    "backToEditing": "Düzenlemeye Dön"
+  },
+  "storyEditor": {
+    "title": "Dokunarak Düzenle",
+    "dialogAria": "Hikâye tarzı davetiye düzenleyici",
+    "closeAria": "Düzenleyiciyi kapat",
+    "tapHint": "Dokun ve düzenle",
+    "done": "Bitti",
+    "cancel": "Vazgeç",
+    "confirm": "Tamam",
+    "replay": "Yeniden Oynat",
+    "musicButton": "Müzik Yükle",
+    "musicInputAria": "Kendi müziğini yükle",
+    "musicPanelTitle": "Fon Müziği ({{count}} hazır)",
+    "soundOff": "Kapat",
+    "soundOn": "Çal",
+    "seeAllCount": "Tümünü Gör ({{count}})",
+    "allCount": "Tümü ({{count}})",
+    "accentColor": "Vurgu Rengi",
+    "backgroundColor": "Zemin Rengi",
+    "previewAnimation": "Animasyonu Önizle",
+    "downloadShare": "İndir / Paylaş",
+    "addCountdown": "+ Geri Sayım Ekle",
+    "showCountdownTitle": "Geri sayımı göster",
+    "hideCountdownTitle": "Geri sayımı gizle",
+    "countdownShown": "Geri sayım açıldı.",
+    "countdownHidden": "Geri sayım gizlendi.",
+    "photoAdded": "Fotoğrafınız davetiyeye eklendi.",
+    "photoRemoved": "Fotoğraf kaldırıldı.",
+    "emptyHints": {
+      "names": "İsimleri Yazın",
+      "subtitle": "Davet mesajınızı dokunarak ekleyin...",
+      "date": "Tarih Ekle",
+      "time": "Saat Ekle",
+      "venue": "Mekân ve Adres Ekle"
+    },
+    "fields": {
+      "names": {
+        "label": "İsimler",
+        "placeholder": "Elif & Mert"
+      },
+      "subtitle": {
+        "label": "Davet Mesajı",
+        "placeholder": "Davet mesajınızı yazın..."
+      },
+      "date": {
+        "label": "Tarih",
+        "placeholder": "19 Haziran 2027"
+      },
+      "time": {
+        "label": "Gün & Saat",
+        "placeholder": "Cumartesi 19.30"
+      },
+      "venue": {
+        "label": "Mekân & Adres",
+        "placeholder": "Mekân adı - Şehir"
+      }
+    },
+    "tools": {
+      "fontAria": "Yazı tipi seç",
+      "fontTitle": "Yazı Tipi",
+      "colorAria": "Renk seç",
+      "colorTitle": "Renkler",
+      "effectAria": "Efekt seç",
+      "effectTitle": "Efektler",
+      "musicAria": "Müzik seç",
+      "musicTitle": "Müzik",
+      "animationAria": "Geçiş animasyonları",
+      "animationTitle": "Animasyon",
+      "photoAria": "Fotoğraf yükle",
+      "photoTitle": "Fotoğraf Yükle",
+      "removePhotoAria": "Fotoğrafı kaldır",
+      "removePhotoTitle": "Fotoğrafı Kaldır"
+    }
+  }
+}

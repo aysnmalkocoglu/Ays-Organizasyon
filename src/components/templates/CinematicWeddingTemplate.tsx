@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
-  getFontCss,
-  getInvitationHeading,
-  parseDisplayDate,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationLtrToken, InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -71,17 +78,34 @@ export function CinematicWeddingTemplate({
     setStage('intro');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.cinematicWedding;
   const isCompact = deviceMode === 'mobile';
   const isBosphorus = variant === 'bosphorus';
   const imageSrc = isBosphorus ? ASSETS.bosphorusCinema : ASSETS.candlelightCinema;
-  const prologue = isBosphorus
-    ? 'Bazı hikâyeler zamanı durdurur'
-    : 'Mevsimlerin en büyülü akşamında';
+  const prologue = isBosphorus ? tplCopy.bosphorusPrologue : tplCopy.candlelightPrologue;
   const accentGold = isBosphorus ? '#7C6241' : '#EED49B';
   const userAccent = data.themeColor || accentGold;
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
-  const { day, rest: monthYear } = parseDisplayDate(data.date);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = getLocalizedInvitationEventType(data.eventType, locale);
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
   const showLetterbox = stage === 'intro';
 
   return (
@@ -97,11 +121,11 @@ export function CinematicWeddingTemplate({
         label={
           stage === 'intro'
             ? isBosphorus
-              ? 'Boğaz’da Gün Batımı'
-              : 'Mum Işığında Gala'
+              ? tplCopy.bosphorusStageClosed
+              : tplCopy.candlelightStageClosed
             : stage === 'title'
-              ? 'Başlıyor'
-              : 'Davetiye'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -109,6 +133,7 @@ export function CinematicWeddingTemplate({
         isCompact={isCompact}
         isDark={stage === 'intro' || !isBosphorus}
         showReplay={stage !== 'intro'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects
@@ -196,7 +221,7 @@ export function CinematicWeddingTemplate({
           }`}
         >
           <p className="animate-cinema-line text-[10px] font-medium tracking-[0.28em] text-[#F1DCAC] uppercase">
-            {prologue}
+            <InvitationText text={prologue} invitationLocale={locale} dirMode="locale" />
           </p>
 
           <div className="my-5 h-px w-14 bg-[#F1DCAC]/55" />
@@ -207,11 +232,11 @@ export function CinematicWeddingTemplate({
             }`}
             style={{ fontFamily: fontCss }}
           >
-            {data.names}
+            <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
           </h2>
 
           <p className="mt-3 text-xs tracking-[0.14em] text-[#F5ECDB]/80 uppercase">
-            {data.eventType}
+            <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
           </p>
 
           <button
@@ -219,7 +244,7 @@ export function CinematicWeddingTemplate({
             onClick={() => startCinema(false)}
             className="mt-8 rounded-full border border-[#F2DCAD]/75 bg-black/30 px-8 py-2.5 text-xs font-medium tracking-[0.18em] text-[#FFF9EC] backdrop-blur-sm transition-all hover:bg-[#F2DCAD] hover:text-[#1C1814]"
           >
-            Hikâyeyi İzle
+            <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
           </button>
         </div>
       )}
@@ -235,7 +260,7 @@ export function CinematicWeddingTemplate({
               className="text-[10px] font-semibold tracking-[0.28em] uppercase"
               style={{ color: isBosphorus ? '#6B5233' : '#F1D79D' }}
             >
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
             <h2
               className={`mt-3 font-normal leading-tight ${
@@ -250,7 +275,7 @@ export function CinematicWeddingTemplate({
                   : '0 4px 28px rgba(0,0,0,0.72)',
               }}
             >
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
           </div>
         </div>
@@ -275,7 +300,7 @@ export function CinematicWeddingTemplate({
                 className="text-[10px] font-semibold tracking-[0.28em] uppercase"
                 style={{ color: isBosphorus ? '#6E5537' : '#F0D59A' }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
 
               <h2
@@ -291,7 +316,7 @@ export function CinematicWeddingTemplate({
                     : '0 4px 24px rgba(0,0,0,0.75)',
                 }}
               >
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
 
               <div
@@ -309,7 +334,7 @@ export function CinematicWeddingTemplate({
                 className="mx-auto max-w-[260px] text-[13.5px] leading-relaxed text-[#FFF9EE]/95 sm:max-w-[300px]"
                 style={{ textShadow: '0 2px 16px rgba(0,0,0,0.82)' }}
               >
-                {data.subtitle}
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
 
               <div
@@ -320,19 +345,29 @@ export function CinematicWeddingTemplate({
                   className="text-left text-[10.5px] font-medium text-[#FFF6E5]/90 uppercase"
                   style={{ textShadow: '0 1px 10px rgba(0,0,0,0.72)' }}
                 >
-                  {monthYear || data.date}
+                  <InvitationText
+                    text={displayDate.monthYear || displayDate.text}
+                    invitationLocale={locale}
+                    dirMode={dateDirMode}
+                    isolateLtrTokens
+                  />
                 </span>
                 <span
                   className="text-3xl leading-none font-medium"
                   style={{ fontFamily: fontCss, color: '#F3DA9E', textShadow: '0 2px 14px rgba(0,0,0,0.7)' }}
                 >
-                  {day || '•'}
+                  <InvitationLtrToken>{displayDate.day || '•'}</InvitationLtrToken>
                 </span>
                 <span
                   className="text-right font-semibold text-[#FFF9EE]"
                   style={{ textShadow: '0 1px 10px rgba(0,0,0,0.72)' }}
                 >
-                  {data.time}
+                  <InvitationText
+                    text={displayTime.text}
+                    invitationLocale={locale}
+                    dirMode={timeDirMode}
+                    isolateLtrTokens
+                  />
                 </span>
               </div>
 
@@ -341,7 +376,7 @@ export function CinematicWeddingTemplate({
                   className="text-xs font-medium tracking-[0.06em] text-[#FFF9EE]"
                   style={{ textShadow: '0 2px 12px rgba(0,0,0,0.78)' }}
                 >
-                  {data.venue}
+                  <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                 </p>
                 <span
                   aria-hidden="true"

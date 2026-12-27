@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -68,14 +75,33 @@ export function GiftBoxTemplate({
     setStage('closed');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.giftBox;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#FCF2F4';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#C66B82';
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const heading = getInvitationHeading(data.eventType);
-  const fontCss = getFontCss(data.fontFamily);
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
   const isBirthday = data.eventType === 'Doğum Günü';
   const isBlueTheme = ['#4E82AE', '#2F4156'].includes(accent.toUpperCase());
 
@@ -91,10 +117,10 @@ export function GiftBoxTemplate({
       <TemplateTopBar
         label={
           stage === 'closed'
-            ? 'Hediye Kutusu'
+            ? tplCopy.stageClosed
             : stage === 'popping'
-              ? 'Sürpriz Açılıyor'
-              : 'Kutlama Kartı'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -102,6 +128,7 @@ export function GiftBoxTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'closed'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects
@@ -117,7 +144,7 @@ export function GiftBoxTemplate({
               type="button"
               onClick={handleOpen}
               className="group relative flex flex-col items-center focus:outline-none"
-              aria-label="Hediye kutusunu aç"
+              aria-label={tplCopy.openAria}
             >
               {/* Lid + Ribbon Bow */}
               <div
@@ -166,13 +193,13 @@ export function GiftBoxTemplate({
             </button>
 
             <p className="mt-8 text-xs font-semibold tracking-[0.18em] uppercase" style={{ color: readableAccent }}>
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
             <h2
               className="mt-2 text-4xl font-normal"
               style={{ fontFamily: fontCss }}
             >
-              {data.names}
+              <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </h2>
 
             {stage === 'closed' && (
@@ -182,7 +209,7 @@ export function GiftBoxTemplate({
                 className="mt-6 rounded-full px-7 py-3 text-xs font-semibold tracking-[0.16em] shadow-sm transition-transform hover:-translate-y-0.5"
                 style={{ backgroundColor: accent, color: buttonText }}
               >
-                KUTUYU AÇ
+                <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
               </button>
             )}
           </div>
@@ -193,7 +220,7 @@ export function GiftBoxTemplate({
                 className="text-[11px] font-semibold tracking-[0.18em] uppercase"
                 style={{ color: readableAccent }}
               >
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
 
               <h2
@@ -202,14 +229,14 @@ export function GiftBoxTemplate({
                 }`}
                 style={{ fontFamily: fontCss }}
               >
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
 
               <p
                 className="mx-auto mt-3 max-w-[265px] text-sm leading-relaxed"
                 style={{ color: dark ? '#D4CFC6' : '#524B46' }}
               >
-                {data.subtitle}
+                <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </p>
 
               <div
@@ -217,16 +244,30 @@ export function GiftBoxTemplate({
                 style={{ borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(29,28,26,0.12)' }}
               >
                 <p className="font-semibold">
-                  {data.date} · {data.time}
+                  <InvitationText
+                    text={displayDate.text}
+                    invitationLocale={locale}
+                    dirMode={dateDirMode}
+                    isolateLtrTokens
+                  />
+                  {' · '}
+                  <InvitationText
+                    text={displayTime.text}
+                    invitationLocale={locale}
+                    dirMode={timeDirMode}
+                    isolateLtrTokens
+                  />
                 </p>
-                <p className="mt-1 text-xs opacity-80">{data.venue}</p>
+                <p className="mt-1 text-xs opacity-80">
+                  <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+                </p>
               </div>
             </div>
 
             <div className="relative mt-auto w-full overflow-hidden px-3 pb-3" style={{ aspectRatio: '4 / 3' }}>
               <img
                 src={isBirthday || !isBlueTheme ? ASSETS.babyGirlStreet : ASSETS.babyBoyStreet}
-                alt="Kutlama sokak illüstrasyonu"
+                alt={tplCopy.illustrationAlt}
                 referrerPolicy="no-referrer"
                 className="h-full w-full rounded-lg object-cover"
               />

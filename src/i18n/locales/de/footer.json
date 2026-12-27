@@ -1,0 +1,151 @@
+{
+  "features": {
+    "eyebrow": "Warum Aysiva.com?",
+    "title": "Die Eleganz gedruckter Einladungen, so schnell wie digital",
+    "subtitle": "Mehr als ein einfacher Link: eine bis ins Detail durchdachte digitale Einladung, die auf allen Geräten flüssig läuft.",
+    "items": {
+      "cinematic": {
+        "title": "Kinoreife Eröffnungen",
+        "description": "Einladungserlebnisse wie im Film – mit schmelzenden Siegeln, sich lösenden Seidenbändern, Vorhang- und Tüllanimationen."
+      },
+      "countdown": {
+        "title": "Live-Countdown",
+        "description": "Ein eleganter Zähler, der Ihren Gästen die verbleibenden Tage, Stunden, Minuten und Sekunden bis zum großen Tag anzeigt."
+      },
+      "maps": {
+        "title": "Ort & Wegbeschreibung",
+        "description": "Direkte Wegbeschreibung über Google, Apple und Yandex Maps mit nur einem Fingertipp sowie sofortiges Kopieren der Adresse."
+      },
+      "studio": {
+        "title": "Musik- & Übergangsstudio",
+        "description": "Romantische und verspielte Hintergrundmusik, 18 türkisch kompatible Schriftarten und Übergangseffekte mit anpassbarer Geschwindigkeit und Intensität."
+      },
+      "sharing": {
+        "title": "Teilen über einen Link",
+        "description": "Ein teilbarer Kurzlink für WhatsApp ohne App-Download sowie herunterladbares PNG-Bild und Kalenderdatei."
+      },
+      "custom": {
+        "title": "Personalisiertes Design",
+        "description": "Story-Editor mit Bearbeitung per Fingertipp, Foto-Upload für personalisierte Vorlagen und automatisches Monogramm-Siegel aus Ihren Initialen."
+      }
+    }
+  },
+  "howItWorks": {
+    "eyebrow": "Wie funktioniert es?",
+    "title": "In drei eleganten Schritten zu Ihrer Einladung",
+    "steps": {
+      "select": {
+        "title": "Vorlage auswählen",
+        "description": "Öffnen Sie das Design, das am besten zu Ihrem Stil passt – aus unseren Kollektionen für Hochzeit, standesamtliche Trauung, Babyparty, Geburtstag oder personalisierte Fotokarten."
+      },
+      "customize": {
+        "title": "An Ihre Geschichte anpassen",
+        "description": "Bearbeiten Sie Namen, Datum, Ort, Schriftart, Farben, Hintergrundmusik und Übergangseffekt in wenigen Sekunden."
+      },
+      "share": {
+        "title": "Über einen Link teilen",
+        "description": "Bereiten Sie Ihren Gästen eine stilvolle Eröffnung per Kurzlink, WhatsApp, herunterladbarem Bild (PNG) und Kalenderdatei (.ics)."
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "Häufig gefragt",
+    "title": "Häufig gestellte Fragen",
+    "items": {
+      "prepare": {
+        "q": "Wie kann ich eine Einladung erstellen und teilen?",
+        "a": "Wählen Sie Ihre Lieblingsvorlage im Katalog und passen Sie Angaben, Musik und Übergangseffekt an. Anschließend können Sie im Menü „Exportieren / Teilen“ einen Kurzlink erstellen und ihn mit einem Fingertipp über WhatsApp versenden."
+      },
+      "noApp": {
+        "q": "Müssen Gäste eine App herunterladen?",
+        "a": "Nein. Der geteilte Kurzlink öffnet sich direkt im Browser auf Smartphones, Tablets und Computern – ganz ohne App."
+      },
+      "onlineSales": {
+        "q": "Gibt es einen direkten Online-Verkauf oder Bezahlvorgang auf der Website?",
+        "a": "Derzeit bieten wir keinen direkten Online-Verkauf und keine Zahlungsabwicklung auf unserer Website an. Sie können alle Designs frei ansehen, personalisieren und uns für individuelle Wünsche über WhatsApp kontaktieren."
+      },
+      "customPhoto": {
+        "q": "Kann ich ein eigenes Foto hochladen?",
+        "a": "Ja. In den Vorlagen der Kategorie „Personalisiert“ können Sie Ihr eigenes Foto hochladen; es erscheint nach der Eröffnungsanimation auf der letzten Einladungsseite."
+      },
+      "customize": {
+        "q": "Kann ich Musik, Schriftart und Übergangseffekte ändern?",
+        "a": "Ja. Sie können aus romantischer und verspielter Hintergrundmusik sowie 18 türkisch kompatiblen Schriftarten wählen und Geschwindigkeit sowie Intensität im Bereich für Übergangseffekte im Visuellen Bearbeitungsstudio selbst festlegen."
+      },
+      "directions": {
+        "q": "Wie funktioniert die Standort- und Wegbeschreibungsfunktion?",
+        "a": "In der geteilten Einladung können Gäste über das Menü „Optionen“ oben links mit einem Fingertipp die Adresse kopieren oder sich über Google, Apple oder Yandex Maps den Weg anzeigen lassen."
+      }
+    }
+  },
+  "brand": {
+    "description": "Kinoreife, elegante und flüssige digitale Einladungen für Hochzeiten, standesamtliche Trauungen, Babypartys, Geburtstage und personalisierte Feiern."
+  },
+  "columns": {
+    "collections": "Kollektionen",
+    "info": "Info & Rechtliches",
+    "contact": "Kontakt"
+  },
+  "nav": {
+    "howItWorks": "Wie funktioniert es?",
+    "faq": "FAQ",
+    "about": "Über uns",
+    "kvkk": "KVKK-Datenschutzhinweis",
+    "privacy": "Datenschutzrichtlinie",
+    "terms": "Nutzungsbedingungen"
+  },
+  "contact": {
+    "whatsappButton": "Schreiben Sie uns auf WhatsApp",
+    "whatsappLabel": "WhatsApp-Hotline",
+    "whatsappMessage": "Hallo Aysiva.com, ich möchte mich über digitale Einladungen informieren.",
+    "phoneLabel": "Telefon & Support",
+    "country": "Türkei",
+    "notice": "Derzeit erfolgt kein Online-Verkauf über die Website; für Informationen und individuelle Designanfragen erreichen Sie uns über WhatsApp.",
+    "copyright": "© {{year}} Aysiva.com · {{address}}. Alle Rechte vorbehalten."
+  },
+  "links": {
+    "about": "Über uns",
+    "kvkk": "KVKK",
+    "privacy": "Datenschutz",
+    "terms": "Bedingungen"
+  },
+  "modals": {
+    "about": {
+      "title": "Über uns",
+      "subtitle": "Aysiva.com · Edremit / Balıkesir",
+      "paragraphs": {
+        "p1": "Aysiva.com ist eine moderne Designplattform, mit der Sie für Ihre besonderen Tage digitale Einladungen mit kinoreifen Eröffnungen, feiner Typografie und flüssigen Animationen gestalten können.",
+        "p2": "Unsere Vorlagen für Hochzeiten, standesamtliche Trauungen, Babypartys, Geburtstage und personalisierte Fotokarten sind so konzipiert, dass sie ohne Papierverbrauch auf allen Geräten mühelos geöffnet werden können.",
+        "p3": "Derzeit erfolgt über unsere Plattform kein Online-Verkauf. Bei Fragen zu unseren Designs und für individuelle Anfragen erreichen Sie unser Team in Edremit / Balıkesir telefonisch und per WhatsApp unter +90 541 283 18 74."
+      }
+    },
+    "privacy": {
+      "title": "Datenschutzrichtlinie",
+      "subtitle": "Informationen zu Ihren Daten und Ihrer Sicherheit",
+      "paragraphs": {
+        "p1": "Die von Ihnen auf Aysiva.com bearbeiteten Entwurfsdaten werden zunächst in Ihrem eigenen Browser gespeichert und erst dann nach außen übertragen, wenn Sie sich für die Erstellung eines teilbaren Links entscheiden.",
+        "p2": "Wenn Sie einen Kurzlink für eine Einladung erstellen, werden nur die für die Anzeige bei Ihren Gästen erforderlichen Veranstaltungsdaten (Namen, Datum, Uhrzeit, Ort, gewähltes Design/Musik sowie gegebenenfalls ein eigenes Foto) im Freigabeeintrag gespeichert.",
+        "p3": "Da kein Online-Verkauf und keine Kreditkartenzahlungen stattfinden, werden auf unserer Website keine Zahlungs- oder Kartendaten erhoben. Für Kontakt- und Supportanfragen erreichen Sie uns unter +90 541 283 18 74."
+      }
+    },
+    "kvkk": {
+      "title": "KVKK-Datenschutzhinweis",
+      "subtitle": "Gemäß dem türkischen Gesetz Nr. 6698 zum Schutz personenbezogener Daten (KVKK)",
+      "paragraphs": {
+        "p1": "Als Datenverantwortlicher handelt Aysiva.com (Edremit / Balıkesir) im Einklang mit dem Schutz der Privatsphäre und den Bestimmungen des türkischen Gesetzes Nr. 6698 (KVKK).",
+        "p2": "Die beim Erstellen eines teilbaren Links eingegebenen Veranstaltungsdaten und Bilder werden ausschließlich zum Zweck der Bereitstellung der von Ihnen angeforderten Vorschau- und Freigabefunktion für digitale Einladungen verarbeitet.",
+        "p3": "Für Auskunfts-, Berichtigungs- oder Löschungsanfragen im Rahmen des KVKK können Sie sich direkt über unsere WhatsApp- und Telefonhotline unter +90 541 283 18 74 an uns wenden."
+      }
+    },
+    "terms": {
+      "title": "Nutzungsbedingungen",
+      "subtitle": "Grundsätze für die Nutzung von Aysiva.com",
+      "paragraphs": {
+        "p1": "Die auf Aysiva.com angebotenen Vorlagendesigns stehen Ihnen zur Erstellung und zum Teilen digitaler Einladungen für Ihre persönlichen Veranstaltungen zur Verfügung.",
+        "p2": "Über unsere Website werden derzeit keine direkten Online-Verkäufe, Abonnements oder Zahlungsvorgänge durchgeführt. Sie bestätigen, dass Ihnen die Nutzungsrechte an den Texten und Fotos in Ihren geteilten Einladungsinhalten zustehen.",
+        "p3": "Eine unerlaubte kommerzielle Vervielfältigung oder Weiterverbreitung sämtlicher visueller und textlicher Designs auf der Plattform ist nicht zulässig. Bei Fragen erreichen Sie uns unter +90 541 283 18 74."
+      }
+    }
+  },
+  "legalStatusNote": "Entwurfsübersetzungen der Rechtstexte auf Deutsch bedürfen vor der Veröffentlichung einer fachkundigen rechtlichen Prüfung."
+}

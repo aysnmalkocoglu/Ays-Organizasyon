@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  getLocalizedInvitationEventType,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   ASSETS,
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 
@@ -64,6 +72,9 @@ export function PolaroidFrameTemplate({
     setStage('stacked');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.polaroidFrame;
   const isCompact = deviceMode === 'mobile';
   const isBirthday = data.eventType === 'Doğum Günü';
   const bg = data.backgroundColor || '#FAF6EE';
@@ -71,8 +82,25 @@ export function PolaroidFrameTemplate({
   const dark = isDarkColor(bg);
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const fontCss = getFontCss(data.fontFamily);
-  const heading = getInvitationHeading(data.eventType);
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const localizedEventType = getLocalizedInvitationEventType(data.eventType, locale);
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
   const heroImage = isBirthday ? ASSETS.gardenParty : ASSETS.polaroidCouple;
 
   return (
@@ -87,10 +115,10 @@ export function PolaroidFrameTemplate({
       <TemplateTopBar
         label={
           stage === 'stacked'
-            ? 'Anı Polaroid'
+            ? tplCopy.stageClosed
             : stage === 'developing'
-              ? 'Fotoğraf Netleşiyor'
-              : 'Davet Kartı'
+              ? tplCopy.stageOpening
+              : tplCopy.stageRevealed
         }
         soundOn={soundOn}
         onToggleSound={onToggleSound}
@@ -98,6 +126,7 @@ export function PolaroidFrameTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'stacked'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -134,7 +163,7 @@ export function PolaroidFrameTemplate({
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-[#1F1D1B]">
                 <img
                   src={heroImage}
-                  alt={isBirthday ? 'Işıklı bahçe doğum günü sofrası' : 'Boğaz terasında çift'}
+                  alt={isBirthday ? tplCopy.birthdayPhotoAlt : tplCopy.couplePhotoAlt}
                   referrerPolicy="no-referrer"
                   className={`h-full w-full object-cover ${
                     stage === 'stacked'
@@ -149,10 +178,10 @@ export function PolaroidFrameTemplate({
                 {stage === 'stacked' && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#2A2621]/72 px-4 text-white">
                     <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-white/80">
-                      {data.eventType}
+                      <InvitationText text={localizedEventType} invitationLocale={locale} dirMode="locale" />
                     </p>
                     <p className="mt-1.5 text-2xl font-normal" style={{ fontFamily: fontCss }}>
-                      {data.names}
+                      <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                     </p>
                   </div>
                 )}
@@ -163,10 +192,22 @@ export function PolaroidFrameTemplate({
                   className="text-2xl leading-tight font-normal"
                   style={{ fontFamily: fontCss }}
                 >
-                  {data.names}
+                  <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
                 </p>
                 <p className="mt-1 text-[11px] font-medium tracking-[0.12em] text-[#6B645B] tabular-nums uppercase">
-                  {data.date} · {data.time}
+                  <InvitationText
+                    text={displayDate.text}
+                    invitationLocale={locale}
+                    dirMode={dateDirMode}
+                    isolateLtrTokens
+                  />
+                  {' · '}
+                  <InvitationText
+                    text={displayTime.text}
+                    invitationLocale={locale}
+                    dirMode={timeDirMode}
+                    isolateLtrTokens
+                  />
                 </p>
               </div>
 
@@ -178,7 +219,7 @@ export function PolaroidFrameTemplate({
                   className="mt-4 w-full rounded-full px-5 py-2.5 text-xs font-semibold tracking-[0.16em] shadow-sm transition-transform hover:-translate-y-0.5"
                   style={{ backgroundColor: accent, color: buttonText }}
                 >
-                  ANILARI AÇ
+                  <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
                 </button>
               )}
             </div>
@@ -197,16 +238,16 @@ export function PolaroidFrameTemplate({
               className="text-[11px] font-semibold tracking-[0.18em] uppercase"
               style={{ color: readableAccent }}
             >
-              {heading}
+              <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
             </p>
             <p className="mt-2.5 text-sm leading-relaxed opacity-85">
-              {data.subtitle}
+              <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
             <p
               className="mt-4 border-t pt-3 text-xs font-medium opacity-85"
               style={{ borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(29,28,26,0.12)' }}
             >
-              {data.venue}
+              <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
             </p>
           </div>
         </div>

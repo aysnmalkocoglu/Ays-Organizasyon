@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowLeft,
@@ -9,10 +10,15 @@ import {
   X,
 } from 'lucide-react';
 import {
+  getLocalizedDirectionLabel,
+  getLocalizedSpeedLabel,
+  getLocalizedTransitionGroupLabel,
+  getLocalizedTransitionMeta,
+} from '../i18n/studioLabels';
+import {
   SPEED_OPTIONS,
   TRANSITION_GROUPS,
   TRANSITION_OPTIONS,
-  getFontCss,
   type InvitationData,
   type TemplateDefinition,
   type TransitionDirection,
@@ -20,6 +26,8 @@ import {
   type TransitionSpeedId,
 } from '../types/invitation';
 import { TransitionStage } from './TransitionStage';
+import { InvitationCanvasBoundary, InvitationText } from './InvitationCanvasBoundary';
+import { resolveInvitationFontFamily } from '../i18n/invitation';
 
 interface AnimationPanelProps {
   open: boolean;
@@ -177,6 +185,7 @@ function EffectThumbnail({ id, active }: { id: TransitionEffectId; active: boole
 
   return (
     <div
+      dir="ltr"
       className={`flex h-12 w-full items-center justify-center rounded-xl transition-colors ${
         active ? 'bg-[#1F1C18]' : 'bg-[#F5F2EC] group-hover:bg-[#EFEAE0]'
       }`}
@@ -197,6 +206,8 @@ export function AnimationPanel({
   onReplayPreview,
   onOpenLivePreview,
 }: AnimationPanelProps) {
+  const { t } = useTranslation('studio');
+  const { t: tCommon } = useTranslation('common');
   const [showCustomSpeed, setShowCustomSpeed] = useState(
     typeof data.transitionSpeedScale === 'number'
   );
@@ -219,11 +230,17 @@ export function AnimationPanel({
   const activeIntensity = data.transitionIntensity ?? 70;
   const activeMeta =
     TRANSITION_OPTIONS.find((opt) => opt.id === activeEffect) ?? TRANSITION_OPTIONS[0];
+  const activeLocalizedMeta = getLocalizedTransitionMeta(t, activeMeta);
   const baseSpeedScale =
     SPEED_OPTIONS.find((s) => s.id === transitionSpeed)?.scale ?? 2.2;
   const effectiveSpeedScale = data.transitionSpeedScale ?? baseSpeedScale;
   const previewBackdrop = data.customPhoto || template.thumbnail;
-  const previewFontCss = getFontCss(data.fontFamily);
+  const previewNames = data.names || 'Elif & Mert';
+  const previewFontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale: data.invitationLocale,
+    text: previewNames,
+    includeAllScriptFallbacks: true,
+  });
 
   const replayBoth = () => {
     setMiniReplayKey((k) => k + 1);
@@ -261,32 +278,32 @@ export function AnimationPanel({
     <div
       role="dialog"
       aria-modal="false"
-      aria-label="Animasyon geçiş ayarları"
+      aria-label={t('animations.dialogAria')}
       className="pointer-events-none fixed inset-0 z-[65] flex justify-end"
     >
       {/* Light backdrop on mobile only so desktop users can watch the live invitation stage beside the panel */}
       <button
         type="button"
-        aria-label="Animasyon panelini kapat"
+        aria-label={t('animations.closePanelAria')}
         onClick={onClose}
         className="pointer-events-auto absolute inset-0 bg-black/40 backdrop-blur-[2px] lg:bg-transparent lg:backdrop-blur-none animate-drawer-backdrop"
       />
 
       {/* Canva-inspired Sleek Slide-Over Panel */}
-      <aside className="pointer-events-auto relative z-10 flex h-full w-[min(92vw,372px)] flex-col border-l border-[#E2DCD2] bg-white text-[#171513] shadow-[-20px_0_50px_-16px_rgba(23,21,19,0.28)] animate-drawer-slide-in-right">
+      <aside className="pointer-events-auto relative z-10 flex h-full w-[min(92vw,372px)] flex-col border-s border-[#E2DCD2] bg-white text-[#171513] shadow-[-20px_0_50px_-16px_rgba(23,21,19,0.28)] rtl:shadow-[20px_0_50px_-16px_rgba(23,21,19,0.28)] animate-drawer-slide-in-right">
         {/* Panel Header */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#EFEBE3] px-5 pt-[env(safe-area-inset-top)]">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-[#8E7342]" />
             <h2 className="font-serif text-[22px] font-medium text-[#171513]">
-              Animasyon Geçişleri
+              {t('animations.panelTitle')}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Kapat"
-            className="flex h-10 w-10 -mr-1.5 items-center justify-center rounded-full text-[#5D564C] transition-colors hover:bg-[#F3EFE9] hover:text-[#171513]"
+            aria-label={tCommon('actions.close')}
+            className="flex h-10 w-10 -me-1.5 items-center justify-center rounded-full text-[#5D564C] transition-colors hover:bg-[#F3EFE9] hover:text-[#171513]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -297,7 +314,7 @@ export function AnimationPanel({
           <button
             type="button"
             onClick={() => setMiniReplayKey((k) => k + 1)}
-            aria-label="Geçiş efektini tekrar oynat"
+            aria-label={t('animations.replayAria')}
             className="group relative block h-28 w-full overflow-hidden rounded-2xl border border-[#DFD6C7] bg-[#1C1814] shadow-inner"
           >
             <TransitionStage
@@ -326,21 +343,30 @@ export function AnimationPanel({
                 />
                 <div className="relative z-10 px-4 text-center">
                   <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-[#F2D9A6]">
-                    {activeMeta.label}
+                    {activeLocalizedMeta.label}
                   </p>
-                  <p
-                    className="mt-0.5 truncate text-xl text-white drop-shadow"
-                    style={{ fontFamily: previewFontCss }}
+                  <InvitationCanvasBoundary
+                    invitationLocale={data.invitationLocale}
+                    fontFamily={data.fontFamily}
+                    textSample={previewNames}
                   >
-                    {data.names || 'Elif & Mert'}
-                  </p>
+                    <p
+                      className="mt-0.5 truncate text-xl text-white drop-shadow"
+                      style={{ fontFamily: previewFontCss }}
+                    >
+                      <InvitationText
+                        text={previewNames}
+                        invitationLocale={data.invitationLocale}
+                      />
+                    </p>
+                  </InvitationCanvasBoundary>
                 </div>
               </div>
             </TransitionStage>
 
-            <span className="pointer-events-none absolute bottom-2 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-xs">
+            <span className="pointer-events-none absolute bottom-2 end-2 z-20 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-xs">
               <Play className="h-2.5 w-2.5 fill-current" />
-              <span>Tekrar oynat</span>
+              <span>{t('animations.replayLabel')}</span>
             </span>
           </button>
         </div>
@@ -354,17 +380,18 @@ export function AnimationPanel({
               return (
                 <div key={group.id}>
                   <p className="mb-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#8E7342]">
-                    {group.label}
+                    {getLocalizedTransitionGroupLabel(t, group)}
                   </p>
                   <div className="grid grid-cols-3 gap-2">
                     {items.map((item) => {
                       const active = activeEffect === item.id;
+                      const itemMeta = getLocalizedTransitionMeta(t, item);
                       return (
                         <button
                           key={item.id}
                           type="button"
                           onClick={() => applyAndPreview({ transitionEffect: item.id })}
-                          title={item.description}
+                          title={itemMeta.description}
                           className={`group flex flex-col items-center rounded-2xl border p-1.5 text-center transition-all duration-200 ${
                             active
                               ? 'border-[#171513] bg-[#FAF8F4] shadow-sm ring-1 ring-[#C5A56A]/50'
@@ -377,7 +404,7 @@ export function AnimationPanel({
                               active ? 'font-semibold text-[#171513]' : 'font-medium text-[#5A5248]'
                             }`}
                           >
-                            {item.label}
+                            {itemMeta.label}
                           </span>
                         </button>
                       );
@@ -392,7 +419,7 @@ export function AnimationPanel({
           <div className="mt-7 space-y-5 border-t border-[#EFEBE3] pt-5">
             <div>
               <div className="mb-2.5 flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#171513]">Hız</span>
+                <span className="text-xs font-semibold text-[#171513]">{t('animations.speed')}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -404,7 +431,7 @@ export function AnimationPanel({
                   }}
                   className="text-xs font-medium text-[#8E7342] transition-opacity hover:opacity-75"
                 >
-                  {showCustomSpeed ? 'Hazır Seçim' : 'Özel'}
+                  {showCustomSpeed ? t('animations.speedPresetToggle') : t('animations.speedCustomToggle')}
                 </button>
               </div>
 
@@ -423,7 +450,7 @@ export function AnimationPanel({
                           : 'border-[#E0D9CE] bg-[#FAF8F5] text-[#4E4840] hover:border-[#B5AA99]'
                       }`}
                     >
-                      {opt.label === 'Normal' ? 'Orta' : opt.label}
+                      {getLocalizedSpeedLabel(t, opt, true)}
                     </button>
                   );
                 })}
@@ -432,9 +459,9 @@ export function AnimationPanel({
               {showCustomSpeed && (
                 <div className="mt-3 rounded-xl border border-[#EAE4DA] bg-[#FAF8F5] px-3.5 py-3">
                   <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                    <span className="text-[#6B6358]">Geçiş süresi çarpanı</span>
+                    <span className="text-[#6B6358]">{t('animations.speedMultiplierLabel')}</span>
                     <span className="font-semibold text-[#171513] tabular-nums">
-                      {effectiveSpeedScale.toFixed(1)}× (yavaş)
+                      {t('animations.speedMultiplierValue', { value: effectiveSpeedScale.toFixed(1) })}
                     </span>
                   </div>
                   <input
@@ -450,11 +477,11 @@ export function AnimationPanel({
                     onPointerUp={replayBoth}
                     onTouchEnd={replayBoth}
                     className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#DDD5C7] accent-[#171513]"
-                    aria-label="Özel geçiş hızı"
+                    aria-label={t('animations.speedSliderAria')}
                   />
                   <div className="mt-1 flex justify-between text-[10px] text-[#8E8577]">
-                    <span>Hızlı</span>
-                    <span>Çok Yavaş</span>
+                    <span>{t('animations.speedFastEnd')}</span>
+                    <span>{t('animations.speedVerySlowEnd')}</span>
                   </div>
                 </div>
               )}
@@ -463,21 +490,21 @@ export function AnimationPanel({
             {/* Yoğunluk (Intensity) */}
             <div>
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#171513]">Yoğunluk</span>
+                <span className="font-semibold text-[#171513]">{t('animations.intensity')}</span>
                 <span className="font-medium text-[#8E7342] tabular-nums">
                   %{activeIntensity}
                 </span>
               </div>
               <div className="mb-2 grid grid-cols-3 gap-2">
                 {[
-                  { label: 'Hafif', value: 35 },
-                  { label: 'Orta', value: 70 },
-                  { label: 'Güçlü', value: 100 },
+                  { key: 'light' as const, value: 35 },
+                  { key: 'medium' as const, value: 70 },
+                  { key: 'strong' as const, value: 100 },
                 ].map((preset) => {
                   const active = Math.abs(activeIntensity - preset.value) <= 10;
                   return (
                     <button
-                      key={preset.label}
+                      key={preset.key}
                       type="button"
                       onClick={() =>
                         applyAndPreview({ transitionIntensity: preset.value })
@@ -488,7 +515,7 @@ export function AnimationPanel({
                           : 'border-[#E0D9CE] bg-[#FAF8F5] text-[#4E4840] hover:border-[#B5AA99]'
                       }`}
                     >
-                      {preset.label}
+                      {t(`animations.intensityPresets.${preset.key}`)}
                     </button>
                   );
                 })}
@@ -505,7 +532,7 @@ export function AnimationPanel({
                 onPointerUp={replayBoth}
                 onTouchEnd={replayBoth}
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#DDD5C7] accent-[#171513]"
-                aria-label="Geçiş yoğunluğu"
+                aria-label={t('animations.intensityAria')}
               />
             </div>
 
@@ -513,12 +540,13 @@ export function AnimationPanel({
             {activeMeta.supportsDirection && (
               <div>
                 <span className="mb-2 block text-xs font-semibold text-[#171513]">
-                  Yön
+                  {t('animations.direction')}
                 </span>
-                <div className="grid grid-cols-4 gap-2">
+                <div dir="ltr" className="grid grid-cols-4 gap-2">
                   {DIRECTION_BUTTONS.map((dir) => {
                     const Icon = dir.icon;
                     const active = activeDirection === dir.id;
+                    const dirLabel = getLocalizedDirectionLabel(t, dir.id, dir.label);
                     return (
                       <button
                         key={dir.id}
@@ -526,8 +554,8 @@ export function AnimationPanel({
                         onClick={() =>
                           applyAndPreview({ transitionDirection: dir.id })
                         }
-                        aria-label={dir.label}
-                        title={dir.label}
+                        aria-label={dirLabel}
+                        title={dirLabel}
                         className={`flex min-h-[42px] items-center justify-center rounded-xl border transition-colors ${
                           active
                             ? 'border-[#171513] bg-[#171513] text-[#FAF7F2]'
@@ -545,7 +573,7 @@ export function AnimationPanel({
             {/* Reverse Toggle */}
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#EAE4DA] bg-[#FAF8F5] px-3.5 py-3">
               <span className="text-xs font-medium text-[#171513]">
-                Geçiş yönünü tersine çevir
+                {t('animations.reverseLabel')}
               </span>
               <input
                 type="checkbox"
@@ -567,7 +595,7 @@ export function AnimationPanel({
             className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#171513] px-5 py-2.5 text-xs font-medium text-[#FAF7F2] shadow-sm transition-colors hover:bg-[#312C27] active:scale-[0.99]"
           >
             <Play className="h-3.5 w-3.5 text-[#DFC48D]" />
-            <span>Tam Ekran Önizle</span>
+            <span>{t('animations.fullScreenPreview')}</span>
           </button>
 
           <button
@@ -575,7 +603,7 @@ export function AnimationPanel({
             onClick={handleResetAnimation}
             className="inline-flex min-h-[40px] w-full items-center justify-center rounded-full border border-[#DCD5C9] bg-white px-4 py-2 text-xs font-medium text-[#5D564C] transition-colors hover:border-[#171513] hover:text-[#171513]"
           >
-            Animasyonu Sıfırla
+            {t('animations.resetAnimation')}
           </button>
         </div>
       </aside>

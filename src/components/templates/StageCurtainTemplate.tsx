@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  getInvitationCopy,
+  resolveDisplayDate,
+  resolveDisplayTime,
+  resolveInvitationFontFamily,
+  resolveInvitationLocale,
+  type InvitationEventTypeKey,
+} from '../../i18n/invitation';
+import {
   getContrastText,
-  getFontCss,
-  getInvitationHeading,
   getReadableAccent,
   isDarkColor,
   splitNamesPair,
   type DeviceMode,
   type InvitationData,
 } from '../../types/invitation';
+import { InvitationText } from '../InvitationCanvasBoundary';
 import { TemplateOverlayEffects } from './TemplateOverlayEffects';
 import { TemplateTopBar } from './TemplateTopBar';
 import { WatercolorButterfly } from './WatercolorButterfly';
@@ -69,22 +76,42 @@ export function StageCurtainTemplate({
     setStage('closed');
   };
 
+  const locale = resolveInvitationLocale(data.invitationLocale);
+  const copy = getInvitationCopy(locale);
+  const tplCopy = copy.templates.stageCurtain;
   const isCompact = deviceMode === 'mobile';
   const bg = data.backgroundColor || '#FAF6EE';
   const dark = isDarkColor(bg);
   const accent = data.themeColor || '#7A3B46';
   const readableAccent = getReadableAccent(accent, bg);
   const buttonText = getContrastText(accent);
-  const heading = getInvitationHeading(data.eventType);
-  const fontCss = getFontCss(data.fontFamily);
-  const [firstName, secondName] = splitNamesPair(data.names);
+  const heading =
+    copy.headings[data.eventType as InvitationEventTypeKey] ?? copy.headings.default;
+  const fontCss = resolveInvitationFontFamily(data.fontFamily, {
+    locale,
+    text: `${data.names} ${data.subtitle} ${data.venue}`,
+  });
+  const [rawFirstName, secondName] = splitNamesPair(data.names);
+  const firstName = data.names.trim() ? rawFirstName : copy.common.guestFallbackName;
+  const displayDate = resolveDisplayDate({
+    date: data.date,
+    eventDateIso: data.eventDateIso,
+    invitationLocale: locale,
+  });
+  const displayTime = resolveDisplayTime({
+    time: data.time,
+    eventTime24: data.eventTime24,
+    invitationLocale: locale,
+  });
+  const dateDirMode = displayDate.source === 'system-formatted' ? 'locale' : 'auto';
+  const timeDirMode = displayTime.source === 'system-formatted' ? 'locale' : 'auto';
 
   const stageLabel =
     stage === 'closed'
-      ? 'Sahne Perdesi'
+      ? tplCopy.stageClosed
       : stage === 'opening'
-        ? 'Perde Açılıyor'
-        : 'Davet Kartı';
+        ? tplCopy.stageOpening
+        : tplCopy.stageRevealed;
 
   return (
     <div
@@ -103,6 +130,7 @@ export function StageCurtainTemplate({
         isCompact={isCompact}
         isDark={dark}
         showReplay={stage !== 'closed'}
+        invitationLocale={locale}
       />
 
       <TemplateOverlayEffects addon={data.animationAddon} accent={readableAccent} />
@@ -126,7 +154,7 @@ export function StageCurtainTemplate({
             className="text-xs font-semibold tracking-[0.2em] uppercase"
             style={{ color: readableAccent }}
           >
-            {heading}
+            <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
           </p>
 
           <div
@@ -140,7 +168,7 @@ export function StageCurtainTemplate({
             } leading-[1.08] font-normal`}
             style={{ fontFamily: fontCss }}
           >
-            {firstName}
+            <InvitationText text={firstName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
           </h2>
           {secondName && (
             <>
@@ -156,7 +184,7 @@ export function StageCurtainTemplate({
                 } leading-[1.08] font-normal`}
                 style={{ fontFamily: fontCss }}
               >
-                {secondName}
+                <InvitationText text={secondName} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
             </>
           )}
@@ -165,16 +193,32 @@ export function StageCurtainTemplate({
             className="mx-auto mt-5 max-w-xs text-sm leading-relaxed"
             style={{ color: dark ? '#D4CFC6' : '#575049' }}
           >
-            {data.subtitle}
+            <InvitationText text={data.subtitle} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
           </p>
 
           <div
             className="mt-7 w-full max-w-xs border-y py-4 text-sm tabular-nums"
             style={{ borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(29,28,26,0.12)' }}
           >
-            <p className="font-semibold">{data.date}</p>
-            <p className="mt-1 opacity-80">{data.time}</p>
-            <p className="mt-1.5 text-xs opacity-85">{data.venue}</p>
+            <p className="font-semibold">
+              <InvitationText
+                text={displayDate.text}
+                invitationLocale={locale}
+                dirMode={dateDirMode}
+                isolateLtrTokens
+              />
+            </p>
+            <p className="mt-1 opacity-80">
+              <InvitationText
+                text={displayTime.text}
+                invitationLocale={locale}
+                dirMode={timeDirMode}
+                isolateLtrTokens
+              />
+            </p>
+            <p className="mt-1.5 text-xs opacity-85">
+              <InvitationText text={data.venue} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
+            </p>
           </div>
 
           <div className="mt-6 animate-butterfly-flutter opacity-95">
@@ -224,13 +268,13 @@ export function StageCurtainTemplate({
           {stage === 'closed' && (
             <div className="pointer-events-auto absolute left-1/2 top-1/2 z-40 w-[82%] max-w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-white/25 bg-white/95 px-6 py-7 text-center text-[#1D1C1A] shadow-2xl">
               <p className="text-[10px] font-semibold tracking-[0.18em] text-[#6B665D] uppercase">
-                {heading}
+                <InvitationText text={heading} invitationLocale={locale} dirMode="locale" />
               </p>
               <h2
                 className="mt-2 text-4xl font-normal"
                 style={{ fontFamily: fontCss }}
               >
-                {data.names}
+                <InvitationText text={data.names} invitationLocale={locale} dirMode="auto" isolateLtrTokens />
               </h2>
               <button
                 type="button"
@@ -238,7 +282,7 @@ export function StageCurtainTemplate({
                 className="mt-5 w-full rounded-full px-5 py-3 text-xs font-semibold tracking-[0.16em] transition-transform hover:-translate-y-0.5"
                 style={{ backgroundColor: accent, color: buttonText }}
               >
-                PERDEYİ AÇ
+                <InvitationText text={tplCopy.openCta} invitationLocale={locale} dirMode="locale" />
               </button>
             </div>
           )}
