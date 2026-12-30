@@ -24,7 +24,10 @@
     "downloadCalendarDetailed": "Zum Kalender hinzufügen (.ics laden)",
     "calendarDownloaded": "Kalenderdatei (.ics) wurde heruntergeladen.",
     "openGuestPreview": "Gästeansicht öffnen",
-    "openGuestPreviewDetailed": "Vorschau als Gast"
+    "openGuestPreviewDetailed": "Vorschau als Gast",
+    "previewOriginWarningTitle": "Hinweis zum Vorschaulink",
+    "previewOriginWarningBody": "Die Anwendung läuft derzeit unter einer Entwicklungs- oder Vorschauadresse. Externe Gäste können diesen Link möglicherweise erst nach einer öffentlichen Produktionsveröffentlichung öffnen.",
+    "crossOriginLongLinkNote": "Kurzlinks funktionieren nur auf dem Server, auf dem sie gespeichert wurden. Für die öffentliche Zieladresse wurde daher ein vollständiger Direktlink erstellt."
   },
   "guest": {
     "options": "Optionen",

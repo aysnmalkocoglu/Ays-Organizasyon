@@ -24,7 +24,10 @@
     "downloadCalendarDetailed": "إضافة إلى التقويم (تنزيل .ics)",
     "calendarDownloaded": "تم تنزيل ملف التقويم (.ics).",
     "openGuestPreview": "فتح بعين الضيف",
-    "openGuestPreviewDetailed": "معاينة كضيف"
+    "openGuestPreviewDetailed": "معاينة كضيف",
+    "previewOriginWarningTitle": "تنبيه رابط المعاينة",
+    "previewOriginWarningBody": "يعمل التطبيق حالياً على عنوان تطوير أو معاينة. قد لا يتمكن الضيوف الخارجيون من فتح هذا الرابط قبل النشر على عنوان إنتاج عام.",
+    "crossOriginLongLinkNote": "تعمل الروابط المختصرة فقط على الخادم الذي حُفظت فيه، لذلك تم إنشاء رابط دعوة كامل للعنوان العام المحدد."
   },
   "guest": {
     "options": "الخيارات",

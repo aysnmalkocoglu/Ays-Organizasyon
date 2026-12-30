@@ -4,13 +4,16 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isActiveAppRoute } from './src/routing/paths.ts';
+import { isActiveAppRoute, isAuthPathname } from './src/routing/paths.ts';
 import {
-  resolveShortCodeForStore,
   sanitizeShortPayloadForStorage,
   SHORT_LINK_CODE_RE,
   type StoredShortInvitation,
 } from './src/utils/sharePayload.ts';
+import {
+  FileBackedEphemeralShortLinkRepository,
+  type ShortLinkRepository,
+} from './src/utils/shortLinkRepository.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,45 +47,6 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 const MAX_SHORT_LINKS = 5000;
 const LINKS_DATA_DIR = path.resolve(__dirname, 'data');
-const LINKS_FILE_PATH = path.resolve(LINKS_DATA_DIR, 'short-links.json');
-
-function loadShortLinks(): Map<string, StoredShortInvitation> {
-  const map = new Map<string, StoredShortInvitation>();
-  try {
-    if (!LINKS_FILE_PATH.startsWith(LINKS_DATA_DIR + path.sep)) return map;
-    if (!fs.existsSync(LINKS_FILE_PATH)) return map;
-    const raw = JSON.parse(fs.readFileSync(LINKS_FILE_PATH, 'utf-8')) as Record<
-      string,
-      StoredShortInvitation
-    >;
-    if (!raw || typeof raw !== 'object') return map;
-    for (const [code, value] of Object.entries(raw)) {
-      if (SHORT_LINK_CODE_RE.test(code) && value && typeof value === 'object') {
-        map.set(code, value);
-      }
-    }
-  } catch {
-    // Fallback to empty in-memory map if persistence file is unavailable
-  }
-  return map;
-}
-
-function persistShortLinks(map: Map<string, StoredShortInvitation>): void {
-  try {
-    if (!LINKS_FILE_PATH.startsWith(LINKS_DATA_DIR + path.sep)) return;
-    fs.mkdirSync(LINKS_DATA_DIR, { recursive: true });
-    const obj: Record<string, StoredShortInvitation> = {};
-    for (const [key, val] of map.entries()) {
-      obj[key] = val;
-    }
-    const tmpPath = path.resolve(LINKS_DATA_DIR, `short-links.${process.pid}.tmp`);
-    if (!tmpPath.startsWith(LINKS_DATA_DIR + path.sep)) return;
-    fs.writeFileSync(tmpPath, JSON.stringify(obj), 'utf-8');
-    fs.renameSync(tmpPath, LINKS_FILE_PATH);
-  } catch {
-    // Ignore write failure on read-only hosts; keep working in memory
-  }
-}
 
 function sha256Bytes(input: string): Uint8Array {
   return crypto.createHash('sha256').update(input).digest();
@@ -92,7 +56,11 @@ function sanitizeShortPayload(raw: unknown): StoredShortInvitation | null {
   return sanitizeShortPayloadForStorage(raw, VALID_TEMPLATE_IDS);
 }
 
-const shortLinksStore = loadShortLinks();
+const shortLinkRepository: ShortLinkRepository = new FileBackedEphemeralShortLinkRepository({
+  dataDir: LINKS_DATA_DIR,
+  fileName: 'short-links.json',
+  maxEntries: MAX_SHORT_LINKS,
+});
 
 function createRateLimiter(maxRequests: number, windowMs: number) {
   const buckets = new Map<string, number[]>();
@@ -123,9 +91,23 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (isAuthPathname(req.path)) {
+      const authCacheControl = 'no-store, no-cache, must-revalidate, private';
+      res.setHeader('Cache-Control', authCacheControl);
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      const originalSetHeader = res.setHeader.bind(res);
+      res.setHeader = ((name: string, value: number | string | readonly string[]) => {
+        if (name.toLowerCase() === 'cache-control') {
+          return originalSetHeader(name, authCacheControl);
+        }
+        return originalSetHeader(name, value);
+      }) as typeof res.setHeader;
+    } else {
+      res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
     next();
   });
   app.use(express.json({ limit: '512kb' }));
@@ -133,45 +115,52 @@ async function startServer() {
   const linksRateLimit = createRateLimiter(30, 60_000);
 
   // Create or retrieve a deterministic short link without ever overwriting on collision
-  app.post('/api/links', linksRateLimit, (req, res) => {
+  app.post('/api/links', linksRateLimit, async (req, res) => {
     const payload = sanitizeShortPayload(req.body);
     if (!payload) {
       res.status(400).json({ error: 'Geçersiz davetiye bilgisi.' });
       return;
     }
 
-    const { code, isNew } = resolveShortCodeForStore(
-      shortLinksStore,
-      payload,
-      sha256Bytes,
-      () => crypto.randomBytes(16).toString('hex')
-    );
+    try {
+      const { code } = await shortLinkRepository.saveOrResolveCode(
+        payload,
+        sha256Bytes,
+        () => crypto.randomBytes(16).toString('hex')
+      );
 
-    if (isNew) {
-      if (shortLinksStore.size >= MAX_SHORT_LINKS) {
-        const oldestKey = shortLinksStore.keys().next().value;
-        if (oldestKey) shortLinksStore.delete(oldestKey);
-      }
-      shortLinksStore.set(code, payload);
-      persistShortLinks(shortLinksStore);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        code,
+        path: `/d/${code}`,
+        storage: shortLinkRepository.kind,
+      });
+    } catch {
+      res.status(500).json({ error: 'Kısa bağlantı oluşturulamadı.' });
     }
-
-    res.json({ code, path: `/d/${code}` });
   });
 
-  app.get('/api/links/:code', (req, res) => {
+  app.get('/api/links/:code', async (req, res) => {
     const code = String(req.params.code ?? '').toLowerCase();
     if (!SHORT_LINK_CODE_RE.test(code)) {
+      res.setHeader('Cache-Control', 'no-store');
       res.status(400).json({ error: 'Geçersiz davetiye kodu.' });
       return;
     }
-    const payload = shortLinksStore.get(code);
-    if (!payload) {
-      res.status(404).json({ error: 'Bu davetiye bağlantısı bulunamadı.' });
-      return;
+
+    try {
+      const payload = await shortLinkRepository.getByCode(code);
+      if (!payload) {
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(404).json({ error: 'Bu davetiye bağlantısı bulunamadı.' });
+        return;
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ payload });
+    } catch {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(500).json({ error: 'Davetiye bilgisi okunamadı.' });
     }
-    res.setHeader('Cache-Control', 'no-cache');
-    res.json({ payload });
   });
 
   // Never serve index.html for unknown API routes in either dev or production.
@@ -277,7 +266,12 @@ self.addEventListener('activate', (event) => {
       const indexFile = path.join(distPath, 'index.html');
       if (fs.existsSync(indexFile)) {
         const isKnownRoute = isActiveAppRoute(req.path, VALID_TEMPLATE_IDS);
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader(
+          'Cache-Control',
+          isAuthPathname(req.path)
+            ? 'no-store, no-cache, must-revalidate, private'
+            : 'no-cache, no-store, must-revalidate'
+        );
         res.status(isKnownRoute ? 200 : 404).sendFile(indexFile);
       } else {
         res.status(404).send('Build output not found.');

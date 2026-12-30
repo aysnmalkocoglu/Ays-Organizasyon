@@ -68,6 +68,37 @@ export function buildTemplatePreviewPath(locale: UiLocale, templateId: string): 
   return `/${locale}/templates/${encodeURIComponent(templateId)}`;
 }
 
+export const AUTH_CALLBACK_PATH = '/auth/callback';
+export const AUTH_RESET_PASSWORD_PATH = '/auth/reset-password';
+
+const AUTH_PAGE_SEGMENTS = new Set(['login', 'signup', 'account']);
+
+export function buildAuthLoginPath(locale: UiLocale): string {
+  return `/${locale}/auth/login`;
+}
+
+export function buildAuthSignupPath(locale: UiLocale): string {
+  return `/${locale}/auth/signup`;
+}
+
+export function buildAuthAccountPath(locale: UiLocale): string {
+  return `/${locale}/auth/account`;
+}
+
+/**
+ * Identifies authentication routes (both root-level callback/reset/redirect paths
+ * and locale-prefixed auth pages) so server headers and PWA rules can prevent caching
+ * and strip referrers.
+ */
+export function isAuthPathname(pathname: string): boolean {
+  const normalizedPath = pathname.split('?')[0].split('#')[0];
+  if (normalizedPath === '/auth' || normalizedPath.startsWith('/auth/')) {
+    return true;
+  }
+  const { locale, restSegments } = parseLocaleFromPathname(normalizedPath);
+  return Boolean(locale && restSegments[0] === 'auth');
+}
+
 export function buildStudioPath(locale: UiLocale, templateId: string): string {
   return `/${locale}/studio/${encodeURIComponent(templateId)}`;
 }
@@ -113,6 +144,23 @@ export function isActiveAppRoute(
     return true;
   }
 
+  const trimmedPath =
+    normalizedPath.length > 1 && normalizedPath.endsWith('/')
+      ? normalizedPath.slice(0, -1)
+      : normalizedPath;
+
+  if (trimmedPath === AUTH_CALLBACK_PATH || trimmedPath === AUTH_RESET_PASSWORD_PATH) {
+    return true;
+  }
+
+  if (
+    trimmedPath === '/auth/login' ||
+    trimmedPath === '/auth/signup' ||
+    trimmedPath === '/auth/account'
+  ) {
+    return true;
+  }
+
   const { locale, restSegments } = parseLocaleFromPathname(normalizedPath);
   if (!locale) {
     return false;
@@ -123,6 +171,14 @@ export function isActiveAppRoute(
   }
 
   if (restSegments.length === 1 && restSegments[0] === 'templates') {
+    return true;
+  }
+
+  if (
+    restSegments.length === 2 &&
+    restSegments[0] === 'auth' &&
+    AUTH_PAGE_SEGMENTS.has(restSegments[1])
+  ) {
     return true;
   }
 

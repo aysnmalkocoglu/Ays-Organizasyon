@@ -24,7 +24,10 @@
     "downloadCalendarDetailed": "Añadir al calendario (Descargar .ics)",
     "calendarDownloaded": "Archivo de calendario (.ics) descargado.",
     "openGuestPreview": "Abrir como invitado",
-    "openGuestPreviewDetailed": "Vista previa como invitado"
+    "openGuestPreviewDetailed": "Vista previa como invitado",
+    "previewOriginWarningTitle": "Aviso de enlace de vista previa",
+    "previewOriginWarningBody": "La aplicación se ejecuta actualmente en una dirección de desarrollo o vista previa. Es posible que los invitados externos no puedan abrir este enlace hasta su publicación en producción.",
+    "crossOriginLongLinkNote": "Los códigos cortos solo son válidos en el servidor donde se guardaron, por lo que se generó un enlace completo para la dirección pública configurada."
   },
   "guest": {
     "options": "Opciones",

@@ -3,6 +3,8 @@ import { BrowserRouter } from 'react-router';
 import { registerSW } from 'virtual:pwa-register';
 import './i18n/index.ts';
 import App from './App.tsx';
+import { AppErrorBoundary } from './components/AppErrorBoundary.tsx';
+import { AuthProvider } from './auth/AuthContext.tsx';
 import { LocaleProvider } from './routing/LocaleContext.tsx';
 import './index.css';
 
@@ -52,9 +54,13 @@ if (import.meta.env.PROD) {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
-    <LocaleProvider>
-      <App />
-    </LocaleProvider>
-  </BrowserRouter>
+  <AppErrorBoundary>
+    <BrowserRouter>
+      <LocaleProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </LocaleProvider>
+    </BrowserRouter>
+  </AppErrorBoundary>
 );

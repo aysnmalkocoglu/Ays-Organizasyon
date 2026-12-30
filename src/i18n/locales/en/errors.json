@@ -40,5 +40,47 @@
     "downloadFailed": "Could not download the image. Please try again.",
     "downloadShortFailed": "Could not download the image.",
     "shareFailed": "Could not share the image."
+  },
+  "shareLink": {
+    "eyebrow": "Invitation Link",
+    "retry": "Try Again",
+    "backHome": "Back to Home",
+    "codes": {
+      "not-found": {
+        "title": "Invitation link not found",
+        "description": "This short link may be invalid, expired, or not stored on this server."
+      },
+      "auth-required": {
+        "title": "This link is not publicly accessible",
+        "description": "This invitation points to a preview or authentication-protected address. Please ask the host for an updated link."
+      },
+      "html-response": {
+        "title": "Unable to load invitation data",
+        "description": "The server returned an unexpected response instead of invitation data. Please try again in a moment."
+      },
+      "server-error": {
+        "title": "Server temporarily unavailable",
+        "description": "A temporary server issue prevented this invitation from loading. Please try again shortly."
+      },
+      "network-error": {
+        "title": "Connection failed",
+        "description": "Your internet connection may be offline or the server is currently unreachable. Please check your connection and try again."
+      },
+      "invalid-data": {
+        "title": "Invitation link is damaged or incomplete",
+        "description": "The invitation data in this link could not be read. Make sure the full link was copied or request a new one from the host."
+      },
+      "timeout": {
+        "title": "Loading timed out",
+        "description": "The server did not respond in time. Please check your connection and try again."
+      }
+    }
+  },
+  "boundary": {
+    "eyebrow": "Unexpected Error",
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred while displaying this page. You can try again or return to the home page.",
+    "retry": "Try Again",
+    "backHome": "Back to Home"
   }
 }

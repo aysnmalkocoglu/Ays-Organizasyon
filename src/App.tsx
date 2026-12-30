@@ -3,12 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import {
   ArrowLeft,
   Check,
+  LogIn,
+  LogOut,
   Maximize2,
   Menu,
   Monitor,
@@ -16,6 +18,7 @@ import {
   SlidersHorizontal,
   Smartphone,
   Tablet,
+  User,
   Wand2,
   X,
 } from 'lucide-react';
@@ -62,8 +65,15 @@ import { CustomMonogramEnvelopeTemplate } from './components/templates/CustomMon
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ShareExportModal } from './components/ShareExportModal';
 import { GuestInvitationView } from './components/GuestInvitationView';
+import { SharedLinkErrorView } from './components/SharedLinkErrorView';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { NotFoundPage, type InvalidResourceInfo } from './components/NotFoundPage';
+import { AccountPage } from './components/auth/AccountPage';
+import { AuthCallbackPage } from './components/auth/AuthCallbackPage';
+import { AuthLoginPage } from './components/auth/AuthLoginPage';
+import { AuthResetPasswordPlaceholderPage } from './components/auth/AuthResetPasswordPlaceholderPage';
+import { AuthSignupPage } from './components/auth/AuthSignupPage';
+import { useAuth } from './auth/AuthContext';
 import { CountdownTimer } from './components/CountdownTimer';
 import { getLocalizedCategoryLabel, getLocalizedTemplateMeta } from './i18n/catalogLabels';
 import { getLocalizedSpeedLabel } from './i18n/studioLabels';
@@ -75,6 +85,11 @@ import {
 } from './routing/locales';
 import { useLocaleContext } from './routing/LocaleContext';
 import {
+  AUTH_CALLBACK_PATH,
+  AUTH_RESET_PASSWORD_PATH,
+  buildAuthAccountPath,
+  buildAuthLoginPath,
+  buildAuthSignupPath,
   buildCategoryPath,
   buildLocalePath,
   buildStudioPath,
@@ -83,9 +98,11 @@ import {
 } from './routing/paths';
 import {
   decodeInvitationFromUrl,
-  fetchSharedInvitationByCode,
+  fetchSharedInvitationByCodeDetailed,
+  hasInlineSharePayloadInUrl,
   parseShortCodeFromUrl,
   type DecodedSharedInvitation,
+  type SharedLinkLoadErrorCode,
 } from './utils/share';
 import { melodyPlayer } from './utils/audio';
 import {
@@ -125,6 +142,12 @@ const VALID_TEMPLATE_ID_SET = new Set<string>(TEMPLATES.map((t) => t.id));
 type ResolvedRoute =
   | { kind: 'root' }
   | { kind: 'short-link'; code: string }
+  | { kind: 'auth-callback' }
+  | { kind: 'auth-reset-password' }
+  | { kind: 'auth-redirect'; page: 'login' | 'signup' | 'account' }
+  | { kind: 'auth-login'; locale: UiLocale }
+  | { kind: 'auth-signup'; locale: UiLocale }
+  | { kind: 'auth-account'; locale: UiLocale }
   | { kind: 'catalog'; locale: UiLocale }
   | { kind: 'category'; locale: UiLocale; category: EventCategory }
   | { kind: 'template-preview'; locale: UiLocale; templateId: TemplateId }
@@ -145,6 +168,24 @@ function resolveAppRoute(pathname: string): ResolvedRoute {
     return { kind: 'short-link', code: shortMatch[1].toLowerCase() };
   }
 
+  const trimmedPath =
+    pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  if (trimmedPath === AUTH_CALLBACK_PATH) {
+    return { kind: 'auth-callback' };
+  }
+  if (trimmedPath === AUTH_RESET_PASSWORD_PATH) {
+    return { kind: 'auth-reset-password' };
+  }
+  if (trimmedPath === '/auth/login') {
+    return { kind: 'auth-redirect', page: 'login' };
+  }
+  if (trimmedPath === '/auth/signup') {
+    return { kind: 'auth-redirect', page: 'signup' };
+  }
+  if (trimmedPath === '/auth/account') {
+    return { kind: 'auth-redirect', page: 'account' };
+  }
+
   const parsed = parseLocaleFromPathname(pathname);
   if (!parsed.locale) {
     return {
@@ -161,6 +202,17 @@ function resolveAppRoute(pathname: string): ResolvedRoute {
   }
   if (restSegments.length === 1 && restSegments[0] === 'templates') {
     return { kind: 'catalog', locale };
+  }
+  if (restSegments.length === 2 && restSegments[0] === 'auth') {
+    if (restSegments[1] === 'login') {
+      return { kind: 'auth-login', locale };
+    }
+    if (restSegments[1] === 'signup') {
+      return { kind: 'auth-signup', locale };
+    }
+    if (restSegments[1] === 'account') {
+      return { kind: 'auth-account', locale };
+    }
   }
   if (restSegments.length === 2 && restSegments[0] === 'category') {
     const category = getCategoryNameFromSlug(restSegments[1]);
@@ -229,11 +281,12 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const { uiLocale } = useLocaleContext();
+  const auth = useAuth();
   useI18nSync();
   const { t } = useTranslation('common');
   const { t: tCatalog } = useTranslation('catalog');
   const { t: tStudio } = useTranslation('studio');
-  const { t: tErrors } = useTranslation('errors');
+  const { t: tAuth } = useTranslation('auth');
 
   const routeState = useMemo(
     () => resolveAppRoute(location.pathname),
@@ -248,6 +301,10 @@ export default function App() {
   const [sharedGuest, setSharedGuest] = useState<DecodedSharedInvitation | null>(() =>
     decodeInvitationFromUrl()
   );
+  const [sharedLinkError, setSharedLinkError] = useState<SharedLinkLoadErrorCode | null>(() =>
+    hasInlineSharePayloadInUrl() && !decodeInvitationFromUrl() ? 'invalid-data' : null
+  );
+  const [sharedLinkRetryNonce, setSharedLinkRetryNonce] = useState(0);
   const [loadingSharedLink, setLoadingSharedLink] = useState<boolean>(() =>
     Boolean(parseShortCodeFromUrl())
   );
@@ -350,20 +407,30 @@ export default function App() {
     const shortCode = routeState.kind === 'short-link' ? routeState.code : null;
     if (!shortCode) {
       setLoadingSharedLink(false);
+      if (!hasInlineSharePayloadInUrl()) {
+        setSharedLinkError(null);
+      }
       return;
     }
     let active = true;
     setLoadingSharedLink(true);
-    fetchSharedInvitationByCode(shortCode)
-      .then((decoded) => {
+    setSharedLinkError(null);
+    fetchSharedInvitationByCodeDetailed(shortCode)
+      .then((result) => {
         if (!active) return;
-        if (decoded) {
-          setSharedGuest(decoded);
+        if (result.ok) {
+          setSharedGuest(result.invitation);
+          setSharedLinkError(null);
           setGuestPreviewUrl(window.location.href);
         } else {
-          showToast(tErrors('share.shortLinkExpired'));
-          navigate(buildLocalePath(DEFAULT_LOCALE), { replace: true });
+          setSharedGuest(null);
+          setSharedLinkError(result.error);
         }
+      })
+      .catch(() => {
+        if (!active) return;
+        setSharedGuest(null);
+        setSharedLinkError('network-error');
       })
       .finally(() => {
         if (active) setLoadingSharedLink(false);
@@ -371,7 +438,11 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [navigate, tErrors, routeState.kind, routeState.kind === 'short-link' ? routeState.code : null]);
+  }, [
+    routeState.kind,
+    routeState.kind === 'short-link' ? routeState.code : null,
+    sharedLinkRetryNonce,
+  ]);
 
   // Keep view state synchronized with URL without resetting drafts, audio, or animations on locale changes.
   useEffect(() => {
@@ -680,10 +751,34 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const handleBackToCatalog = () => {
+  const handleBackToCatalog = useCallback(() => {
     navigate(buildLocalePath(uiLocale));
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  }, [navigate, uiLocale]);
+
+  const handleGoToLogin = useCallback(() => {
+    navigate(buildAuthLoginPath(uiLocale));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [navigate, uiLocale]);
+
+  const handleGoToSignup = useCallback(() => {
+    navigate(buildAuthSignupPath(uiLocale));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [navigate, uiLocale]);
+
+  const handleGoToAccount = useCallback(() => {
+    navigate(buildAuthAccountPath(uiLocale));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [navigate, uiLocale]);
+
+  const handleAuthCallbackSuccess = useCallback(() => {
+    navigate(buildAuthAccountPath(uiLocale), { replace: true });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [navigate, uiLocale]);
+
+  const handleHeaderSignOut = useCallback(() => {
+    void auth.signOut();
+  }, [auth]);
 
   // Launch full-screen phone preview with the 3-scene opening -> transition -> card animation
   const handleChooseTemplate = () => {
@@ -720,6 +815,7 @@ export default function App() {
 
   const handleExitGuestView = () => {
     setSharedGuest(null);
+    setSharedLinkError(null);
     setGuestPreviewUrl(null);
     if (
       routeState.kind === 'short-link' ||
@@ -908,8 +1004,86 @@ export default function App() {
     );
   }
 
+  if (sharedLinkError) {
+    return (
+      <SharedLinkErrorView
+        errorCode={sharedLinkError}
+        canRetry={routeState.kind === 'short-link'}
+        onRetry={
+          routeState.kind === 'short-link'
+            ? () => setSharedLinkRetryNonce((n) => n + 1)
+            : undefined
+        }
+        onGoHome={() => {
+          setSharedLinkError(null);
+          setSharedGuest(null);
+          setGuestPreviewUrl(null);
+          navigate(buildLocalePath(DEFAULT_LOCALE), { replace: true });
+        }}
+      />
+    );
+  }
+
   if (routeState.kind === 'root') {
     return <Navigate to={buildLocalePath(DEFAULT_LOCALE)} replace />;
+  }
+
+  if (routeState.kind === 'auth-redirect') {
+    const target =
+      routeState.page === 'signup'
+        ? buildAuthSignupPath(uiLocale)
+        : routeState.page === 'account'
+          ? buildAuthAccountPath(uiLocale)
+          : buildAuthLoginPath(uiLocale);
+    return <Navigate to={target} replace />;
+  }
+
+  if (routeState.kind === 'auth-callback') {
+    return (
+      <AuthCallbackPage
+        onSuccessRedirect={handleAuthCallbackSuccess}
+        onBackToLogin={handleGoToLogin}
+        onBackToCatalog={handleBackToCatalog}
+      />
+    );
+  }
+
+  if (routeState.kind === 'auth-reset-password') {
+    return (
+      <AuthResetPasswordPlaceholderPage
+        onBackToLogin={handleGoToLogin}
+        onBackToCatalog={handleBackToCatalog}
+      />
+    );
+  }
+
+  if (routeState.kind === 'auth-login') {
+    return (
+      <AuthLoginPage
+        onGoToSignup={handleGoToSignup}
+        onGoToAccount={handleGoToAccount}
+        onBackToCatalog={handleBackToCatalog}
+      />
+    );
+  }
+
+  if (routeState.kind === 'auth-signup') {
+    return (
+      <AuthSignupPage
+        onGoToLogin={handleGoToLogin}
+        onBackToCatalog={handleBackToCatalog}
+      />
+    );
+  }
+
+  if (routeState.kind === 'auth-account') {
+    return (
+      <AccountPage
+        onGoToLogin={handleGoToLogin}
+        onGoToSignup={handleGoToSignup}
+        onBackToCatalog={handleBackToCatalog}
+      />
+    );
   }
 
   if (routeState.kind === 'not-found') {
@@ -953,7 +1127,7 @@ export default function App() {
             <bdi dir="ltr">{t('brand')}</bdi>
           </button>
 
-          {/* Right Zone: Contextual return action inside editor view + flag language switcher */}
+          {/* Right Zone: Contextual return action, account controls, and flag language switcher */}
           <div className="flex items-center justify-end gap-1 sm:gap-2">
             {activeView === 'editor' && (
               <button
@@ -967,6 +1141,49 @@ export default function App() {
                 <span className="hidden sm:inline">{t('header.backToTemplates')}</span>
               </button>
             )}
+            {auth.status === 'authenticated' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleGoToAccount}
+                  aria-label={tAuth('nav.account')}
+                  title={tAuth('nav.account')}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#DDD7CD] bg-white text-xs font-medium text-[#171513] transition-colors hover:border-[#8E7342] whitespace-nowrap sm:h-auto sm:w-auto sm:min-h-[38px] sm:px-3 sm:py-1.5"
+                >
+                  <User className="h-3.5 w-3.5 shrink-0 text-[#8E7342]" aria-hidden="true" />
+                  <span className="hidden md:inline">{tAuth('nav.account')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleHeaderSignOut}
+                  aria-label={tAuth('nav.signOut')}
+                  title={tAuth('nav.signOut')}
+                  className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDD7CD] bg-white text-[#6B665D] transition-colors hover:border-[#171513] hover:text-[#171513] sm:inline-flex sm:min-h-[38px] sm:w-[38px]"
+                >
+                  <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleGoToLogin}
+                  aria-label={tAuth('nav.login')}
+                  title={tAuth('nav.login')}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#DDD7CD] bg-white text-xs font-medium text-[#171513] transition-colors hover:border-[#171513] whitespace-nowrap sm:h-auto sm:w-auto sm:min-h-[38px] sm:px-3 sm:py-1.5"
+                >
+                  <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden md:inline">{tAuth('nav.login')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleGoToSignup}
+                  className="hidden shrink-0 items-center justify-center rounded-full bg-[#171513] px-3.5 py-1.5 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[#332E29] whitespace-nowrap lg:inline-flex lg:min-h-[38px]"
+                >
+                  {tAuth('nav.signup')}
+                </button>
+              </>
+            )}
             <LanguageSwitcher />
           </div>
         </div>
@@ -977,6 +1194,10 @@ export default function App() {
         activeCategory={activeCategory}
         onClose={() => setIsDrawerOpen(false)}
         onSelectCategory={handleSelectCategory}
+        onGoToLogin={handleGoToLogin}
+        onGoToSignup={handleGoToSignup}
+        onGoToAccount={handleGoToAccount}
+        onSignOut={handleHeaderSignOut}
       />
 
       <main>

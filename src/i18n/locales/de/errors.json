@@ -40,5 +40,47 @@
     "downloadFailed": "Das Bild konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.",
     "downloadShortFailed": "Das Bild konnte nicht heruntergeladen werden.",
     "shareFailed": "Das Bild konnte nicht geteilt werden."
+  },
+  "shareLink": {
+    "eyebrow": "Einladungslink",
+    "retry": "Erneut versuchen",
+    "backHome": "Zur Startseite",
+    "codes": {
+      "not-found": {
+        "title": "Einladungslink nicht gefunden",
+        "description": "Dieser Kurzlink ist möglicherweise ungültig, abgelaufen oder auf diesem Server nicht gespeichert."
+      },
+      "auth-required": {
+        "title": "Dieser Link ist nicht öffentlich zugänglich",
+        "description": "Diese Einladung verweist auf eine geschützte Vorschauadresse. Bitte fragen Sie die Gastgeber nach einem aktuellen Link."
+      },
+      "html-response": {
+        "title": "Einladungsdaten konnten nicht geladen werden",
+        "description": "Der Server hat eine unerwartete Antwort statt der Einladungsdaten gesendet. Bitte versuchen Sie es gleich erneut."
+      },
+      "server-error": {
+        "title": "Server vorübergehend nicht erreichbar",
+        "description": "Ein vorübergehendes Serverproblem hat das Laden der Einladung verhindert. Bitte versuchen Sie es in Kürze erneut."
+      },
+      "network-error": {
+        "title": "Verbindung fehlgeschlagen",
+        "description": "Ihre Internetverbindung ist möglicherweise unterbrochen oder der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Verbindung."
+      },
+      "invalid-data": {
+        "title": "Einladungslink ist beschädigt oder unvollständig",
+        "description": "Die Einladungsdaten in diesem Link konnten nicht gelesen werden. Prüfen Sie, ob der gesamte Link kopiert wurde."
+      },
+      "timeout": {
+        "title": "Zeitüberschreitung beim Laden",
+        "description": "Der Server hat nicht rechtzeitig geantwortet. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+      }
+    }
+  },
+  "boundary": {
+    "eyebrow": "Unerwarteter Fehler",
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Beim Anzeigen dieser Seite ist ein unerwarteter Fehler aufgetreten. Sie können es erneut versuchen oder zur Startseite zurückkehren.",
+    "retry": "Erneut versuchen",
+    "backHome": "Zur Startseite"
   }
 }

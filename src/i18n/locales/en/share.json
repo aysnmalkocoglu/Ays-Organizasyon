@@ -24,7 +24,10 @@
     "downloadCalendarDetailed": "Add to Calendar (Download .ics)",
     "calendarDownloaded": "Calendar file (.ics) downloaded.",
     "openGuestPreview": "Open Guest View",
-    "openGuestPreviewDetailed": "Preview as Guest"
+    "openGuestPreviewDetailed": "Preview as Guest",
+    "previewOriginWarningTitle": "Preview link notice",
+    "previewOriginWarningBody": "This app is currently running on a preview or development address. External guests may not be able to open this link until it is published to a public production address.",
+    "crossOriginLongLinkNote": "Short codes only work on the server where they were saved, so a self-contained invitation link was created for the configured public address."
   },
   "guest": {
     "options": "Options",

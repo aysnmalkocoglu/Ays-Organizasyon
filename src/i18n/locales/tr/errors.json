@@ -40,5 +40,47 @@
     "downloadFailed": "Görsel indirilemedi. Lütfen tekrar deneyin.",
     "downloadShortFailed": "Görsel indirilemedi.",
     "shareFailed": "Görsel paylaşılamadı."
+  },
+  "shareLink": {
+    "eyebrow": "Davetiye Bağlantısı",
+    "retry": "Tekrar Dene",
+    "backHome": "Ana Sayfaya Dön",
+    "codes": {
+      "not-found": {
+        "title": "Davetiye bağlantısı bulunamadı",
+        "description": "Bu kısa bağlantı geçersiz olabilir, süresi dolmuş olabilir veya bu sunucuda kayıtlı olmayabilir."
+      },
+      "auth-required": {
+        "title": "Bu bağlantı şu anda herkese açık değil",
+        "description": "Davetiye bir önizleme veya kimlik doğrulama gerektiren sunucu adresinde açılmaya çalışılıyor. Lütfen davet sahibinden güncel bağlantıyı isteyin."
+      },
+      "html-response": {
+        "title": "Davetiye verisi alınamadı",
+        "description": "Sunucu beklenen davetiye verisi yerine farklı bir yanıt döndürdü. Lütfen biraz sonra tekrar deneyin."
+      },
+      "server-error": {
+        "title": "Sunucu geçici olarak yanıt veremedi",
+        "description": "Davetiye yüklenirken sunucu tarafında geçici bir sorun oluştu. Lütfen birkaç saniye sonra tekrar deneyin."
+      },
+      "network-error": {
+        "title": "Bağlantı kurulamadı",
+        "description": "İnternet bağlantınız kesilmiş olabilir veya sunucuya şu anda ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin."
+      },
+      "invalid-data": {
+        "title": "Davetiye bağlantısı bozuk veya eksik",
+        "description": "Bağlantıdaki davetiye verisi okunamadı. Bağlantının tamamının kopyalandığından emin olun veya davet sahibinden yeniden isteyin."
+      },
+      "timeout": {
+        "title": "Davetiye yüklenmesi zaman aşımına uğradı",
+        "description": "Sunucudan beklenen sürede yanıt alınamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin."
+      }
+    }
+  },
+  "boundary": {
+    "eyebrow": "Beklenmeyen Hata",
+    "title": "Bir sorun oluştu",
+    "description": "Sayfa görüntülenirken beklenmeyen bir hata oluştu. İşlemi yeniden deneyebilir veya ana sayfaya dönebilirsiniz.",
+    "retry": "Tekrar Dene",
+    "backHome": "Ana Sayfaya Dön"
   }
 }

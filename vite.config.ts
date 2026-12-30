@@ -47,11 +47,25 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,woff,woff2}'],
           globIgnores: ['**/assets/aistudio/**'],
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/auth(?:\/|$)/,
+            /^\/(?:tr|en|de|es|it|ar|ru)\/auth(?:\/|$)/,
+            /^\/__cookie_check\.html(?:$|\?)/,
+            /^\/_aistudio-iframe\.js(?:$|\?)/,
+            /^\/__/,
+            /^\/applet-auth-bridge/,
+          ],
           runtimeCaching: [
+            {
+              urlPattern:
+                /^\/(?:api\/|auth(?:\/|$)|(?:tr|en|de|es|it|ar|ru)\/auth(?:\/|$)|__cookie_check\.html|_aistudio-iframe\.js|__|applet-auth-bridge)/,
+              handler: 'NetworkOnly',
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',

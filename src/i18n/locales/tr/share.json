@@ -24,7 +24,10 @@
     "downloadCalendarDetailed": "Takvime Ekle (.ics İndir)",
     "calendarDownloaded": "Takvim dosyası (.ics) indirildi.",
     "openGuestPreview": "Misafir Gözüyle Aç",
-    "openGuestPreviewDetailed": "Davetli Gözüyle Önizle"
+    "openGuestPreviewDetailed": "Davetli Gözüyle Önizle",
+    "previewOriginWarningTitle": "Önizleme bağlantısı uyarısı",
+    "previewOriginWarningBody": "Uygulama şu anda geliştirme/önizleme adresinde çalışıyor. Harici davetliler bu bağlantıyı açamayabilir; davetlilerle paylaşım için kamuya açık üretim yayını gerekir.",
+    "crossOriginLongLinkNote": "Kısa bağlantı kodu yalnızca kayıtlı olduğu sunucuda geçerlidir; hedef üretim adresi için tüm veriyi içeren doğrudan davetiye bağlantısı oluşturuldu."
   },
   "guest": {
     "options": "Seçenekler",

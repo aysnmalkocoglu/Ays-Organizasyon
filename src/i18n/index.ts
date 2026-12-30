@@ -8,6 +8,7 @@ import trStudio from './locales/tr/studio.json';
 import trShare from './locales/tr/share.json';
 import trErrors from './locales/tr/errors.json';
 import trFooter from './locales/tr/footer.json';
+import trAuth from './locales/tr/auth.json';
 
 export const I18N_NAMESPACES = [
   'common',
@@ -16,6 +17,7 @@ export const I18N_NAMESPACES = [
   'share',
   'errors',
   'footer',
+  'auth',
 ] as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];
@@ -35,6 +37,7 @@ const TR_RESOURCES: Record<I18nNamespace, Record<string, unknown>> = {
   share: trShare,
   errors: trErrors,
   footer: trFooter,
+  auth: trAuth,
 };
 
 /**
@@ -48,6 +51,7 @@ export const LOCALE_LOADERS: Partial<Record<UiLocale, LocaleLoaderMap>> = {
     share: () => import('./locales/en/share.json'),
     errors: () => import('./locales/en/errors.json'),
     footer: () => import('./locales/en/footer.json'),
+    auth: () => import('./locales/en/auth.json'),
   },
   de: {
     common: () => import('./locales/de/common.json'),
@@ -56,6 +60,7 @@ export const LOCALE_LOADERS: Partial<Record<UiLocale, LocaleLoaderMap>> = {
     share: () => import('./locales/de/share.json'),
     errors: () => import('./locales/de/errors.json'),
     footer: () => import('./locales/de/footer.json'),
+    auth: () => import('./locales/de/auth.json'),
   },
   es: {
     common: () => import('./locales/es/common.json'),
@@ -64,6 +69,7 @@ export const LOCALE_LOADERS: Partial<Record<UiLocale, LocaleLoaderMap>> = {
     share: () => import('./locales/es/share.json'),
     errors: () => import('./locales/es/errors.json'),
     footer: () => import('./locales/es/footer.json'),
+    auth: () => import('./locales/es/auth.json'),
   },
   it: {
     common: () => import('./locales/it/common.json'),
@@ -72,6 +78,7 @@ export const LOCALE_LOADERS: Partial<Record<UiLocale, LocaleLoaderMap>> = {
     share: () => import('./locales/it/share.json'),
     errors: () => import('./locales/it/errors.json'),
     footer: () => import('./locales/it/footer.json'),
+    auth: () => import('./locales/it/auth.json'),
   },
   ar: {
     common: () => import('./locales/ar/common.json'),
@@ -80,6 +87,7 @@ export const LOCALE_LOADERS: Partial<Record<UiLocale, LocaleLoaderMap>> = {
     share: () => import('./locales/ar/share.json'),
     errors: () => import('./locales/ar/errors.json'),
     footer: () => import('./locales/ar/footer.json'),
+    auth: () => import('./locales/ar/auth.json'),
   },
   ru: {
     common: () => import('./locales/ru/common.json'),
@@ -88,6 +96,7 @@ export const LOCALE_LOADERS: Partial<Record<UiLocale, LocaleLoaderMap>> = {
     share: () => import('./locales/ru/share.json'),
     errors: () => import('./locales/ru/errors.json'),
     footer: () => import('./locales/ru/footer.json'),
+    auth: () => import('./locales/ru/auth.json'),
   },
 };
 

@@ -40,5 +40,47 @@
     "downloadFailed": "Impossibile scaricare l’immagine. Riprova.",
     "downloadShortFailed": "Impossibile scaricare l’immagine.",
     "shareFailed": "Impossibile condividere l’immagine."
+  },
+  "shareLink": {
+    "eyebrow": "Link dell’Invito",
+    "retry": "Riprova",
+    "backHome": "Torna alla Home",
+    "codes": {
+      "not-found": {
+        "title": "Link dell’invito non trovato",
+        "description": "Questo link breve potrebbe non essere valido, essere scaduto o non essere salvato su questo server."
+      },
+      "auth-required": {
+        "title": "Questo link non è accessibile pubblicamente",
+        "description": "Questo invito punta a un indirizzo di anteprima o protetto da autenticazione. Richiedi un link aggiornato all’organizzatore."
+      },
+      "html-response": {
+        "title": "Impossibile caricare i dati dell’invito",
+        "description": "Il server ha restituito una risposta imprevista invece dei dati dell’invito. Riprova tra poco."
+      },
+      "server-error": {
+        "title": "Server temporaneamente non disponibile",
+        "description": "Un problema temporaneo del server ha impedito il caricamento dell’invito. Riprova tra qualche secondo."
+      },
+      "network-error": {
+        "title": "Connessione non riuscita",
+        "description": "La connessione internet potrebbe essere assente o il server non è raggiungibile. Controlla la connessione e riprova."
+      },
+      "invalid-data": {
+        "title": "Link dell’invito danneggiato o incompleto",
+        "description": "Impossibile leggere i dati contenuti nel link. Verifica di aver copiato l’intero link o richiedine uno nuovo."
+      },
+      "timeout": {
+        "title": "Tempo di caricamento scaduto",
+        "description": "Il server non ha risposto in tempo. Controlla la connessione e riprova."
+      }
+    }
+  },
+  "boundary": {
+    "eyebrow": "Errore Imprevisto",
+    "title": "Si è verificato un problema",
+    "description": "Si è verificato un errore imprevisto durante la visualizzazione di questa pagina. Puoi riprovare o tornare alla pagina iniziale.",
+    "retry": "Riprova",
+    "backHome": "Torna alla Home"
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  AlertTriangle,
   CalendarPlus,
   Check,
   Copy,
@@ -34,6 +35,7 @@ import {
   slugifyFilename,
   triggerFileDownload,
 } from '../utils/share';
+import { resolveShareOrigin } from '../utils/shareOrigin';
 import { renderBidiText } from '../utils/bidi';
 
 interface ShareExportModalProps {
@@ -68,16 +70,23 @@ export function ShareExportModal({
   const [shareUrl, setShareUrl] = useState('');
   const [loadingShortUrl, setLoadingShortUrl] = useState(false);
 
+  const originResolution = useMemo(() => (open ? resolveShareOrigin() : null), [open]);
+
   useEffect(() => {
-    if (!open) {
+    if (!open || !originResolution) {
       setShareUrl('');
       setLoadingShortUrl(false);
       return;
     }
     let cancelled = false;
     setLoadingShortUrl(true);
-    const fallback = encodeInvitationUrl(template.id, data, sideChoice);
-    createShortShareUrl(template.id, data, sideChoice)
+    const fallback = encodeInvitationUrl(
+      template.id,
+      data,
+      sideChoice,
+      originResolution.origin || undefined
+    );
+    createShortShareUrl(template.id, data, sideChoice, { originResolution })
       .then((shortUrl) => {
         if (!cancelled) setShareUrl(shortUrl || fallback);
       })
@@ -90,7 +99,7 @@ export function ShareExportModal({
     return () => {
       cancelled = true;
     };
-  }, [open, template.id, data, sideChoice]);
+  }, [open, originResolution, template.id, data, sideChoice]);
 
   const shareText = useMemo(
     () => (shareUrl ? buildShareTextWithUrl(template, data, sideChoice, shareUrl) : ''),
@@ -445,6 +454,23 @@ export function ShareExportModal({
               <span>{t('modal.openGuestPreviewDetailed')}</span>
             </button>
 
+            {originResolution?.isExternalSharingRestricted && (
+              <div
+                role="alert"
+                className="mt-1 flex items-start gap-2.5 rounded-lg border border-[#D8B98A]/80 bg-[#FDF7EC] px-3 py-2.5 text-[#6E4F1D]"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6E24]" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold leading-snug">
+                    {t('modal.previewOriginWarningTitle')}
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed">
+                    {t('modal.previewOriginWarningBody')}
+                  </p>
+                </div>
+              </div>
+            )}
+
             <div className="mt-1 rounded-lg border border-[#E5E2DA] bg-white px-3 py-2.5">
               <p className="text-[10px] font-semibold tracking-wide text-[#6B665D] uppercase">
                 {t('modal.shortLinkHeading')}
@@ -456,7 +482,9 @@ export function ShareExportModal({
                 {loadingShortUrl ? t('modal.shortLinkLoading') : shareUrl}
               </p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B665D]">
-                {t('modal.shortLinkNote')}
+                {originResolution?.isCrossOriginPublicUrl
+                  ? t('modal.crossOriginLongLinkNote')
+                  : t('modal.shortLinkNote')}
               </p>
             </div>
           </div>

@@ -40,5 +40,47 @@
     "downloadFailed": "No se pudo descargar la imagen. Inténtalo de nuevo.",
     "downloadShortFailed": "No se pudo descargar la imagen.",
     "shareFailed": "No se pudo compartir la imagen."
+  },
+  "shareLink": {
+    "eyebrow": "Enlace de Invitación",
+    "retry": "Intentar de nuevo",
+    "backHome": "Volver al inicio",
+    "codes": {
+      "not-found": {
+        "title": "No se encontró el enlace de invitación",
+        "description": "Este enlace corto puede no ser válido, haber caducado o no existir en este servidor."
+      },
+      "auth-required": {
+        "title": "Este enlace no está disponible públicamente",
+        "description": "Esta invitación apunta a una dirección de vista previa o protegida por inicio de sesión. Solicite un enlace actualizado al anfitrión."
+      },
+      "html-response": {
+        "title": "No se pudieron cargar los datos de la invitación",
+        "description": "El servidor devolvió una respuesta inesperada en lugar de los datos de la invitación. Inténtelo de nuevo en unos momentos."
+      },
+      "server-error": {
+        "title": "El servidor no respondió temporalmente",
+        "description": "Un problema temporal del servidor impidió cargar la invitación. Inténtelo nuevamente en unos segundos."
+      },
+      "network-error": {
+        "title": "No se pudo establecer conexión",
+        "description": "Es posible que no tenga conexión a internet o que el servidor no esté disponible. Compruebe su conexión e inténtelo de nuevo."
+      },
+      "invalid-data": {
+        "title": "El enlace de invitación está dañado o incompleto",
+        "description": "No se pudieron leer los datos de este enlace. Asegúrese de haber copiado el enlace completo o pida uno nuevo."
+      },
+      "timeout": {
+        "title": "Se agotó el tiempo de carga",
+        "description": "El servidor no respondió a tiempo. Compruebe su conexión e inténtelo de nuevo."
+      }
+    }
+  },
+  "boundary": {
+    "eyebrow": "Error Inesperado",
+    "title": "Algo salió mal",
+    "description": "Ocurrió un error inesperado al mostrar esta página. Puede intentarlo de nuevo o volver a la página principal.",
+    "retry": "Intentar de nuevo",
+    "backHome": "Volver al inicio"
   }
 }

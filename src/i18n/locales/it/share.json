@@ -24,7 +24,10 @@
     "downloadCalendarDetailed": "Aggiungi al calendario (Scarica .ics)",
     "calendarDownloaded": "File calendario (.ics) scaricato.",
     "openGuestPreview": "Apri vista ospite",
-    "openGuestPreviewDetailed": "Anteprima come ospite"
+    "openGuestPreviewDetailed": "Anteprima come ospite",
+    "previewOriginWarningTitle": "Avviso sul link di anteprima",
+    "previewOriginWarningBody": "L’applicazione è attualmente in esecuzione su un indirizzo di sviluppo o anteprima. Gli invitati esterni potrebbero non riuscire ad aprire questo link fino alla pubblicazione in produzione.",
+    "crossOriginLongLinkNote": "I codici brevi sono validi solo sul server in cui sono stati salvati, quindi è stato creato un link completo per l’indirizzo pubblico configurato."
   },
   "guest": {
     "options": "Opzioni",

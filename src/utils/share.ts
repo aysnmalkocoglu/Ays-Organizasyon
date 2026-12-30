@@ -41,9 +41,41 @@ import {
   PHOTO_DATA_URL_RE,
   validateIanaTimeZoneStrict,
 } from './sharePayload';
+import { resolveShareOrigin, type ShareOriginResolution } from './shareOrigin';
 
 const SHARE_PARAM = 'davet';
 const SHORT_PATH_RE = /^\/d\/([a-z0-9]{6,10})\/?$/i;
+const SHORT_CODE_ONLY_RE = /^[a-z0-9]{6,10}$/i;
+const AUTH_PROXY_SIGNAL_RE =
+  /__cookie_check|applet-auth-bridge|accounts\.google\.com|aistudio_auth_flow|servicelogin/i;
+
+export type SharedLinkLoadErrorCode =
+  | 'not-found'
+  | 'auth-required'
+  | 'html-response'
+  | 'server-error'
+  | 'network-error'
+  | 'invalid-data'
+  | 'timeout';
+
+export type SharedLinkFetchResult =
+  | { ok: true; invitation: DecodedSharedInvitation }
+  | { ok: false; error: SharedLinkLoadErrorCode; status?: number };
+
+function isJsonContentType(contentType: string | null): boolean {
+  if (!contentType) return false;
+  const mime = contentType.split(';')[0]?.trim().toLowerCase() ?? '';
+  return mime === 'application/json' || mime.endsWith('+json');
+}
+
+async function safeReadTextSnippet(res: Response, maxChars = 1024): Promise<string> {
+  try {
+    const text = await res.text();
+    return text.slice(0, maxChars);
+  } catch {
+    return '';
+  }
+}
 
 function safeHttpsAudioUrl(val: unknown): string | undefined {
   return isSafePublicHttpsUrl(val) ? String(val).trim() : undefined;
@@ -304,16 +336,33 @@ export function parseShortCodeFromUrl(
   }
 }
 
+export function hasInlineSharePayloadInUrl(
+  locationHref: string = typeof window !== 'undefined' ? window.location.href : ''
+): boolean {
+  if (!locationHref) return false;
+  try {
+    const url = new URL(locationHref);
+    if (url.searchParams.has(SHARE_PARAM)) return true;
+    return url.hash.startsWith(`#${SHARE_PARAM}=`);
+  } catch {
+    return false;
+  }
+}
+
 export function encodeInvitationUrl(
   templateId: TemplateId,
   data: InvitationData,
   sideChoice: SplitSideChoice,
-  origin: string = typeof window !== 'undefined' ? window.location.origin : 'https://aysiva.com'
+  origin?: string
 ): string {
+  const resolvedOrigin =
+    origin && origin.trim()
+      ? origin.trim()
+      : resolveShareOrigin().origin || 'http://localhost:3000';
   const payload = buildSharedPayload(templateId, data, sideChoice, false);
   const json = JSON.stringify(payload);
   const encoded = bytesToBase64Url(new TextEncoder().encode(json));
-  const url = new URL('/', origin);
+  const url = new URL('/', resolvedOrigin);
   url.searchParams.set(SHARE_PARAM, encoded);
   return url.toString();
 }
@@ -321,43 +370,171 @@ export function encodeInvitationUrl(
 export async function createShortShareUrl(
   templateId: TemplateId,
   data: InvitationData,
-  sideChoice: SplitSideChoice
+  sideChoice: SplitSideChoice,
+  options?: {
+    originResolution?: ShareOriginResolution;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+  }
 ): Promise<string> {
+  const originResolution = options?.originResolution ?? resolveShareOrigin();
+  const targetOrigin = originResolution.origin || undefined;
+
+  // Never attach a locally-generated /d/:code short code to a different origin
+  // where that short-code record does not exist; use a self-contained link instead.
+  if (!originResolution.canUseServerShortLinkOnTargetOrigin) {
+    return encodeInvitationUrl(templateId, data, sideChoice, targetOrigin);
+  }
+
+  const fetchFn = options?.fetchImpl ?? fetch;
+  const timeoutMs = options?.timeoutMs ?? 10000;
   const payload = buildSharedPayload(templateId, data, sideChoice);
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer =
+    controller && timeoutMs > 0
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : null;
+
   try {
-    const res = await fetch('/api/links', {
+    const res = await fetchFn('/api/links', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
       body: JSON.stringify(payload),
+      ...(controller ? { signal: controller.signal } : {}),
     });
-    if (res.ok) {
+    if (res.ok && isJsonContentType(res.headers.get('content-type'))) {
       const json = (await res.json()) as { code?: string; path?: string };
-      if (typeof json.path === 'string' && SHORT_PATH_RE.test(json.path)) {
-        return `${window.location.origin}${json.path}`;
+      if (typeof json.path === 'string' && SHORT_PATH_RE.test(json.path) && targetOrigin) {
+        return `${targetOrigin}${json.path}`;
       }
     }
   } catch {
-    // Graceful offline fallback below
+    // Graceful offline / HTML-proxy / timeout fallback below
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
   }
-  return encodeInvitationUrl(templateId, data, sideChoice);
+  return encodeInvitationUrl(templateId, data, sideChoice, targetOrigin);
+}
+
+export async function fetchSharedInvitationByCodeDetailed(
+  code: string,
+  options?: {
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+  }
+): Promise<SharedLinkFetchResult> {
+  const normalizedCode = code.trim().toLowerCase();
+  if (!SHORT_CODE_ONLY_RE.test(normalizedCode)) {
+    return { ok: false, error: 'not-found' };
+  }
+
+  const fetchFn = options?.fetchImpl ?? fetch;
+  const timeoutMs = options?.timeoutMs ?? 12000;
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer =
+    controller && timeoutMs > 0
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : null;
+
+  try {
+    const res = await fetchFn(`/api/links/${encodeURIComponent(normalizedCode)}`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+
+    const contentType = res.headers.get('content-type');
+    const responseUrl = typeof res.url === 'string' ? res.url : '';
+
+    if (res.status === 401 || res.status === 403) {
+      return { ok: false, error: 'auth-required', status: res.status };
+    }
+
+    if (AUTH_PROXY_SIGNAL_RE.test(responseUrl)) {
+      return { ok: false, error: 'auth-required', status: res.status };
+    }
+
+    if (res.status === 404) {
+      if (!isJsonContentType(contentType)) {
+        const snippet = await safeReadTextSnippet(res);
+        if (AUTH_PROXY_SIGNAL_RE.test(snippet)) {
+          return { ok: false, error: 'auth-required', status: res.status };
+        }
+      }
+      return { ok: false, error: 'not-found', status: 404 };
+    }
+
+    if (res.status >= 500) {
+      return { ok: false, error: 'server-error', status: res.status };
+    }
+
+    if (!isJsonContentType(contentType)) {
+      const snippet = await safeReadTextSnippet(res);
+      if (AUTH_PROXY_SIGNAL_RE.test(snippet)) {
+        return { ok: false, error: 'auth-required', status: res.status };
+      }
+      return { ok: false, error: 'html-response', status: res.status };
+    }
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: res.status === 400 ? 'invalid-data' : 'server-error',
+        status: res.status,
+      };
+    }
+
+    let json: unknown;
+    try {
+      json = await res.json();
+    } catch {
+      return { ok: false, error: 'invalid-data', status: res.status };
+    }
+
+    if (!json || typeof json !== 'object' || Array.isArray(json)) {
+      return { ok: false, error: 'invalid-data', status: res.status };
+    }
+
+    const decoded = parseValidatedPayload((json as { payload?: unknown }).payload);
+    if (!decoded) {
+      return { ok: false, error: 'invalid-data', status: res.status };
+    }
+
+    return { ok: true, invitation: decoded };
+  } catch (err) {
+    if (
+      (err instanceof DOMException && err.name === 'AbortError') ||
+      (typeof err === 'object' &&
+        err !== null &&
+        'name' in err &&
+        (err as { name?: string }).name === 'AbortError')
+    ) {
+      return { ok: false, error: 'timeout' };
+    }
+    return { ok: false, error: 'network-error' };
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  }
 }
 
 export async function fetchSharedInvitationByCode(
   code: string
 ): Promise<DecodedSharedInvitation | null> {
-  try {
-    const res = await fetch(`/api/links/${encodeURIComponent(code.toLowerCase())}`);
-    if (!res.ok) return null;
-    const json = (await res.json()) as { payload?: unknown };
-    return parseValidatedPayload(json?.payload);
-  } catch {
-    return null;
-  }
+  const result = await fetchSharedInvitationByCodeDetailed(code);
+  return result.ok ? result.invitation : null;
 }
 
 export function decodeInvitationFromUrl(
-  locationHref: string = window.location.href
+  locationHref: string = typeof window !== 'undefined' ? window.location.href : ''
 ): DecodedSharedInvitation | null {
+  if (!locationHref) return null;
   try {
     const url = new URL(locationHref);
     let raw = url.searchParams.get(SHARE_PARAM);

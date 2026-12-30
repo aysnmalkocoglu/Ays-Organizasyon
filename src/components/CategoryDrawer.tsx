@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowRight, Check, LogIn, LogOut, User, UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../auth/AuthContext';
 import { getLocalizedCategoryLabel } from '../i18n/catalogLabels';
 import {
   EVENT_CATEGORIES,
@@ -14,6 +15,10 @@ interface CategoryDrawerProps {
   activeCategory: EventCategory;
   onClose: () => void;
   onSelectCategory: (cat: EventCategory) => void;
+  onGoToLogin?: () => void;
+  onGoToSignup?: () => void;
+  onGoToAccount?: () => void;
+  onSignOut?: () => void;
 }
 
 export function CategoryDrawer({
@@ -21,9 +26,15 @@ export function CategoryDrawer({
   activeCategory,
   onClose,
   onSelectCategory,
+  onGoToLogin,
+  onGoToSignup,
+  onGoToAccount,
+  onSignOut,
 }: CategoryDrawerProps) {
   const { t } = useTranslation('common');
   const { t: tCatalog } = useTranslation('catalog');
+  const { t: tAuth } = useTranslation('auth');
+  const { status, user, profile } = useAuth();
   useEffect(() => {
     if (!open) return;
     const currentCount = Number(document.body.dataset.aysivaScrollLockCount || '0');
@@ -167,6 +178,72 @@ export function CategoryDrawer({
         {/* Quiet Drawer Footer */}
         <div className="relative shrink-0 border-t border-white/10 px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex flex-col gap-3">
+            {status === 'authenticated' ? (
+              <div className="flex flex-col gap-2">
+                {onGoToAccount && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onGoToAccount();
+                      onClose();
+                    }}
+                    className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-full border border-[#C5A56A]/40 bg-[#C5A56A]/10 px-4 py-2 text-xs font-medium text-[#F7F4EE] transition-colors hover:border-[#C5A56A] hover:bg-[#C5A56A]/20"
+                  >
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <User className="h-3.5 w-3.5 shrink-0 text-[#E8CFA0]" aria-hidden="true" />
+                      <span className="truncate">
+                        {profile?.fullName || profile?.email || user?.email || tAuth('nav.account')}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#E8CFA0] rtl:rotate-180" aria-hidden="true" />
+                  </button>
+                )}
+                {onSignOut && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSignOut();
+                      onClose();
+                    }}
+                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-[#D6CEC2] transition-colors hover:border-white/30 hover:text-white"
+                  >
+                    <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{tAuth('nav.signOut')}</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              (onGoToLogin || onGoToSignup) && (
+                <div className="grid grid-cols-2 gap-2">
+                  {onGoToLogin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onGoToLogin();
+                        onClose();
+                      }}
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 py-2 text-xs font-medium text-[#FAF7F2] transition-colors hover:border-white/40 hover:bg-white/10"
+                    >
+                      <LogIn className="h-3.5 w-3.5 shrink-0 text-[#E8CFA0]" aria-hidden="true" />
+                      <span className="truncate">{tAuth('nav.login')}</span>
+                    </button>
+                  )}
+                  {onGoToSignup && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onGoToSignup();
+                        onClose();
+                      }}
+                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#C5A56A] px-3 py-2 text-xs font-medium text-[#141210] transition-colors hover:bg-[#D4B67D]"
+                    >
+                      <UserPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{tAuth('nav.signup')}</span>
+                    </button>
+                  )}
+                </div>
+              )
+            )}
             <PWAInstallButton />
             <p className="text-xs leading-relaxed text-[#8E8679]">
               {tCatalog('drawer.footerNote')}
